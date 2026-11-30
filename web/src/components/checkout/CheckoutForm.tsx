@@ -1,0 +1,272 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { Lock, LoaderCircle, TriangleAlert } from "lucide-react";
+import { site } from "@/config/site";
+import { formatEuro } from "@/components/catalog/lookup";
+import { priceCart } from "@/components/cart/pricing";
+import { useCart } from "@/hooks/useCart";
+import { buttonClass, inputClass } from "@/components/ui/styles";
+import type { CheckoutRequest, CheckoutResponse } from "@/lib/types";
+
+type Customer = CheckoutRequest["customer"];
+type FieldErrors = Partial<Record<keyof Customer | "form", string>>;
+
+const emptyCustomer: Customer = {
+  email: "",
+  firstName: "",
+  lastName: "",
+  phone: "",
+  street: "",
+  houseNumber: "",
+  postalCode: "",
+  city: "",
+  country: "NL",
+};
+
+function validate(c: Customer): FieldErrors {
+  const e: FieldErrors = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) e.email = "Vul een geldig e-mailadres in.";
+  if (!c.firstName.trim()) e.firstName = "Vul je voornaam in.";
+  if (!c.lastName.trim()) e.lastName = "Vul je achternaam in.";
+  if (!c.street.trim()) e.street = "Vul je straat in.";
+  if (!c.houseNumber.trim()) e.houseNumber = "Vul je huisnummer in.";
+  if (!c.city.trim()) e.city = "Vul je woonplaats in.";
+  const pc = c.postalCode.replace(/\s+/g, "").toUpperCase();
+  const pcOk = c.country === "NL" ? /^[1-9][0-9]{3}[A-Z]{2}$/.test(pc) : /^[1-9][0-9]{3}$/.test(pc);
+  if (!pcOk) e.postalCode = c.country === "NL" ? "Gebruik het formaat 1234 AB." : "Gebruik 4 cijfers, bijvoorbeeld 2000.";
+  return e;
+}
+
+/** Zet foutpaden van de server ("customer.postalCode") om naar veldfouten. */
+function serverIssuesToErrors(issues: unknown): FieldErrors {
+  const out: FieldErrors = {};
+  if (!Array.isArray(issues)) return out;
+  for (const issue of issues) {
+    if (!issue || typeof issue !== "object") continue;
+    const { path, message } = issue as { path?: unknown; message?: unknown };
+    if (typeof path !== "string" || typeof message !== "string") continue;
+    const field = path.startsWith("customer.") ? (path.slice("customer.".length) as keyof Customer) : undefined;
+    if (field && field in emptyCustomer) out[field] = message;
+    else out.form = message;
+  }
+  return out;
+}
+
+export function CheckoutForm() {
+  const { lines, ready, toCheckoutLines } = useCart();
+  const [customer, setCustomer] = useState<Customer>(emptyCustomer);
+  const [discountCode, setDiscountCode] = useState("");
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!ready) return <div className="mt-10 h-96 animate-pulse rounded-2xl bg-sage/60" aria-label="Laden" />;
+
+  if (lines.length === 0) {
+    return (
+      <div className="mt-10 rounded-2xl border-2 border-dashed border-line p-10 text-center">
+        <p className="font-display text-2xl font-extrabold">Er staat nog niets in je winkelwagen</p>
+        <Link href="/pakketten" className={buttonClass("primary", "mt-6")}>
+          Bekijk de pakketten
+        </Link>
+      </div>
+    );
+  }
+
+  const { priced, oneTimeCents } = priceCart(lines);
+
+  const set = (field: keyof Customer) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const value = e.target.value;
+    setCustomer((c) => ({ ...c, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    const found = validate(customer);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      const first = Object.keys(found)[0];
+      document.getElementById(`f-${first}`)?.focus();
+      return;
+    }
+
+    const body: CheckoutRequest = {
+      lines: toCheckoutLines(),
+      customer: { ...customer, phone: customer.phone?.trim() || undefined },
+      discountCode: discountCode.trim() || undefined,
+    };
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (res.status === 404 || res.status === 405) {
+        setErrors({ form: `Online betalen is nog niet beschikbaar. Probeer het later opnieuw of mail ons op ${site.email}.` });
+        return;
+      }
+
+      const data: unknown = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        const d = (data ?? {}) as { error?: unknown; message?: unknown; issues?: unknown; details?: unknown };
+        // De API geeft validatiefouten terug als `details` (array met { path, message }).
+        const fromIssues = serverIssuesToErrors(Array.isArray(d.details) ? d.details : d.issues);
+        const message =
+          (typeof d.error === "string" && d.error) ||
+          (typeof d.message === "string" && d.message) ||
+          "Je bestelling kon niet worden aangemaakt. Controleer je gegevens en probeer het opnieuw.";
+        setErrors({ form: fromIssues.form ?? message, ...fromIssues });
+        return;
+      }
+
+      const { checkoutUrl } = (data ?? {}) as Partial<CheckoutResponse>;
+      if (typeof checkoutUrl !== "string" || !/^https?:\/\//.test(checkoutUrl)) {
+        setErrors({ form: "We kregen geen betaallink terug. Probeer het over een paar minuten opnieuw." });
+        return;
+      }
+      window.location.href = checkoutUrl;
+    } catch {
+      setErrors({ form: "Geen verbinding met de server. Controleer je internetverbinding en probeer het opnieuw." });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const field = (
+    name: keyof Customer,
+    label: string,
+    opts: { type?: string; autoComplete?: string; optional?: boolean; inputMode?: "text" | "email" | "tel" | "numeric"; className?: string } = {},
+  ) => (
+    <div className={opts.className}>
+      <label htmlFor={`f-${name}`} className="block text-[15px] font-bold">
+        {label}
+        {opts.optional && <span className="font-normal text-muted"> (optioneel)</span>}
+      </label>
+      <input
+        id={`f-${name}`}
+        name={name}
+        type={opts.type ?? "text"}
+        inputMode={opts.inputMode}
+        autoComplete={opts.autoComplete}
+        value={(customer[name] as string | undefined) ?? ""}
+        onChange={set(name)}
+        aria-invalid={errors[name] ? true : undefined}
+        aria-describedby={errors[name] ? `e-${name}` : undefined}
+        required={!opts.optional}
+        className={`${inputClass} mt-1.5`}
+      />
+      {errors[name] && (
+        <p id={`e-${name}`} className="mt-1 text-sm text-co">
+          {errors[name]}
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
+      <div className="space-y-10">
+        <fieldset className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-4 font-display text-xl font-extrabold">Contactgegevens</legend>
+          {field("email", "E-mailadres", { type: "email", autoComplete: "email", inputMode: "email", className: "sm:col-span-2" })}
+          {field("firstName", "Voornaam", { autoComplete: "given-name" })}
+          {field("lastName", "Achternaam", { autoComplete: "family-name" })}
+          {field("phone", "Telefoonnummer", { type: "tel", autoComplete: "tel", inputMode: "tel", optional: true, className: "sm:col-span-2" })}
+        </fieldset>
+
+        <fieldset className="grid gap-4 sm:grid-cols-6">
+          <legend className="mb-4 font-display text-xl font-extrabold">Bezorgadres</legend>
+          <div className="sm:col-span-6">
+            <label htmlFor="f-country" className="block text-[15px] font-bold">
+              Land
+            </label>
+            <select
+              id="f-country"
+              value={customer.country}
+              onChange={set("country")}
+              autoComplete="country"
+              className={`${inputClass} mt-1.5`}
+            >
+              <option value="NL">Nederland</option>
+              <option value="BE">België</option>
+            </select>
+          </div>
+          {field("postalCode", "Postcode", { autoComplete: "postal-code", className: "sm:col-span-3" })}
+          {field("houseNumber", "Huisnummer + toevoeging", { autoComplete: "address-line2", className: "sm:col-span-3" })}
+          {field("street", "Straat", { autoComplete: "address-line1", className: "sm:col-span-4" })}
+          {field("city", "Woonplaats", { autoComplete: "address-level2", className: "sm:col-span-2" })}
+        </fieldset>
+
+        <div>
+          <label htmlFor="f-discount" className="block text-[15px] font-bold">
+            Kortingscode <span className="font-normal text-muted">(optioneel)</span>
+          </label>
+          <input
+            id="f-discount"
+            value={discountCode}
+            onChange={(e) => setDiscountCode(e.target.value)}
+            autoComplete="off"
+            className={`${inputClass} mt-1.5 max-w-xs uppercase`}
+          />
+          <p className="mt-1 text-sm text-muted">De korting wordt verwerkt in het bedrag op de betaalpagina.</p>
+        </div>
+      </div>
+
+      <aside aria-label="Bestelling" className="rounded-2xl border-2 border-ink bg-surface p-6 lg:sticky lg:top-24">
+        <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted">Je bestelling</h2>
+        <ul className="mt-4 space-y-3 text-[15px]">
+          {priced.map((p) => (
+            <li key={p.line.key} className="flex justify-between gap-3">
+              <span>
+                {p.line.type !== "subscription" && <span className="font-mono text-[13px] text-muted">{p.line.quantity}× </span>}
+                {p.title}
+                {p.detail && p.line.type === "bundle" && <span className="block text-xs text-muted">{p.detail}</span>}
+              </span>
+              <span className="shrink-0 font-mono text-[13px]">{formatEuro(p.totalCents)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 flex items-baseline justify-between border-t-2 border-ink pt-3">
+          <span className="font-bold">Totaal</span>
+          <span className="font-display text-3xl font-extrabold">{formatEuro(oneTimeCents)}</span>
+        </div>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Indicatie incl. btw. Het exacte bedrag, inclusief eventuele verzendkosten en korting, zie je op de betaalpagina.
+        </p>
+
+        {errors.form && (
+          <p role="alert" className="mt-4 flex gap-2 rounded-lg border-2 border-co bg-co-soft p-3 text-sm leading-relaxed">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-co" aria-hidden="true" />
+            {errors.form}
+          </p>
+        )}
+
+        <button type="submit" disabled={submitting} className={buttonClass("primary", "mt-5 w-full")}>
+          {submitting ? (
+            <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <Lock className="size-4" aria-hidden="true" />
+          )}
+          {submitting ? "Even geduld…" : "Doorgaan naar betalen"}
+        </button>
+        <p className="mt-3 text-xs leading-relaxed text-muted">
+          Je betaalt via een beveiligde betaalpagina (iDEAL, Bancontact en meer). Door te bestellen ga je akkoord met de{" "}
+          <Link href="/voorwaarden" className="underline">
+            algemene voorwaarden
+          </Link>{" "}
+          en lees je hoe we met je gegevens omgaan in de{" "}
+          <Link href="/privacy" className="underline">
+            privacyverklaring
+          </Link>
+          .
+        </p>
+      </aside>
+    </form>
+  );
+}

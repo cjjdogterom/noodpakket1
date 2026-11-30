@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f1f3ef;
+  --color-surface: #ffffff;
+  --color-ink: #16211d;
+  --color-muted: #56635e;
+  --color-line: #d3dbd5;
+  --color-pine: #234a3f;
+  --color-pine-deep: #18342c;
+  --color-sage: #e1e9e2;
+  --color-lamp: #e9a23b;
+  --color-lamp-soft: #fbefd9;
+  --color-co: #a3261c;
+  --color-co-soft: #fbece9;
+
+  --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+  --font-sans: var(--font-atkinson), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Brede, zware koppen: het typografische gezicht van het merk. */
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-lamp);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Paklijst: pakbon met geperforeerde bovenrand. */
+.slip {
+  position: relative;
+  background: var(--color-surface);
+  -webkit-mask: radial-gradient(circle 6px at 50% 0, #0000 97%, #000) 50% 0 / 18px 100% repeat-x;
+  mask: radial-gradient(circle 6px at 50% 0, #0000 97%, #000) 50% 0 / 18px 100% repeat-x;
+}
+.slip-shadow {
+  filter: drop-shadow(0 1px 0 rgb(22 33 29 / 0.08)) drop-shadow(0 18px 30px rgb(22 33 29 / 0.10));
+}
+
+/* Stippellijn tussen itemnaam en prijs, zoals op een pakbon. */
+.leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 1.5px dotted var(--color-line);
+  transform: translateY(-0.3em);
+}
+
+.strike-item {
+  text-decoration-line: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--color-lamp);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes price-tick {
+  from {
+    opacity: 0.2;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.price-tick {
+  display: inline-block;
+  animation: price-tick 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

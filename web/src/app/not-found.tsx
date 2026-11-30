@@ -1,0 +1,21 @@
+import Link from "next/link";
+import clsx from "clsx";
+import { buttonClass, container } from "@/components/ui/styles";
+
+export default function NotFound() {
+  return (
+    <div className={clsx(container, "py-24 text-center")}>
+      <p className="font-mono text-sm text-muted">404</p>
+      <h1 className="mt-3 font-display text-4xl font-extrabold sm:text-5xl">Deze pagina staat niet op de paklijst</h1>
+      <p className="mx-auto mt-4 max-w-md text-lg text-ink/80">Misschien is hij verplaatst. Begin bij de pakketten of op de homepage.</p>
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <Link href="/pakketten" className={buttonClass("primary")}>
+          Bekijk de pakketten
+        </Link>
+        <Link href="/" className={buttonClass("secondary")}>
+          Naar de homepage
+        </Link>
+      </div>
+    </div>
+  );
+}
