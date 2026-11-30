@@ -43,6 +43,13 @@ export default function AdminLeveranciers() {
     <>
       <PageTitle sub={<>Stand van {sourcingUpdatedAt}. {sourcingStatus} Alle inkoopprijzen excl. btw.</>}>Leveranciers</PageTitle>
 
+      <Link
+        href="/admin/bestellen"
+        className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-pine bg-sage px-4 py-3 font-semibold text-pine-deep hover:bg-sage/70"
+      >
+        Alle producten op een rij, met een knop naar de bestelpagina <ArrowRight aria-hidden className="size-4" />
+      </Link>
+
       {/* Kerncijfers */}
       <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className={card}>

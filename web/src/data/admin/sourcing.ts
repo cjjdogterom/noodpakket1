@@ -35,6 +35,8 @@ export interface SourcingOption {
   packPriceCents: number; // excl. btw
   moq: number; // minimale afname in stuks
   leadTime?: string;
+  /** Levertijd in werkdagen van bestellen tot binnen (regel eigenaar: ≤ 4). Action = 0 (ophalen). */
+  leadTimeWorkdays?: number;
   confidence: Confidence;
   chosen: boolean; // gekozen bron voor dit onderdeel
   note?: string;
