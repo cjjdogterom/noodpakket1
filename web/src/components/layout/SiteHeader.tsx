@@ -29,14 +29,14 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Hoofdmenu" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5 xl:gap-1">
             {mainNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
                   className={clsx(
-                    "rounded-full px-3.5 py-2 text-[15px] font-bold transition-colors",
+                    "whitespace-nowrap rounded-full px-2.5 py-2 text-[15px] font-bold transition-colors xl:px-3.5",
                     isActive(item.href) ? "bg-sage text-pine" : "text-ink/80 hover:text-pine",
                   )}
                 >

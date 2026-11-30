@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Banknote, Droplets, Flame, Pill } from "lucide-r
 import { bundles } from "@/data/catalog";
 import { site } from "@/config/site";
 import { categoryMeta } from "@/components/catalog/categories";
+import { BundleAtAGlance } from "@/components/catalog/BundleAtAGlance";
 import { bundleItems, findBundle, formatEuro, hasCookingStove, waterLiters } from "@/components/catalog/lookup";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { CoWarning } from "@/components/safety/CoWarning";
@@ -98,6 +99,18 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
         </div>
       </section>
 
+      <section aria-labelledby="overzicht-titel" className={clsx(container, "pt-12")}>
+        <h2 id="overzicht-titel" className="font-display text-3xl font-extrabold">
+          In één oogopslag
+        </h2>
+        <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
+          Alles wat in {bundle.name} zit, per onderwerp. Klik op een item voor de uitleg.
+        </p>
+        <div className="mt-6">
+          <BundleAtAGlance bundle={bundle} />
+        </div>
+      </section>
+
       {stove && (
         <div className={clsx(container, "pt-10")}>
           <CoWarning />
@@ -106,7 +119,7 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
 
       <section aria-labelledby="inhoud-titel" className={clsx(container, "py-14")}>
         <h2 id="inhoud-titel" className="font-display text-3xl font-extrabold">
-          Wat zit erin, en waarom
+          Per item: wat het is en waarom
         </h2>
         <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
           Geen opvulling: bij elk item staat waarvoor het is. Prijzen zijn de losse prijs per regel.
@@ -126,7 +139,7 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
                 </h3>
                 <ul className="divide-y divide-dashed divide-line rounded-2xl border-2 border-line bg-surface">
                   {list.map(({ product, quantity }) => (
-                    <li key={product.id} className="grid gap-2 p-5 sm:grid-cols-[1fr_auto] sm:gap-6">
+                    <li key={product.id} id={`item-${product.id}`} className="grid scroll-mt-24 gap-2 p-5 sm:grid-cols-[1fr_auto] sm:gap-6 target:bg-lamp-soft">
                       <div>
                         <p className="text-lg font-bold leading-snug">
                           <span className="mr-2 font-mono text-sm font-normal text-muted">{quantity}×</span>

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { Bot, Boxes, CalendarClock, ClipboardList, PackageSearch, ShoppingCart, Truck } from "lucide-react";
+import { Bot, Boxes, FileText, CalendarClock, ClipboardList, PackageSearch, ShoppingCart, Truck } from "lucide-react";
 
 const sections = [
   { href: "/admin/inkoop", icon: ClipboardList, title: "Inkoop / bestellijst", text: "Vul in hoeveel pakketten je wilt maken en zie per leverancier wat je moet bestellen. Downloadbaar als CSV.", needsDb: false },
   { href: "/admin/leveranciers", icon: Truck, title: "Leveranciers", text: "Alle leveranciers met voorwaarden, artikelen, prijzen en minimale afname (MOQ).", needsDb: false },
+  { href: "/admin/documenten", icon: FileText, title: "Documenten", text: "Alle onderzoeken, plannen en handleidingen, leesbaar en per onderwerp ingedeeld.", needsDb: false },
   { href: "/admin/agents", icon: Bot, title: "Agents", text: "Je AI-agents: wat ze doen, met welke tools, en de voorgestelde extra agents.", needsDb: false },
   { href: "/admin/orders", icon: ShoppingCart, title: "Orders", text: "Bestellingen van klanten, betaalstatus, verzending en terugbetalingen.", needsDb: true },
   { href: "/admin/voorraad", icon: Boxes, title: "Voorraad", text: "Voorraad per product en wat onder het minimum zit.", needsDb: true },

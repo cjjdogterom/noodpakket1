@@ -15,6 +15,7 @@ const nav = [
   { href: "/admin/inkoop", label: "Inkoop / bestellijst" },
   { href: "/admin/leveranciers", label: "Leveranciers" },
   { href: "/admin/agents", label: "Agents" },
+  { href: "/admin/documenten", label: "Documenten" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

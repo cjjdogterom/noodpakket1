@@ -17,6 +17,8 @@ export interface Supplier {
   b2b?: string; // voorwaarden (KvK/btw nodig?)
   dropship: boolean;
   notes?: string;
+  /** Wat de eigenaar nu concreet moet doen bij deze leverancier. */
+  nextStep?: string;
 }
 
 export interface SourcingOption {
@@ -43,22 +45,22 @@ export const sourcingStatus =
   "Regels: MOQ ≤ 100, Action als die goedkoper is, zo weinig mogelijk leveranciers. Action-prijzen komen uit zoeklijsten: controleer ze in de winkel. Groothandelsprijzen zijn deels schattingen tot er offertes zijn.";
 
 export const suppliers: Supplier[] = [
-  { id: "action", name: "Action", url: "https://www.action.com/nl-nl/", type: "retail", country: "NL", dropship: false, b2b: "Geen account nodig; btw-bon vragen", notes: "Assortiment wisselt; soms maximum per klant. Ophalen in winkel." },
-  { id: "viking-life", name: "Viking Life (Seven Oceans)", url: "https://www.viking-life.com/", type: "groothandel", country: "DK/EU", dropship: false, b2b: "Zakelijk account", notes: "Maritieme veiligheid: noodwater en rantsoen per doos." },
-  { id: "birlin-muehle", name: "Birlin-Mühle", url: "https://shop.birlin-muehle.de/", type: "retail", country: "DE", dropship: false, notes: "Seven Oceans noodrantsoen per stuk." },
-  { id: "rodastjarnan", name: "Rodastjärnan (Aquatabs)", url: "https://rodastjarnan.com/", type: "retail", country: "SE/EU", dropship: false },
-  { id: "urban-survival", name: "Urban Survival", url: "https://www.urbansurvival.nl/", type: "retail", country: "NL", dropship: false, notes: "Pro Ration gevriesdroogde maaltijden; zakelijke prijs op aanvraag." },
-  { id: "123inkt", name: "123inkt (Varta Industrial)", url: "https://www.123inkt.nl/", type: "retail", country: "NL", dropship: false, b2b: "Zakelijke factuur mogelijk" },
-  { id: "hidalgo", name: "Hidalgo", url: "https://hidalgo.nl/", type: "groothandel", country: "NL", dropship: false, b2b: "Promotionele artikelen, logo mogelijk", notes: "EHBO-kits vanaf ±25 stuks." },
-  { id: "dicde", name: "Shenzhen Dongqiyuan (DICDE)", url: "https://www.made-in-china.com/", type: "fabrikant", country: "CN", dropship: false, notes: "Fluitjes; MOQ 100. Plus vracht en invoer." },
-  { id: "cn-stove", name: "Pocket-stove fabrikant (Made-in-China)", url: "https://www.made-in-china.com/products-search/hot-china-products/Solid_Fuel_Stove.html", type: "fabrikant", country: "CN", dropship: false },
-  { id: "cn-filter", name: "Waterfilter-rietje OEM", url: "https://www.made-in-china.com/", type: "fabrikant", country: "CN", dropship: false, notes: "MOQ 100–500 [SNIPPET]; controleer." },
-  { id: "gearpoint", name: "Gearpoint", url: "https://www.gearpoint.nl/", type: "retail", country: "NL", dropship: false, notes: "Seven Oceans 500 g €5,95 excl. btw, op voorraad [GEZIEN]. NL-alternatief voor het rantsoen." },
-  { id: "military-eu", name: "military.eu (Mil-Tec)", url: "https://www.military.eu/", type: "groothandel", country: "PL", dropship: false, b2b: "B2B-registratie (KvK + btw)", notes: "Kandidaat one-stop-shop: dekt naar schatting ~65% van de artikelen. Prijzen en MOQ alleen na login (pagina gaf 403). Conceptofferte: docs/offerte-aanvragen/one-stop-groothandel.md" },
-  { id: "mbs", name: "MBS Medizintechnik", url: "https://www.mbs-medizintechnik.de/", type: "groothandel", country: "DE", dropship: false, notes: "Netto prijzen zichtbaar; EHBO + langhoudbare voeding (~50% dekking). Verzending naar NL nog onbekend." },
-  { id: "noodrantsoen-nl", name: "Noodrantsoen.nl", url: "https://www.noodrantsoen.nl/", type: "groothandel", country: "NL", dropship: false, notes: "Complete kits per pallet (60 st.), prijs op aanvraag. Is ook een directe concurrent." },
-  { id: "huanyu", name: "Huanyu (noodradio)", url: "https://www.made-in-china.com/products-search/hot-china-products/Hand_Crank_Radio.html", type: "fabrikant", country: "CN", dropship: false, notes: "Radio met MOQ ≤ 100; ca. €10,80 landed [SCHATTING]." },
-  { id: "mertto",name: "Guangzhou Mertto", url: "https://www.made-in-china.com/products-search/hot-china-products/Survival_Backpack.html", type: "fabrikant", country: "CN", dropship: false, notes: "Rugzak, samples vanaf 5 stuks." },
+  { id: "action", name: "Action", url: "https://www.action.com/nl-nl/", type: "retail", country: "NL", dropship: false, b2b: "Geen account nodig; btw-bon vragen", notes: "Assortiment wisselt; soms maximum per klant. Ophalen in winkel.", nextStep: "Koop 1 radio en 1 rugzak als test (FM, CE en kwaliteit controleren). Vraag bij afrekenen om een papieren btw-bon." },
+  { id: "viking-life", name: "Viking Life (Seven Oceans)", url: "https://www.viking-life.com/", type: "groothandel", country: "DK/EU", dropship: false, b2b: "Zakelijk account", notes: "Maritieme veiligheid: noodwater en rantsoen per doos.", nextStep: "Vraag een offerte aan voor noodwater per doos van 30 (gebruik de conceptmail onder Documenten → Inkoop)." },
+  { id: "birlin-muehle", name: "Birlin-Mühle", url: "https://shop.birlin-muehle.de/", type: "retail", country: "DE", dropship: false, notes: "Seven Oceans noodrantsoen per stuk.", nextStep: "Bestel een proefdoos rantsoenen; vraag daarna een staffelprijs." },
+  { id: "rodastjarnan", name: "Rodastjärnan (Aquatabs)", url: "https://rodastjarnan.com/", type: "retail", country: "SE/EU", dropship: false, nextStep: "Kijk of er een 10-pack Aquatabs is: goedkoper per pakket dan het 50-pack." },
+  { id: "urban-survival", name: "Urban Survival", url: "https://www.urbansurvival.nl/", type: "retail", country: "NL", dropship: false, notes: "Pro Ration gevriesdroogde maaltijden; zakelijke prijs op aanvraag.", nextStep: "Vraag zakelijke prijzen aan voor Pro Ration-maaltijden (doel ±€6,50 per stuk)." },
+  { id: "123inkt", name: "123inkt (Varta Industrial)", url: "https://www.123inkt.nl/", type: "retail", country: "NL", dropship: false, b2b: "Zakelijke factuur mogelijk", nextStep: "Alleen als Action-batterijen te kort houdbaar blijken." },
+  { id: "hidalgo", name: "Hidalgo", url: "https://hidalgo.nl/", type: "groothandel", country: "NL", dropship: false, b2b: "Promotionele artikelen, logo mogelijk", notes: "EHBO-kits vanaf ±25 stuks.", nextStep: "Vraag een offerte voor 25–50 EHBO-kits, eventueel met logo." },
+  { id: "dicde", name: "Shenzhen Dongqiyuan (DICDE)", url: "https://www.made-in-china.com/", type: "fabrikant", country: "CN", dropship: false, notes: "Fluitjes; MOQ 100. Plus vracht en invoer.", nextStep: "Vraag een sample en de totale prijs inclusief verzending voor 100 fluitjes." },
+  { id: "cn-stove", name: "Pocket-stove fabrikant (Made-in-China)", url: "https://www.made-in-china.com/products-search/hot-china-products/Solid_Fuel_Stove.html", type: "fabrikant", country: "CN", dropship: false, nextStep: "Bestel 2 samples en test op stabiliteit en veiligheid." },
+  { id: "cn-filter", name: "Waterfilter-rietje OEM", url: "https://www.made-in-china.com/", type: "fabrikant", country: "CN", dropship: false, notes: "MOQ 100–500 [SNIPPET]; controleer.", nextStep: "Vraag naar MOQ 100 en certificaten voor de filterwerking." },
+  { id: "gearpoint", name: "Gearpoint", url: "https://www.gearpoint.nl/", type: "retail", country: "NL", dropship: false, notes: "Seven Oceans 500 g €5,95 excl. btw, op voorraad [GEZIEN]. NL-alternatief voor het rantsoen.", nextStep: "Plan B voor het rantsoen als Birlin-Mühle niet levert." },
+  { id: "military-eu", name: "military.eu (Mil-Tec)", url: "https://www.military.eu/", type: "groothandel", country: "PL", dropship: false, b2b: "B2B-registratie (KvK + btw)", notes: "Kandidaat one-stop-shop: dekt naar schatting ~65% van de artikelen. Prijzen en MOQ alleen na login (pagina gaf 403). Conceptofferte: docs/offerte-aanvragen/one-stop-groothandel.md", nextStep: "Registreer als dealer (KvK + btw nodig) om prijzen en MOQ te zien. Mogelijk één leverancier voor veel artikelen." },
+  { id: "mbs", name: "MBS Medizintechnik", url: "https://www.mbs-medizintechnik.de/", type: "groothandel", country: "DE", dropship: false, notes: "Netto prijzen zichtbaar; EHBO + langhoudbare voeding (~50% dekking). Verzending naar NL nog onbekend.", nextStep: "Vraag verzendkosten naar NL op; mogelijk één adres voor EHBO en voeding." },
+  { id: "noodrantsoen-nl", name: "Noodrantsoen.nl", url: "https://www.noodrantsoen.nl/", type: "groothandel", country: "NL", dropship: false, notes: "Complete kits per pallet (60 st.), prijs op aanvraag. Is ook een directe concurrent.", nextStep: "Alleen ter vergelijking: dit is ook een concurrent." },
+  { id: "huanyu", name: "Huanyu (noodradio)", url: "https://www.made-in-china.com/products-search/hot-china-products/Hand_Crank_Radio.html", type: "fabrikant", country: "CN", dropship: false, notes: "Radio met MOQ ≤ 100; ca. €10,80 landed [SCHATTING].", nextStep: "Plan B als de Action-radio geen FM of CE heeft." },
+  { id: "mertto",name: "Guangzhou Mertto", url: "https://www.made-in-china.com/products-search/hot-china-products/Survival_Backpack.html", type: "fabrikant", country: "CN", dropship: false, notes: "Rugzak, samples vanaf 5 stuks.", nextStep: "Plan B voor een rugzak met eigen logo (vanaf 5 stuks)." },
 ];
 
 const c = (euro: number) => Math.round(euro * 100);

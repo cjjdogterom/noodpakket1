@@ -1,3 +1,4 @@
+import { Lock } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import { site } from "@/config/site";
@@ -68,9 +69,12 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} {site.name} · Prijzen incl. btw
           </p>
-          <p>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <a href={`mailto:${site.email}`} className="hover:text-lamp">
               {site.email}
+            </a>
+            <a href={site.adminUrl} rel="nofollow" className="inline-flex items-center gap-1 hover:text-lamp">
+              <Lock className="size-3.5" aria-hidden="true" /> Beheer
             </a>
           </p>
         </div>
