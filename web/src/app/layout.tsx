@@ -31,11 +31,11 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name}: noodpakket voor 72 uur, eerlijk samengesteld`,
+    default: `${site.name}: noodpakket bij stroom- en gasuitval`,
     template: `%s | ${site.name}`,
   },
   description:
-    "Eén noodpakket voor je huishouden: comfort en gezelligheid bij stroom- en gasuitval. Spellen, sfeervol licht, warmte en een gasstel met 3 butaan-gascassettes. Eten en water koop je zelf of voeg je toe bij de kassa. Per item uitgelegd waarom het erin zit.",
+    "Het noodpakket bij stroom- en gasuitval: koken, licht, warmte, radio en opladen in één pakket met één prijs. Eten en water koop je zelf of voeg je toe bij de kassa.",
   openGraph: {
     type: "website",
     locale: "nl_NL",

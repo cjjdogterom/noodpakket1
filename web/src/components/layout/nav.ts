@@ -1,7 +1,5 @@
 export const mainNav = [
-  { href: "/pakket", label: "Het noodpakket" },
-  { href: "/spullen", label: "Alle spullen" },
-  { href: "/abonnement", label: "Altijd vers" },
-  { href: "/zakelijk", label: "Zakelijk" },
+  { href: "/pakket", label: "Pakket" },
   { href: "/faq", label: "Vragen" },
+  { href: "/zakelijk", label: "Zakelijk" },
 ] as const;

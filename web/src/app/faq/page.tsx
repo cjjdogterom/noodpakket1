@@ -7,8 +7,9 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { container } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
-  title: "Veelgestelde vragen over noodpakketten",
-  description: "Antwoorden over het pakket voor stroom- en gasuitval, waarom eten en water er niet in zitten, de extra's bij de kassa, het gasstel en de gascassettes, opladen zonder stroom, bezorging en retourneren.",
+  title: "Vragen over het noodpakket bij stroom- en gasuitval",
+  description: "Korte antwoorden over het noodpakket bij stroom- en gasuitval: inhoud, eten en water, het gasstel en retourneren.",
+  alternates: { canonical: "/faq" },
 };
 
 export default function FaqPage() {

@@ -11,7 +11,7 @@ export function PriceTag({ className, inverted = false }: { className?: string; 
         <span className={clsx("text-sm", inverted ? "text-sage" : "text-muted")}>incl. btw, voor je hele huishouden</span>
       </p>
       <p className={clsx("mt-1.5 font-mono text-[12px] leading-relaxed", inverted ? "text-sage/80" : "text-muted")}>
-        Eten en water zitten er bewust niet in. Die voeg je toe bij de kassa, of koop je zelf.
+        Eten en water zitten er niet in.
       </p>
     </div>
   );
