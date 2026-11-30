@@ -80,7 +80,7 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
       <Panel icon={<TriangleAlert className="size-7 text-lamp" aria-hidden="true" />} title="Status onbekend">
         <p>
           {state.message} Heb je betaald? Dan krijg je een bevestiging per e-mail. Vragen? Mail{" "}
-          <a href={`mailto:${site.email}`} className="font-bold text-pine underline">
+          <a href={`mailto:${site.email}`} className="font-medium text-pine underline">
             {site.email}
           </a>
           {orderId ? ` en noem je bestelnummer ${orderId}.` : "."}
@@ -94,7 +94,7 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
       <Panel icon={<CircleCheck className="size-7 text-pine" aria-hidden="true" />} title="Bedankt, je betaling is gelukt">
         <p>
           Je ontvangt een bevestiging per e-mail. We pakken je bestelling zo snel mogelijk in. Bestelnummer:{" "}
-          <span className="font-mono">{orderId}</span>.
+          <span className="tabular">{orderId}</span>.
         </p>
         <p className="mt-3">
           Tip: zet een herinnering in je agenda om je noodvoorraad over 6 maanden na te lopen, en vul het water aan met
@@ -120,9 +120,9 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
 
 function Panel({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="mt-10 max-w-2xl rounded-2xl border-2 border-line bg-surface p-7 sm:p-10" role="status" aria-live="polite">
+    <div className="mt-10 max-w-2xl rounded-[20px] bg-surface p-7 sm:p-10" role="status" aria-live="polite">
       {icon}
-      <h2 className="mt-4 font-display text-2xl font-extrabold sm:text-3xl">{title}</h2>
+      <h2 className="mt-4 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{title}</h2>
       <div className="mt-3 text-[16px] leading-relaxed text-ink/85">{children}</div>
     </div>
   );

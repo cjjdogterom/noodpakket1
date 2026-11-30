@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import clsx from "clsx";
 import { site } from "@/config/site";
-import { formatEuro, packagePrice, pkg, shortName, upsellOffers } from "@/components/catalog/lookup";
+import { formatEuro, packagePrice, pkg, upsellOffers } from "@/components/catalog/lookup";
+import { ExtrasGrid } from "@/components/package/ExtrasGrid";
 import { PackageView } from "@/components/package/PackageView";
+import { StickyBuyBar } from "@/components/package/StickyBuyBar";
+import { getVisualManifest } from "@/components/product/visuals";
+import { WithProductVisuals } from "@/components/product/WithProductVisuals";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { container } from "@/components/ui/styles";
 
@@ -16,9 +20,11 @@ export const metadata: Metadata = {
 
 export default function PakketPage() {
   const offers = upsellOffers();
+  const hero = getVisualManifest().hero;
+  const foodOrWaterExtra = offers.some((o) => o.product.category === "water" || o.product.category === "voedsel");
 
   return (
-    <>
+    <WithProductVisuals>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -28,6 +34,7 @@ export default function PakketPage() {
           brand: { "@type": "Brand", name: site.name },
           sku: "noodpakket",
           url: `${site.url}/pakket`,
+          ...(hero ? { image: `${site.url}${hero}` } : {}),
           offers: {
             "@type": "Offer",
             price: (price / 100).toFixed(2),
@@ -40,21 +47,20 @@ export default function PakketPage() {
       <PackageView />
 
       {offers.length > 0 && (
-        <section aria-labelledby="extra-titel" className={clsx(container, "pb-6")}>
-          <h2 id="extra-titel" className="font-display text-2xl font-extrabold">
+        <section aria-labelledby="extra-titel" className={clsx(container, "mt-24 sm:mt-32")}>
+          <h2 id="extra-titel" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             Extra&apos;s bij de kassa
           </h2>
-          <p className="mt-1 text-[16px] text-ink/80">Optioneel, in je winkelwagen toe te voegen.</p>
-          <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
-            {offers.map(({ product }) => (
-              <li key={product.id} className="flex items-baseline gap-3 border-b border-dashed border-line py-2.5">
-                <span className="min-w-0">{shortName(product)}</span>
-                <span className="ml-auto shrink-0 font-mono text-[13px]">{formatEuro(product.priceCents)}</span>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-3 max-w-xl text-base text-muted">
+            {foodOrWaterExtra ? "Eten, water en handige aanvullingen. " : ""}Optioneel: je voegt ze toe in je winkelwagen.
+          </p>
+          <div className="mt-10">
+            <ExtrasGrid />
+          </div>
         </section>
       )}
-    </>
+
+      <StickyBuyBar title={pkg.name} price={formatEuro(price)} />
+    </WithProductVisuals>
   );
 }

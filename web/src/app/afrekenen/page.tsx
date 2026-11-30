@@ -3,6 +3,7 @@ import clsx from "clsx";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { container } from "@/components/ui/styles";
+import { WithProductVisuals } from "@/components/product/WithProductVisuals";
 
 export const metadata: Metadata = {
   title: "Afrekenen",
@@ -11,9 +12,11 @@ export const metadata: Metadata = {
 
 export default function AfrekenenPage() {
   return (
-    <div className={clsx(container, "py-12 sm:py-16")}>
+    <WithProductVisuals>
+      <div className={clsx(container, "pt-10 sm:pt-14")}>
       <SectionHeading as="h1" title="Afrekenen" intro="Vul je gegevens in. Daarna ga je naar de beveiligde betaalpagina." />
       <CheckoutForm />
-    </div>
+      </div>
+    </WithProductVisuals>
   );
 }

@@ -20,25 +20,24 @@ const audiences = [
 
 export default function ZakelijkPage() {
   return (
-    <div className={clsx(container, "py-12 sm:py-16")}>
-      <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
+    <div className={clsx(container, "pt-10 sm:pt-14")}>
+      <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
           <SectionHeading
             as="h1"
-            eyebrow="Zakelijk"
-            title="Noodpakketten voor je hele organisatie"
+                        title="Noodpakketten voor je hele organisatie"
             intro="Dezelfde eerlijke inhoud, in grotere aantallen. We stellen samen wat past, eventueel met je eigen logo."
           />
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
             {audiences.map((a) => {
               const Icon = a.icon;
               return (
                 <li key={a.title} className="flex gap-3">
-                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-sage text-pine">
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-sage text-pine">
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <div>
-                    <h2 className="font-bold">{a.title}</h2>
+                    <h2 className="font-medium">{a.title}</h2>
                     <p className="mt-0.5 text-[15px] leading-relaxed text-ink/75">{a.text}</p>
                   </div>
                 </li>
@@ -46,7 +45,7 @@ export default function ZakelijkPage() {
             })}
           </ul>
         </div>
-        <div>
+        <div className="lg:col-span-7">
           <B2bForm />
         </div>
       </div>

@@ -2,35 +2,21 @@
 
 import { useState } from "react";
 import clsx from "clsx";
-import { Plus, TriangleAlert } from "lucide-react";
+import { Plus } from "lucide-react";
 import { STOVE_ID, formatEuro, shortName, upsellOffers, type UpsellOffer } from "@/components/catalog/lookup";
 import { Stepper } from "@/components/package/Stepper";
+import { ProductImage } from "@/components/product/ProductImage";
+import { StoveNote } from "@/components/safety/CoWarning";
 import { MAX_EXTRA_QTY, useCart } from "@/hooks/useCart";
-
-/** Bij het gasstel altijd de koolmonoxide-waarschuwing. */
-function StoveNotice({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className={clsx("flex gap-2 rounded-lg bg-co-soft text-co", compact ? "mt-1.5 px-2.5 py-1.5 text-xs" : "mt-3 px-3 py-2.5 text-sm")}>
-      <TriangleAlert className={clsx("shrink-0", compact ? "mt-px size-3.5" : "mt-0.5 size-4")} aria-hidden="true" />
-      {compact ? (
-        <p className="leading-snug">
-          <strong>Koolmonoxide.</strong> Alleen buiten of bij een open raam gebruiken.
-        </p>
-      ) : (
-        <p className="leading-snug">
-          <strong>Koolmonoxide.</strong> Gebruik het gasstel alleen buiten of bij een wijd
-          open raam, nooit in een dichte ruimte en nooit als verwarming.
-        </p>
-      )}
-    </div>
-  );
-}
 
 function useExtraQty() {
   const { packageLine, setExtra } = useCart();
   const qty = (id: string) => packageLine?.extraItems.find((e) => e.productId === id)?.quantity ?? 0;
   return { qty, setExtra };
 }
+
+const addBtn =
+  "inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/15 bg-surface px-4 text-[15px] font-medium leading-none text-ink transition-[border-color,transform] duration-200 hover:border-pine hover:text-pine active:scale-[0.98]";
 
 function UpsellCard({ offer }: { offer: UpsellOffer }) {
   const { qty, setExtra } = useExtraQty();
@@ -39,39 +25,32 @@ function UpsellCard({ offer }: { offer: UpsellOffer }) {
   const name = shortName(product);
 
   return (
-    <li
-      className={clsx(
-        "flex flex-col rounded-2xl border-2 bg-surface p-5 transition-colors",
-        q > 0 ? "border-pine" : "border-line",
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-bold leading-snug">{product.name}</h3>
-        <span className="shrink-0 font-mono text-[14px]">{formatEuro(product.priceCents)}</span>
+    <li className="flex flex-col">
+      <ProductImage
+        productId={product.id}
+        sizes="(min-width: 1280px) 280px, (min-width: 640px) 30vw, 45vw"
+        className={clsx("ring-2 ring-inset transition-shadow", q > 0 ? "ring-pine" : "ring-transparent")}
+      />
+      <div className="mt-3 flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+        <h3 className="min-w-0 hyphens-auto break-words font-medium leading-snug">{name}</h3>
+        <span className="tabular shrink-0 text-muted">{formatEuro(product.priceCents)}</span>
       </div>
-      <p className="mt-1.5 text-[15px] leading-relaxed text-ink/80">{pitch}</p>
-      {product.id === STOVE_ID && <StoveNotice />}
-      <div className="mt-auto flex min-h-12 items-center justify-between gap-3 pt-4">
+      {pitch && pitch !== product.name && <p className="mt-1 text-sm leading-relaxed text-ink/65">{pitch}</p>}
+      {product.id === STOVE_ID && <StoveNote className="mt-3" size="sm" />}
+      <div className="mt-auto flex min-h-12 items-center pt-4">
         {q > 0 ? (
-          <>
-            <Stepper
-              value={q}
-              min={0}
-              max={MAX_EXTRA_QTY}
-              onChange={(n) => setExtra(product.id, n)}
-              label={`Aantal ${name}`}
-              size="sm"
-              decreaseLabel={q === 1 ? `${name} weghalen` : `Eén ${name} minder`}
-              increaseLabel={`Eén ${name} meer`}
-            />
-            <span className="font-mono text-[13px] text-muted">{formatEuro(product.priceCents * q)}</span>
-          </>
+          <Stepper
+            value={q}
+            min={0}
+            max={MAX_EXTRA_QTY}
+            onChange={(n) => setExtra(product.id, n)}
+            label={`Aantal ${name}`}
+            size="sm"
+            decreaseLabel={q === 1 ? `${name} weghalen` : `Eén ${name} minder`}
+            increaseLabel={`Eén ${name} meer`}
+          />
         ) : (
-          <button
-            type="button"
-            onClick={() => setExtra(product.id, 1)}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-pine px-4 py-2.5 text-[15px] font-bold leading-none text-pine hover:bg-sage"
-          >
+          <button type="button" onClick={() => setExtra(product.id, 1)} className={addBtn}>
             <Plus className="size-4" aria-hidden="true" /> Toevoegen
             <span className="sr-only">: {name}</span>
           </button>
@@ -81,7 +60,7 @@ function UpsellCard({ offer }: { offer: UpsellOffer }) {
   );
 }
 
-/** Het upsell-blok in de winkelwagen: kaarten met de extra's die de eigenaar in de admin koos. */
+/** Het upsell-blok in de winkelwagen: tegels met de extra's die de eigenaar in de admin koos. */
 export function UpsellCards({ className }: { className?: string }) {
   const { packageLine } = useCart();
   const offers = upsellOffers();
@@ -89,14 +68,13 @@ export function UpsellCards({ className }: { className?: string }) {
 
   return (
     <section aria-labelledby="upsell-titel" className={className}>
-      <h2 id="upsell-titel" className="font-display text-2xl font-extrabold sm:text-3xl">
+      <h2 id="upsell-titel" className="text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">
         Maak je pakket compleet
       </h2>
-      <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
-        Eten en water zitten niet in het pakket; die kun je hier toevoegen en andere handige
-        spullen. Je betaalt de gewone losse prijs per stuk. Sla gerust over wat je al hebt.
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">
+        Eten en water zitten niet in het pakket. Voeg toe wat je nog mist, tegen de gewone prijs per stuk.
       </p>
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
         {offers.map((o) => (
           <UpsellCard key={o.productId} offer={o} />
         ))}
@@ -121,20 +99,21 @@ export function UpsellCompact({ className }: { className?: string }) {
   const hidden = sorted.length - visible.length;
 
   return (
-    <section aria-labelledby="upsell-compact-titel" className={clsx("border-t-2 border-dashed border-line pt-4", className)}>
-      <h3 id="upsell-compact-titel" className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted">
-        Maak je pakket compleet
+    <section aria-labelledby="upsell-compact-titel" className={clsx("border-t border-line pt-5", className)}>
+      <h3 id="upsell-compact-titel" className="text-sm font-medium text-muted">
+        Nog iets toevoegen?
       </h3>
-      <ul className="mt-2 divide-y divide-dashed divide-line">
+      <ul className="mt-3 space-y-3">
         {visible.map(({ product }) => {
           const q = qty(product.id);
           const name = shortName(product);
           return (
-            <li key={product.id} className="py-2">
+            <li key={product.id}>
               <div className="flex items-center gap-3">
+                <ProductImage productId={product.id} className="w-11 rounded-[10px]" inset="p-0.5" sizes="44px" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[14px] font-bold leading-snug">{name}</p>
-                  <p className="font-mono text-xs text-muted">{formatEuro(product.priceCents)}</p>
+                  <p className="text-[14px] font-medium leading-snug">{name}</p>
+                  <p className="tabular text-xs text-muted">{formatEuro(product.priceCents)}</p>
                 </div>
                 {q > 0 ? (
                   <Stepper
@@ -152,24 +131,20 @@ export function UpsellCompact({ className }: { className?: string }) {
                   <button
                     type="button"
                     onClick={() => setExtra(product.id, 1)}
-                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-pine text-pine hover:bg-sage"
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink transition-colors hover:border-pine hover:text-pine"
                     aria-label={`${name} toevoegen (${formatEuro(product.priceCents)})`}
                   >
                     <Plus className="size-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
-              {product.id === STOVE_ID && <StoveNotice compact />}
+              {product.id === STOVE_ID && <StoveNote size="sm" className="mt-1.5" />}
             </li>
           );
         })}
       </ul>
       {hidden > 0 && (
-        <button
-          type="button"
-          onClick={() => setShowAll(true)}
-          className="mt-1 text-sm font-bold text-pine underline underline-offset-4"
-        >
+        <button type="button" onClick={() => setShowAll(true)} className="mt-3 text-sm font-medium text-pine underline underline-offset-4">
           Toon nog {hidden} extra&apos;s
         </button>
       )}

@@ -2,17 +2,12 @@ import clsx from "clsx";
 import { formatEuro, packagePrice } from "@/components/catalog/lookup";
 
 /** De prijs van het ene pakket, voor het hele huishouden. */
-export function PriceTag({ className, inverted = false }: { className?: string; inverted?: boolean }) {
+export function PriceTag({ className, note = "incl. btw, voor je hele huishouden" }: { className?: string; note?: string }) {
   const cents = packagePrice();
   return (
-    <div className={className}>
-      <p className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-display text-4xl font-extrabold leading-none sm:text-[2.6rem]">{formatEuro(cents)}</span>
-        <span className={clsx("text-sm", inverted ? "text-sage" : "text-muted")}>incl. btw, voor je hele huishouden</span>
-      </p>
-      <p className={clsx("mt-1.5 font-mono text-[12px] leading-relaxed", inverted ? "text-sage/80" : "text-muted")}>
-        Eten en water zitten er niet in.
-      </p>
+    <div className={clsx("leading-none", className)}>
+      <p className="tabular text-[2rem] font-semibold tracking-[-0.03em]">{formatEuro(cents)}</p>
+      <p className="mt-2 text-sm text-muted">{note}</p>
     </div>
   );
 }

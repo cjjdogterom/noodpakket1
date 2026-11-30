@@ -41,7 +41,7 @@ export function AddToCartButton({
       </button>
       <p className="mt-2 min-h-5 text-center text-sm" role="status">
         {added && (
-          <Link href="/winkelwagen" className="font-bold text-pine underline underline-offset-4">
+          <Link href="/winkelwagen" className="font-medium text-pine underline underline-offset-4">
             Naar je winkelwagen
           </Link>
         )}

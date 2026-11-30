@@ -1,25 +1,23 @@
-import { TriangleAlert } from "lucide-react";
 import { STOVE_ID, packageLines } from "@/components/catalog/lookup";
+import { ProductImage } from "@/components/product/ProductImage";
+import { StoveNote } from "@/components/safety/CoWarning";
 
-/** Compacte inhoudslijst van het pakket: aantal en naam. */
-export function ContentsList({ showCoNote = false }: { showCoNote?: boolean }) {
+/** Inhoud van het pakket met beeld, aantal, naam en korte omschrijving (pakketpagina). */
+export function ContentsList() {
   const lines = packageLines();
   return (
-    <ul className="grid gap-x-8 divide-y divide-dashed divide-line sm:grid-cols-2 sm:divide-y-0">
+    <ul className="grid gap-x-12 gap-y-8 md:grid-cols-2">
       {lines.map(({ product, quantity }) => (
-        <li key={product.id} className="py-2.5 sm:border-b sm:border-dashed sm:border-line">
-          <p className="flex gap-3 text-[16px] leading-snug">
-            <span className="w-7 shrink-0 text-right font-mono text-sm text-muted">{quantity}×</span>
-            <span className="min-w-0">{product.name}</span>
-          </p>
-          {showCoNote && product.id === STOVE_ID && (
-            <p className="ml-10 mt-1.5 flex gap-1.5 rounded-lg bg-co-soft px-2.5 py-1.5 text-sm text-co">
-              <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              <span>
-                <strong>Koolmonoxide:</strong> alleen buiten of bij een wijd open raam, nooit als verwarming.
-              </span>
+        <li key={product.id} className="flex items-start gap-5">
+          <ProductImage productId={product.id} className="w-24 sm:w-28" sizes="112px" />
+          <div className="min-w-0 pt-1">
+            <p className="hyphens-auto break-words text-base font-medium leading-snug">
+              <span className="tabular text-muted">{quantity}× </span>
+              {product.name}
             </p>
-          )}
+            <p className="mt-1.5 text-[15px] leading-relaxed text-ink/70">{product.description}</p>
+            {product.id === STOVE_ID && <StoveNote className="mt-3" />}
+          </div>
         </li>
       ))}
     </ul>

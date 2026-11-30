@@ -13,7 +13,7 @@ export default function ContactPage() {
       <p>
         <a
           href={`mailto:${site.email}`}
-          className="inline-flex items-center gap-2 rounded-full bg-pine px-5 py-3 font-bold text-white hover:bg-pine-deep"
+          className="!no-underline inline-flex h-12 items-center gap-2 rounded-full bg-pine px-6 font-medium !text-white transition-colors hover:bg-pine-deep"
         >
           <Mail className="size-4" aria-hidden="true" /> {site.email}
         </a>

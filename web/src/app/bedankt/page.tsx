@@ -14,9 +14,9 @@ export default async function BedanktPage({ searchParams }: { searchParams: Sear
   const sp = await searchParams;
   const order = typeof sp.order === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(sp.order) ? sp.order : null;
   return (
-    <div className={clsx(container, "py-12 sm:py-16")}>
+    <div className={clsx(container, "pt-10 sm:pt-14")}>
       <p className={eyebrow}>Bestelling</p>
-      <h1 className="mt-3 font-display text-4xl font-extrabold sm:text-5xl">Je bestelling</h1>
+      <h1 className="mt-3 text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.04em] sm:text-5xl">Je bestelling</h1>
       <OrderStatus key={order ?? "none"} orderId={order} />
     </div>
   );

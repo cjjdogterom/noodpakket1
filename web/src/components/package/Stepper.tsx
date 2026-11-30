@@ -33,7 +33,7 @@ export function Stepper({
   className?: string;
 }) {
   const btn = clsx(
-    "inline-flex shrink-0 items-center justify-center rounded-full border-2 border-line bg-surface text-ink transition-colors hover:border-pine hover:text-pine disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-line disabled:hover:text-ink",
+    "inline-flex shrink-0 items-center justify-center rounded-full border border-ink/15 bg-surface text-ink transition-colors hover:border-pine hover:text-pine disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-ink/15 disabled:hover:text-ink",
     size === "lg" ? "size-12" : size === "md" ? "size-11" : "size-10",
   );
   const icon = size === "lg" ? "size-5" : "size-4";
@@ -52,11 +52,11 @@ export function Stepper({
       <output
         aria-live="polite"
         className={clsx(
-          "text-center font-mono tabular-nums",
+          "text-center tabular-nums",
           size === "lg" ? "min-w-[7.5rem] text-lg" : size === "md" ? "min-w-[6.5rem] text-base" : "min-w-9 text-[15px]",
         )}
       >
-        <span className={clsx(size === "lg" && "font-display text-3xl font-extrabold not-italic")}>{value}</span>
+        <span className={clsx(size === "lg" && "text-3xl font-semibold")}>{value}</span>
         {unit && <span className="ml-1.5 text-muted"> {unit(value)}</span>}
       </output>
       <button

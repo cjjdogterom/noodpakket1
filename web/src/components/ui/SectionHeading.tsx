@@ -22,14 +22,16 @@ export function SectionHeading({
       <Tag
         id={id}
         className={clsx(
-          "font-display font-extrabold leading-[1.05] text-ink",
+          "font-semibold text-ink",
           eyebrow && "mt-3",
-          Tag === "h1" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl",
+          Tag === "h1"
+            ? "text-[2.5rem] leading-[1.04] tracking-[-0.04em] sm:text-5xl"
+            : "text-3xl leading-[1.1] tracking-[-0.03em] sm:text-4xl",
         )}
       >
         {title}
       </Tag>
-      {intro && <div className="mt-4 text-lg leading-relaxed text-ink/80">{intro}</div>}
+      {intro && <div className="mt-5 text-lg leading-relaxed text-ink/75">{intro}</div>}
     </div>
   );
 }

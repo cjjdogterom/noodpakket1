@@ -72,9 +72,9 @@ export function B2bForm() {
 
   if (state === "sent") {
     return (
-      <div role="status" className="rounded-2xl border-2 border-pine bg-surface p-8">
+      <div role="status" className="rounded-[20px] bg-surface p-8">
         <CircleCheck className="size-7 text-pine" aria-hidden="true" />
-        <h2 className="mt-3 font-display text-2xl font-extrabold">Aanvraag ontvangen</h2>
+        <h2 className="mt-3 text-2xl font-semibold tracking-[-0.03em]">Aanvraag ontvangen</h2>
         <p className="mt-2 text-[16px] leading-relaxed text-ink/85">
           Dank je, {f.name.split(" ")[0]}. We nemen zo snel mogelijk contact op met een voorstel.
         </p>
@@ -95,31 +95,31 @@ export function B2bForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-2xl border-2 border-line bg-surface p-6 sm:grid-cols-2 sm:p-8">
+    <form onSubmit={onSubmit} noValidate className="grid gap-4 rounded-[20px] bg-surface p-6 sm:grid-cols-2 sm:p-8">
       <div className="sm:col-span-2">
-        <label htmlFor="b-company" className="block text-[15px] font-bold">Organisatie</label>
+        <label htmlFor="b-company" className="block text-[15px] font-medium">Organisatie</label>
         <input {...a11y("company")} value={f.company} onChange={set("company")} autoComplete="organization" className={`${inputClass} mt-1.5`} />
         {err("company")}
       </div>
       <div>
-        <label htmlFor="b-name" className="block text-[15px] font-bold">Je naam</label>
+        <label htmlFor="b-name" className="block text-[15px] font-medium">Je naam</label>
         <input {...a11y("name")} value={f.name} onChange={set("name")} autoComplete="name" className={`${inputClass} mt-1.5`} />
         {err("name")}
       </div>
       <div>
-        <label htmlFor="b-email" className="block text-[15px] font-bold">E-mailadres</label>
+        <label htmlFor="b-email" className="block text-[15px] font-medium">E-mailadres</label>
         <input {...a11y("email")} type="email" value={f.email} onChange={set("email")} autoComplete="email" className={`${inputClass} mt-1.5`} />
         {err("email")}
       </div>
       <div>
-        <label htmlFor="b-phone" className="block text-[15px] font-bold">
+        <label htmlFor="b-phone" className="block text-[15px] font-medium">
           Telefoon <span className="font-normal text-muted">(optioneel)</span>
         </label>
         <input {...a11y("phone")} type="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" className={`${inputClass} mt-1.5`} />
       </div>
       <div>
-        <label htmlFor="b-employees" className="block text-[15px] font-bold">Aantal medewerkers of bewoners</label>
-        <select {...a11y("employees")} value={f.employees} onChange={set("employees")} className={`${inputClass} mt-1.5`}>
+        <label htmlFor="b-employees" className="block text-[15px] font-medium">Aantal medewerkers of bewoners</label>
+        <select {...a11y("employees")} value={f.employees} onChange={set("employees")} className={`${inputClass} select-chevron mt-1.5`}>
           <option value="">Kies…</option>
           {sizes.map((s) => (
             <option key={s} value={s}>{s}</option>
@@ -128,7 +128,7 @@ export function B2bForm() {
         {err("employees")}
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="b-message" className="block text-[15px] font-bold">Wat zoek je?</label>
+        <label htmlFor="b-message" className="block text-[15px] font-medium">Wat zoek je?</label>
         <textarea
           {...a11y("message")}
           rows={5}
@@ -145,7 +145,7 @@ export function B2bForm() {
         <input id="b-website" tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} />
       </div>
       {errors.form && (
-        <p role="alert" className="flex gap-2 rounded-lg border-2 border-co bg-co-soft p-3 text-sm sm:col-span-2">
+        <p role="alert" className="flex gap-2 rounded-xl border border-co/40 bg-co-soft p-3 text-sm sm:col-span-2">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-co" aria-hidden="true" />
           {errors.form}
         </p>

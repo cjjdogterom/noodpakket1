@@ -4,12 +4,12 @@ import { site } from "@/config/site";
 export function Logo({ className }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className ?? ""}`}>
-      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
-        <rect x="3" y="2" width="26" height="28" rx="5" fill="#234A3F" />
-        <path d="M9 10h14M9 16h8" stroke="#E1E9E2" strokeWidth="2.4" strokeLinecap="round" />
-        <path d="M17.5 22.5l2.8 2.8 5.2-6" stroke="#E9A23B" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true" className="shrink-0">
+        <rect x="3" y="2" width="26" height="28" rx="8" fill="#1F5041" />
+        <path d="M10 11h12M10 16.5h7" stroke="#E3EAE5" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M17.8 22.4l2.6 2.6 4.8-5.6" stroke="#F0A236" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="font-display text-[19px] font-extrabold leading-none tracking-tight text-ink">{site.name}</span>
+      <span className="text-[18px] font-semibold leading-none tracking-[-0.02em] text-ink">{site.name}</span>
     </span>
   );
 }

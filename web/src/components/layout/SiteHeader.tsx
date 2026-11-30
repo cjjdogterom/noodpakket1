@@ -22,41 +22,41 @@ export function SiteHeader() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/80">
-      <div className={clsx(container, "flex h-16 items-center justify-between gap-4")}>
+    <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/75">
+      <div className={clsx(container, "flex h-16 items-center justify-between gap-6")}>
         <Link href="/" className="rounded-md" aria-label="Naar de homepage">
           <Logo />
         </Link>
 
-        <nav aria-label="Hoofdmenu" className="hidden lg:block">
-          <ul className="flex items-center gap-0.5 xl:gap-1">
-            {mainNav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className={clsx(
-                    "whitespace-nowrap rounded-full px-2.5 py-2 text-[15px] font-bold transition-colors xl:px-3.5",
-                    isActive(item.href) ? "bg-sage text-pine" : "text-ink/80 hover:text-pine",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="flex items-center gap-2 sm:gap-6">
+          <nav aria-label="Hoofdmenu" className="hidden md:block">
+            <ul className="flex items-center gap-7">
+              {mainNav.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive(item.href) ? "page" : undefined}
+                    className={clsx(
+                      "text-[15px] font-medium transition-colors",
+                      isActive(item.href) ? "text-ink" : "text-ink/65 hover:text-ink",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="flex items-center gap-2">
           <Link
             href="/winkelwagen"
-            className="relative inline-flex h-11 items-center gap-2 rounded-full border-2 border-line bg-surface px-4 text-[15px] font-bold text-ink hover:border-pine"
+            className="relative inline-flex h-11 items-center gap-2 rounded-full border border-ink/12 bg-surface px-4 text-[15px] font-medium text-ink transition-colors hover:border-ink/35"
           >
-            <ShoppingBag className="size-[18px]" aria-hidden="true" />
+            <ShoppingBag className="size-[18px] stroke-[1.75]" aria-hidden="true" />
             <span className="hidden sm:inline">Winkelwagen</span>
             <span className="sr-only sm:hidden">Winkelwagen</span>
             {ready && count > 0 && (
-              <span className="ml-0.5 inline-flex min-w-6 items-center justify-center rounded-full bg-lamp px-1.5 font-mono text-xs font-medium text-ink">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-pine px-1.5 py-0.5 text-xs font-medium tabular-nums text-white">
                 {count}
                 <span className="sr-only">&nbsp;artikelen</span>
               </span>
@@ -64,26 +64,26 @@ export function SiteHeader() {
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full border-2 border-line bg-surface lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-ink/12 bg-surface md:hidden"
             aria-expanded={open}
             aria-controls="mobiel-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+            {open ? <X className="size-5 stroke-[1.75]" aria-hidden="true" /> : <Menu className="size-5 stroke-[1.75]" aria-hidden="true" />}
             <span className="sr-only">{open ? "Menu sluiten" : "Menu openen"}</span>
           </button>
         </div>
       </div>
 
       {open && (
-        <nav id="mobiel-menu" aria-label="Hoofdmenu mobiel" className="border-t border-line bg-paper lg:hidden">
-          <ul className={clsx(container, "flex flex-col py-3")}>
+        <nav id="mobiel-menu" aria-label="Hoofdmenu mobiel" className="border-t border-line bg-paper md:hidden">
+          <ul className={clsx(container, "flex flex-col py-2")}>
             {mainNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
-                  className="block rounded-lg px-2 py-3 text-lg font-bold text-ink hover:bg-sage"
+                  className="block border-b border-line py-4 text-lg font-medium text-ink last:border-0"
                 >
                   {item.label}
                 </Link>

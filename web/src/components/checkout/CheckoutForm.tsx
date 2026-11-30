@@ -7,6 +7,7 @@ import { site } from "@/config/site";
 import { formatEuro } from "@/components/catalog/lookup";
 import { priceCart } from "@/components/cart/pricing";
 import { UpsellCompact } from "@/components/cart/Upsells";
+import { PackageImage, ProductImage } from "@/components/product/ProductImage";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass, inputClass } from "@/components/ui/styles";
 import type { CheckoutRequest, CheckoutResponse } from "@/lib/types";
@@ -62,14 +63,14 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
-  if (!ready) return <div className="mt-10 h-96 animate-pulse rounded-2xl bg-sage/60" aria-label="Laden" />;
+  if (!ready) return <div className="mt-10 h-96 animate-pulse rounded-[20px] bg-tile" aria-label="Laden" />;
 
   if (lines.length === 0) {
     return (
-      <div className="mt-10 rounded-2xl border-2 border-dashed border-line p-10 text-center">
-        <p className="font-display text-2xl font-extrabold">Er staat nog niets in je winkelwagen</p>
+      <div className="mt-10 rounded-[28px] bg-surface p-10 text-center">
+        <p className="text-2xl font-semibold tracking-[-0.02em]">Er staat nog niets in je winkelwagen</p>
         <Link href="/pakket" className={buttonClass("primary", "mt-6")}>
-          Naar het noodpakket
+          Naar het pakket
         </Link>
       </div>
     );
@@ -149,7 +150,7 @@ export function CheckoutForm() {
     opts: { type?: string; autoComplete?: string; optional?: boolean; inputMode?: "text" | "email" | "tel" | "numeric"; className?: string } = {},
   ) => (
     <div className={opts.className}>
-      <label htmlFor={`f-${name}`} className="block text-[15px] font-bold">
+      <label htmlFor={`f-${name}`} className="block text-[15px] font-medium">
         {label}
         {opts.optional && <span className="font-normal text-muted"> (optioneel)</span>}
       </label>
@@ -178,7 +179,7 @@ export function CheckoutForm() {
     <form onSubmit={onSubmit} noValidate className="mt-10 grid gap-10 lg:grid-cols-[1fr_360px] lg:items-start">
       <div className="space-y-10">
         <fieldset className="grid gap-4 sm:grid-cols-2">
-          <legend className="mb-4 font-display text-xl font-extrabold">Contactgegevens</legend>
+          <legend className="mb-5 text-xl font-semibold tracking-[-0.02em]">Contactgegevens</legend>
           {field("email", "E-mailadres", { type: "email", autoComplete: "email", inputMode: "email", className: "sm:col-span-2" })}
           {field("firstName", "Voornaam", { autoComplete: "given-name" })}
           {field("lastName", "Achternaam", { autoComplete: "family-name" })}
@@ -186,9 +187,9 @@ export function CheckoutForm() {
         </fieldset>
 
         <fieldset className="grid gap-4 sm:grid-cols-6">
-          <legend className="mb-4 font-display text-xl font-extrabold">Bezorgadres</legend>
+          <legend className="mb-5 text-xl font-semibold tracking-[-0.02em]">Bezorgadres</legend>
           <div className="sm:col-span-6">
-            <label htmlFor="f-country" className="block text-[15px] font-bold">
+            <label htmlFor="f-country" className="block text-[15px] font-medium">
               Land
             </label>
             <select
@@ -196,7 +197,7 @@ export function CheckoutForm() {
               value={customer.country}
               onChange={set("country")}
               autoComplete="country"
-              className={`${inputClass} mt-1.5`}
+              className={`${inputClass} select-chevron mt-1.5`}
             >
               <option value="NL">Nederland</option>
               <option value="BE">België</option>
@@ -209,7 +210,7 @@ export function CheckoutForm() {
         </fieldset>
 
         <div>
-          <label htmlFor="f-discount" className="block text-[15px] font-bold">
+          <label htmlFor="f-discount" className="block text-[15px] font-medium">
             Kortingscode <span className="font-normal text-muted">(optioneel)</span>
           </label>
           <input
@@ -223,32 +224,34 @@ export function CheckoutForm() {
         </div>
       </div>
 
-      <aside aria-label="Bestelling" className="rounded-2xl border-2 border-ink bg-surface p-6">
+      <aside aria-label="Bestelling" className="rounded-[20px] bg-surface p-6 sm:p-7 lg:sticky lg:top-24">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted">Je bestelling</h2>
-          <Link href="/winkelwagen" className="text-sm font-bold text-pine underline underline-offset-4">
+          <h2 className="text-lg font-semibold tracking-[-0.02em]">Je bestelling</h2>
+          <Link href="/winkelwagen" className="text-sm font-medium text-pine underline underline-offset-4">
             Wijzigen
           </Link>
         </div>
-        <ul className="mt-4 space-y-3 text-[15px]">
+        <ul className="mt-5 space-y-3 text-[15px]">
           {priced.map((p) => (
             <li key={p.line.key}>
-              <div className="flex justify-between gap-3">
-                <span>
+              <div className="flex items-center gap-3">
+                {p.line.type === "package" && <PackageImage thumb alt="" className="w-12" sizes="48px" />}
+                <span className="min-w-0 flex-1 font-medium">
                   {p.title}
-                  {p.recurringLabel && <span className="block text-xs text-muted">{p.recurringLabel}</span>}
+                  {p.recurringLabel && <span className="block text-xs font-normal text-muted">{p.recurringLabel}</span>}
                 </span>
-                <span className="shrink-0 font-mono text-[13px]">{formatEuro(p.baseCents)}</span>
+                <span className="tabular shrink-0">{formatEuro(p.baseCents)}</span>
               </div>
               {p.extras.length > 0 && (
-                <ul className="mt-1.5 space-y-1 border-l-2 border-line pl-3 text-[14px]">
+                <ul className="mt-3 space-y-2.5 text-[14px]">
                   {p.extras.map((e) => (
-                    <li key={e.productId} className="flex justify-between gap-3">
-                      <span>
-                        <span className="font-mono text-[12px] text-muted">{e.quantity}× </span>
+                    <li key={e.productId} className="flex items-center gap-3">
+                      <ProductImage productId={e.productId} className="w-12 rounded-[12px]" inset="p-0.5" sizes="48px" />
+                      <span className="min-w-0 flex-1">
+                        <span className="tabular text-muted">{e.quantity}× </span>
                         {e.name}
                       </span>
-                      <span className="shrink-0 font-mono text-[12px]">{formatEuro(e.totalCents)}</span>
+                      <span className="tabular shrink-0">{formatEuro(e.totalCents)}</span>
                     </li>
                   ))}
                 </ul>
@@ -256,9 +259,9 @@ export function CheckoutForm() {
             </li>
           ))}
         </ul>
-        <div className="mt-4 flex items-baseline justify-between border-t-2 border-ink pt-3">
-          <span className="font-bold">Totaal</span>
-          <span className="font-display text-3xl font-extrabold">{formatEuro(oneTimeCents)}</span>
+        <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
+          <span className="font-medium">Totaal</span>
+          <span className="tabular text-[1.75rem] font-semibold tracking-[-0.03em]">{formatEuro(oneTimeCents)}</span>
         </div>
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Indicatie incl. btw. Het exacte bedrag, inclusief eventuele verzendkosten en korting, zie je op de betaalpagina.
@@ -267,13 +270,13 @@ export function CheckoutForm() {
         <UpsellCompact className="mt-5" />
 
         {errors.form && (
-          <p role="alert" className="mt-4 flex gap-2 rounded-lg border-2 border-co bg-co-soft p-3 text-sm leading-relaxed">
+          <p role="alert" className="mt-4 flex gap-2 rounded-xl border border-co/40 bg-co-soft p-3 text-sm leading-relaxed">
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-co" aria-hidden="true" />
             {errors.form}
           </p>
         )}
 
-        <button type="submit" disabled={submitting} className={buttonClass("primary", "mt-5 w-full")}>
+        <button type="submit" disabled={submitting} className={buttonClass("primary", "mt-6 h-14 w-full text-base")}>
           {submitting ? (
             <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
           ) : (

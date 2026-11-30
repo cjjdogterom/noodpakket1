@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <div className={clsx(container, "py-12 sm:py-16")}>
+    <div className={clsx(container, "pt-10 sm:pt-14")}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -26,9 +26,11 @@ export default function FaqPage() {
           })),
         }}
       />
-      <SectionHeading as="h1" eyebrow="Vragen" title="Veelgestelde vragen" />
-      <div className="mt-10 max-w-3xl">
-        <FaqList items={faq} />
+      <div className="grid gap-10 lg:grid-cols-12">
+        <SectionHeading as="h1" title="Veelgestelde vragen" className="lg:col-span-4" />
+        <div className="lg:col-span-8">
+          <FaqList items={faq} />
+        </div>
       </div>
     </div>
   );
