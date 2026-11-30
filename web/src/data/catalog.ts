@@ -21,7 +21,7 @@ export const products: Product[] = [
   // Licht
   { id: "led-lantaarn", name: "LED-lantaarn voor binnen", category: "licht", description: "Verlicht een hele kamer, op batterijen, tot 40 uur.", why: "Eén lamp midden op tafel geeft het hele gezin licht. Veiliger dan kaarsen.", priceCents: 1495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "hoofdlamp-led", name: "LED-hoofdlamp + batterijen", category: "licht", description: "Handen vrij, inclusief 2 sets AAA-batterijen.", why: "Om veilig de trap op te gaan of in de meterkast te kijken.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "kaarsen-aansteker", name: "10 waxinelichtjes + aansteker", category: "licht", description: "Langbranders en een aansteker.", why: "Licht dat geen batterij nodig heeft. Nooit onbeheerd laten branden.", priceCents: 595, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "kaarsen-aansteker", name: "100 waxinelichtjes + aansteker", category: "licht", description: "100 langbranders (± 4 uur per stuk) en een aansteker.", why: "Licht dat geen batterij nodig heeft, voor dagen achter elkaar. Nooit onbeheerd laten branden en altijd met de CO-melder in de buurt.", priceCents: 895, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
   // Informatie & stroom
   { id: "noodradio-slinger", name: "Noodradio (slinger + zonne + USB)", category: "communicatie", description: "FM-radio (87,5–108 MHz) met slinger, zonnepaneel, lamp en USB-powerbank. CE-gekeurd.", why: "Als internet en mobiel netwerk uitvallen, informeert de overheid via de radio.", priceCents: 2995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
