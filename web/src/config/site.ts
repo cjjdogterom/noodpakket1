@@ -1,6 +1,6 @@
 // Merknaam is nog niet gekozen: pas hier aan, dan verandert het overal.
 export const site = {
-  name: "Noodpakket72",
+  name: "zonderstroomengas.nl",
   tagline: "Het officiële 72-uursadvies, eerlijk samengesteld.",
   // Volgorde: zelf ingesteld → productie-adres dat Vercel automatisch meegeeft → lokaal.
   url:
