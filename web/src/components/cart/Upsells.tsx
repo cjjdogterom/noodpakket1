@@ -7,18 +7,18 @@ import { STOVE_ID, formatEuro, shortName, upsellOffers, type UpsellOffer } from 
 import { Stepper } from "@/components/package/Stepper";
 import { MAX_EXTRA_QTY, useCart } from "@/hooks/useCart";
 
-/** Bij het gasstel altijd: zonder gascassettes, en de koolmonoxide-waarschuwing. */
+/** Bij het gasstel altijd de koolmonoxide-waarschuwing. */
 function StoveNotice({ compact = false }: { compact?: boolean }) {
   return (
     <div className={clsx("flex gap-2 rounded-lg bg-co-soft text-co", compact ? "mt-1.5 px-2.5 py-1.5 text-xs" : "mt-3 px-3 py-2.5 text-sm")}>
       <TriangleAlert className={clsx("shrink-0", compact ? "mt-px size-3.5" : "mt-0.5 size-4")} aria-hidden="true" />
       {compact ? (
         <p className="leading-snug">
-          <strong>Zonder gascassettes.</strong> Alleen buiten of bij een open raam gebruiken (koolmonoxide).
+          <strong>Koolmonoxide.</strong> Alleen buiten of bij een open raam gebruiken.
         </p>
       ) : (
         <p className="leading-snug">
-          <strong>Geleverd zonder gascassettes.</strong> Koolmonoxide: gebruik het gasstel alleen buiten of bij een wijd
+          <strong>Koolmonoxide.</strong> Gebruik het gasstel alleen buiten of bij een wijd
           open raam, nooit in een dichte ruimte en nooit als verwarming.
         </p>
       )}
@@ -93,8 +93,8 @@ export function UpsellCards({ className }: { className?: string }) {
         Maak je pakket compleet
       </h2>
       <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
-        Niet nodig voor het 72-uursadvies, wel handig. Je betaalt de gewone losse prijs per stuk. Sla gerust over wat je
-        al hebt.
+        Eten en water zitten niet in het pakket; die kun je hier toevoegen, net als een CO-melder of andere handige
+        spullen. Je betaalt de gewone losse prijs per stuk. Sla gerust over wat je al hebt.
       </p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {offers.map((o) => (

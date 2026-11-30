@@ -3,8 +3,7 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight, Info, Trash2 } from "lucide-react";
-import { formatEuro, maxPersons, minPersons, personsLabel, STOVE_ID } from "@/components/catalog/lookup";
-import { Stepper } from "@/components/package/Stepper";
+import { availability, formatEuro, STOVE_ID } from "@/components/catalog/lookup";
 import { CoWarning } from "@/components/safety/CoWarning";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass } from "@/components/ui/styles";
@@ -12,7 +11,7 @@ import { priceCart } from "./pricing";
 import { UpsellCards } from "./Upsells";
 
 export function CartView() {
-  const { lines, ready, packageLine, setPersons, setExtra, remove } = useCart();
+  const { lines, ready, packageLine, setExtra, remove } = useCart();
 
   if (!ready) {
     return <div className="mt-10 h-48 animate-pulse rounded-2xl bg-sage/60" aria-label="Winkelwagen laden" />;
@@ -23,7 +22,7 @@ export function CartView() {
       <div className="mt-10 rounded-2xl border-2 border-dashed border-line p-10 text-center">
         <p className="font-display text-2xl font-extrabold">Je winkelwagen is leeg</p>
         <p className="mx-auto mt-2 max-w-md text-[16px] text-ink/75">
-          Kies voor hoeveel personen je het noodpakket wilt. De inhoud en de prijs rekenen we voor je uit.
+          Eén pakket voor je huishouden, voor comfort bij stroom- en gasuitval. Bij de kassa kun je er extra&apos;s bij nemen.
         </p>
         <Link href="/pakket" className={buttonClass("primary", "mt-6")}>
           Naar het noodpakket <ArrowRight className="size-4" aria-hidden="true" />
@@ -35,7 +34,8 @@ export function CartView() {
   const { priced, oneTimeCents } = priceCart(lines);
   const hasSubscription = lines.some((l) => l.type === "subscription");
   const blocked = hasSubscription && !packageLine;
-  const hasStove = packageLine?.extraItems.some((e) => e.productId === STOVE_ID) ?? false;
+  const hasStove =
+    !!packageLine && (availability(STOVE_ID) === "pakket" || packageLine.extraItems.some((e) => e.productId === STOVE_ID));
 
   return (
     <>
@@ -76,22 +76,8 @@ export function CartView() {
 
               {p.line.type === "package" && (
                 <>
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <span className="text-[15px] text-ink/80">Voor</span>
-                    <Stepper
-                      value={p.line.persons}
-                      min={minPersons}
-                      max={maxPersons}
-                      onChange={setPersons}
-                      label="Aantal personen"
-                      unit={(n) => (n === 1 ? "persoon" : "personen")}
-                      size="sm"
-                      decreaseLabel="Eén persoon minder"
-                      increaseLabel="Eén persoon meer"
-                    />
-                  </div>
-                  <p className="mt-2 text-sm text-muted">
-                    Inhoud en prijs schalen mee met het aantal personen.{" "}
+                  <p className="mt-1 text-sm text-muted">
+                    1× · comfort bij stroom- en gasuitval, zonder eten en water.{" "}
                     <Link href={p.href ?? "/pakket"} className="font-bold text-pine underline underline-offset-4">
                       Bekijk de inhoud
                     </Link>
@@ -129,7 +115,7 @@ export function CartView() {
           <dl className="space-y-2 text-[15px]">
             {priced.map((p) => (
               <div key={p.line.key} className="flex items-baseline justify-between gap-4">
-                <dt className="text-muted">{p.line.type === "package" ? `Pakket, ${personsLabel(p.line.persons)}` : p.title}</dt>
+                <dt className="text-muted">{p.line.type === "package" ? "Pakket" : p.title}</dt>
                 <dd className="font-mono">{formatEuro(p.baseCents)}</dd>
               </div>
             ))}

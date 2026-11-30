@@ -1,20 +1,15 @@
 {
-  "updatedAt": "2026-11-30T20:40:43.956Z",
-  "updatedBy": "admin",
+  "updatedAt": "2026-11-30T21:01:05.728297Z",
+  "updatedBy": "code",
   "package": {
     "name": "Noodpakket thuis",
-    "subtitle": "Alles om 72 uur thuis te blijven zonder stroom, gas en kraanwater: water, eten, licht, radio, warmte, EHBO en de dingen die je vergeet.",
+    "subtitle": "Het noodpakket voor als stroom en gas wegvallen: koken, licht, warmte, radio en opladen.",
     "minPersons": 1,
-    "maxPersons": 10,
-    "defaultPersons": 2,
-    "basePriceCents": 16495,
-    "perPersonPriceCents": 6000,
+    "maxPersons": 1,
+    "defaultPersons": 1,
+    "basePriceCents": 11495,
+    "perPersonPriceCents": 0,
     "items": [
-      {
-        "productId": "water-pakje-500",
-        "perPerson": 6,
-        "perHousehold": 0
-      },
       {
         "productId": "jerrycan-10l",
         "perPerson": 0,
@@ -26,17 +21,12 @@
         "perHousehold": 1
       },
       {
-        "productId": "led-lantaarn",
+        "productId": "kooktoestel-cartouche",
         "perPerson": 0,
         "perHousehold": 1
       },
       {
-        "productId": "hoofdlamp-led",
-        "perPerson": 0,
-        "perHousehold": 1
-      },
-      {
-        "productId": "kaarsen-aansteker",
+        "productId": "gascassettes-3",
         "perPerson": 0,
         "perHousehold": 1
       },
@@ -56,37 +46,32 @@
         "perHousehold": 1
       },
       {
-        "productId": "nooddeken",
-        "perPerson": 1,
-        "perHousehold": 0
+        "productId": "led-lantaarn",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "hoofdlamp-led",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "kaarsen-aansteker",
+        "perPerson": 0,
+        "perHousehold": 1
       },
       {
         "productId": "fleece-deken",
-        "perPerson": 1,
-        "perHousehold": 0
+        "perPerson": 0,
+        "perHousehold": 2
       },
       {
-        "productId": "kooktoestel-cartouche",
+        "productId": "nooddeken",
         "perPerson": 0,
-        "perHousehold": 1
-      },
-      {
-        "productId": "waterketel",
-        "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 2
       },
       {
         "productId": "hygiene-set",
-        "perPerson": 0,
-        "perHousehold": 1
-      },
-      {
-        "productId": "documentenmap",
-        "perPerson": 0,
-        "perHousehold": 1
-      },
-      {
-        "productId": "tas-noodpakket",
         "perPerson": 0,
         "perHousehold": 1
       }
@@ -107,10 +92,6 @@
       {
         "productId": "handwarmers",
         "pitch": "Snel warme handen, zonder vuur of stroom."
-      },
-      {
-        "productId": "waterketel",
-        "pitch": "Heet water op het gasstel, voor eten en thee."
       },
       {
         "productId": "thermosfles",
@@ -135,6 +116,18 @@
       {
         "productId": "multitool-ducttape",
         "pitch": "Voor noodreparaties: raam afplakken, lek dichten."
+      },
+      {
+        "productId": "water-pakje-500",
+        "pitch": "Houdbaar drinkwater (5 jaar) als je niet zelf water wilt opslaan."
+      },
+      {
+        "productId": "noodrantsoen-3600",
+        "pitch": "Eten dat niet gekookt hoeft te worden, 5 jaar houdbaar."
+      },
+      {
+        "productId": "gascassettes-3",
+        "pitch": "Extra gas: 3 cassettes erbij voor langer koken."
       }
     ]
   }

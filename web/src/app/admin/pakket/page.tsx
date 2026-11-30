@@ -29,8 +29,8 @@ export default function AdminPakket() {
       <PageTitle
         sub={
           <>
-            Stel het noodpakket samen: per product hoeveel er <strong>per persoon</strong> en <strong>per huishouden</strong> in zit, en welke producten
-            als <strong>extra bij de kassa</strong> worden aangeboden. Inkoop en marge rekenen live mee (inkoop uit Leveranciers, excl. btw). Laatst
+            Stel het standaardpakket samen: per product hoeveel er in zit, en welke producten als <strong>extra bij de kassa</strong> worden
+            aangeboden. Inkoop en marge rekenen live mee (inkoop uit Leveranciers, excl. btw). Laatst
             opgeslagen: {formatDate(packageUpdatedAt, true)}.
           </>
         }

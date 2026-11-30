@@ -134,7 +134,7 @@ export function B2bForm() {
           rows={5}
           value={f.message}
           onChange={set("message")}
-          placeholder="Bijvoorbeeld: 40 noodpakketten voor ons personeel, met ons logo op de tas."
+          placeholder="Bijvoorbeeld: 40 noodpakketten voor ons personeel, met ons logo."
           className={`${inputClass} mt-1.5`}
         />
         {err("message")}

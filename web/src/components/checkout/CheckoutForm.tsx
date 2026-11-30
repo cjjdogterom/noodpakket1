@@ -236,7 +236,6 @@ export function CheckoutForm() {
               <div className="flex justify-between gap-3">
                 <span>
                   {p.title}
-                  {p.line.type === "package" && <span className="block text-xs text-muted">{p.detail}</span>}
                   {p.recurringLabel && <span className="block text-xs text-muted">{p.recurringLabel}</span>}
                 </span>
                 <span className="shrink-0 font-mono text-[13px]">{formatEuro(p.baseCents)}</span>

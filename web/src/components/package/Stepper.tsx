@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
 
 /**
- * Plus/min-knoppen met het aantal ertussen. Gebruikt voor het aantal personen en het
+ * Plus/min-knoppen met het aantal ertussen. Gebruikt voor het
  * aantal van een extra. `min` mag 0 zijn: dan haalt de minknop het item weg.
  */
 export function Stepper({
@@ -23,9 +23,9 @@ export function Stepper({
   min: number;
   max: number;
   onChange: (next: number) => void;
-  /** Toegankelijke naam van de groep, bijv. "Aantal personen". */
+  /** Toegankelijke naam van de groep, bijv. "Aantal handwarmers". */
   label: string;
-  /** Eenheid achter het getal, bijv. "personen". */
+  /** Eenheid achter het getal, bijv. "stuks". */
   unit?: (n: number) => string;
   size?: "sm" | "md" | "lg";
   decreaseLabel?: string;

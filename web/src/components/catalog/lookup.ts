@@ -1,7 +1,7 @@
 // Weergavehulpjes voor het ene noodpakket. Rekenen (inhoud en prijs) gebeurt altijd in
 // src/lib/package.ts; hier alleen opzoeken, groeperen en teksten maken.
 import { pkg, products, subscriptionPlans } from "@/data/catalog";
-import { clampPersons, packageItems, packagePriceCents } from "@/lib/package";
+import { packageItems, packagePriceCents } from "@/lib/package";
 import type { Cents, PackageItem, Product, Upsell } from "@/lib/types";
 import { categoryMeta } from "./categories";
 
@@ -45,23 +45,15 @@ export function groupByCategory<T extends { product: Product }>(items: T[]): Arr
 // Het pakket
 // ---------------------------------------------------------------------------
 
-export const minPersons = pkg.minPersons;
-export const maxPersons = pkg.maxPersons;
-export const defaultPersons = pkg.defaultPersons;
+/**
+ * Er is één standaardpakket met één prijs. De backend rekent nog met "personen";
+ * de winkel stuurt altijd dit vaste aantal mee.
+ */
+export const PACKAGE_PERSONS = 1;
 
-/** Leest `?personen=` uit de URL; ongeldig of leeg = standaard. */
-export function personsFromParam(value: string | string[] | undefined): number {
-  const v = Array.isArray(value) ? value[0] : value;
-  if (!v || !/^\d{1,3}$/.test(v)) return pkg.defaultPersons;
-  return clampPersons(pkg, Number(v));
-}
-
-export function priceFor(persons: number): Cents {
-  return packagePriceCents(pkg, persons);
-}
-
-export function personsLabel(persons: number): string {
-  return persons === 1 ? "1 persoon" : `${persons} personen`;
+/** De prijs van het pakket (zonder extra's), uit de pakketgegevens. */
+export function packagePrice(): Cents {
+  return packagePriceCents(pkg, PACKAGE_PERSONS);
 }
 
 export interface PackageLine {
@@ -70,10 +62,10 @@ export interface PackageLine {
   rule: PackageItem;
 }
 
-/** Inhoud voor een aantal personen, met productgegevens en de rekenregel per item. */
-export function packageLines(persons: number): PackageLine[] {
+/** Inhoud van het pakket, met productgegevens en de rekenregel per item. */
+export function packageLines(): PackageLine[] {
   const rules = new Map(pkg.items.map((i) => [i.productId, i]));
-  return packageItems(pkg, persons).flatMap(({ productId, quantity }) => {
+  return packageItems(pkg, PACKAGE_PERSONS).flatMap(({ productId, quantity }) => {
     const product = productMap.get(productId);
     const rule = rules.get(productId);
     return product && rule ? [{ product, quantity, rule }] : [];
@@ -86,12 +78,9 @@ export function ruleFor(productId: string): PackageItem | undefined {
   return rule && (rule.perPerson > 0 || rule.perHousehold > 0) ? rule : undefined;
 }
 
-/** "6 per persoon", "1 per huishouden" of "1 per huishouden + 2 per persoon". */
-export function ruleLabel(rule: Pick<PackageItem, "perPerson" | "perHousehold">): string {
-  const parts: string[] = [];
-  if (rule.perHousehold > 0) parts.push(`${rule.perHousehold} per huishouden`);
-  if (rule.perPerson > 0) parts.push(`${rule.perPerson} per persoon`);
-  return parts.join(" + ");
+/** Aantal van een item in het pakket, bijv. 2. */
+export function ruleQuantity(rule: Pick<PackageItem, "perPerson" | "perHousehold">): number {
+  return rule.perHousehold + rule.perPerson * PACKAGE_PERSONS;
 }
 
 export interface UpsellOffer extends Upsell {
@@ -123,9 +112,9 @@ export function availability(productId: string): "pakket" | "extra" | null {
 /** Liters per verpakking voor water dat in het pakket kan zitten (pakjes van 0,5 L). */
 const LITERS_PER_UNIT: Record<string, number> = { "water-pakje-500": 0.5 };
 
-/** Kerncijfers voor een aantal personen. */
-export function packageStats(persons: number) {
-  const lines = packageLines(persons);
+/** Kerncijfers van het pakket. */
+export function packageStats() {
+  const lines = packageLines();
   const liters = lines.reduce((sum, l) => sum + (LITERS_PER_UNIT[l.product.id] ?? 0) * l.quantity, 0);
   const shelfLives = lines.map((l) => l.product.shelfLifeMonths).filter((m): m is number => m !== null);
   return {

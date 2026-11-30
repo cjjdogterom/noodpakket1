@@ -10,19 +10,18 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { findPlan, findUpsell, pkg, type SubscriptionPlanId } from "@/components/catalog/lookup";
-import { clampPersons } from "@/lib/package";
+import { PACKAGE_PERSONS, findPlan, findUpsell, pkg, type SubscriptionPlanId } from "@/components/catalog/lookup";
 import type { CheckoutRequest, ExtraItem } from "@/lib/types";
 
 /**
- * De winkelwagen kent één pakketregel (met het aantal personen en de extra's van de kassa)
+ * De winkelwagen kent hooguit één pakket (aantal 1, met de extra's van de kassa)
  * en eventueel het abonnement Altijd vers.
  */
 export type CartLine =
-  | { key: "package"; type: "package"; persons: number; extraItems: ExtraItem[] }
+  | { key: "package"; type: "package"; extraItems: ExtraItem[] }
   | { key: "subscription"; type: "subscription"; plan: SubscriptionPlanId };
 
-export type NewCartLine = { type: "package"; persons: number } | { type: "subscription"; plan: SubscriptionPlanId };
+export type NewCartLine = { type: "package" } | { type: "subscription"; plan: SubscriptionPlanId };
 
 interface CartContextValue {
   lines: CartLine[];
@@ -33,7 +32,6 @@ interface CartContextValue {
   /** false tot de winkelwagen uit localStorage is geladen. */
   ready: boolean;
   add: (line: NewCartLine) => void;
-  setPersons: (persons: number) => void;
   /** Zet het aantal van een extra; 0 haalt het weg. */
   setExtra: (productId: string, quantity: number) => void;
   remove: (key: CartLine["key"]) => void;
@@ -79,8 +77,9 @@ function sanitize(raw: unknown): CartLine[] {
   for (const r of raw) {
     if (!r || typeof r !== "object") return [];
     const line = r as Record<string, unknown>;
-    if (line.type === "package" && typeof line.persons === "number" && !out.some((l) => l.type === "package")) {
-      out.push({ key: "package", type: "package", persons: clampPersons(pkg, line.persons), extraItems: cleanExtras(line.extraItems) });
+    // Oude winkelwagens hadden een aantal personen; dat negeren we: er is één pakket.
+    if (line.type === "package" && !out.some((l) => l.type === "package")) {
+      out.push({ key: "package", type: "package", extraItems: cleanExtras(line.extraItems) });
     } else if (line.type === "subscription" && typeof line.plan === "string" && findPlan(line.plan)) {
       if (!out.some((l) => l.type === "subscription")) {
         out.push({ key: "subscription", type: "subscription", plan: line.plan as SubscriptionPlanId });
@@ -134,15 +133,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (line.type === "subscription") {
         return [...prev.filter((l) => l.type !== "subscription"), { key: "subscription", type: "subscription", plan: line.plan }];
       }
-      const persons = clampPersons(pkg, line.persons);
-      const existing = prev.find((l) => l.type === "package");
-      if (existing) return prev.map((l) => (l.type === "package" ? { ...l, persons } : l));
-      return [{ key: "package", type: "package", persons, extraItems: [] }, ...prev];
+      if (prev.some((l) => l.type === "package")) return prev;
+      return [{ key: "package", type: "package", extraItems: [] }, ...prev];
     });
-  }, []);
-
-  const setPersons = useCallback((persons: number) => {
-    setLines((prev) => prev.map((l) => (l.type === "package" ? { ...l, persons: clampPersons(pkg, persons) } : l)));
   }, []);
 
   const setExtra = useCallback((productId: string, quantity: number) => {
@@ -167,7 +160,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (l.type === "package") {
         return {
           type: "package",
-          persons: l.persons,
+          persons: PACKAGE_PERSONS,
           ...(l.extraItems.length > 0 ? { extraItems: l.extraItems.map((e) => ({ ...e })) } : {}),
         };
       }
@@ -189,8 +182,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<CartContextValue>(
-    () => ({ lines, packageLine, count, ready, add, setPersons, setExtra, remove, clear, toCheckoutLines }),
-    [lines, packageLine, count, ready, add, setPersons, setExtra, remove, clear, toCheckoutLines],
+    () => ({ lines, packageLine, count, ready, add, setExtra, remove, clear, toCheckoutLines }),
+    [lines, packageLine, count, ready, add, setExtra, remove, clear, toCheckoutLines],
   );
 
   return createElement(CartContext.Provider, { value }, children);

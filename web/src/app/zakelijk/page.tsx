@@ -27,7 +27,7 @@ export default function ZakelijkPage() {
             as="h1"
             eyebrow="Zakelijk"
             title="Noodpakketten voor je hele organisatie"
-            intro="Dezelfde eerlijke inhoud, in grotere aantallen. We stellen samen wat past, met je eigen logo op de tas als je dat wilt."
+            intro="Dezelfde eerlijke inhoud, in grotere aantallen. We stellen samen wat past, eventueel met je eigen logo."
           />
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {audiences.map((a) => {

@@ -63,6 +63,7 @@ export function getCatalog(): Catalog {
  * thermosfles, en kooktoestel-cartouche (het gasstel zelf; zonder gascassettes, zie handlingNotes).
  */
 export const dangerousGoods: Record<string, string> = {
+  "gascassettes-3": "Butaan-gascassettes (UN2037, gaspatronen). Alleen als Limited Quantity met een vervoerder die dit accepteert; niet per luchtvracht.",
   "kaarsen-aansteker": "Gasaansteker (UN1057). Alleen Limited Quantity / vervoerderscontract.",
   "powerbank-10000": "Li-ion-accu (UN3480). UN38.3-testrapport vereist.",
   "powerbank-solar-20000": "Li-ion-accu (UN3480/UN3481). UN38.3-testrapport vereist.",
@@ -76,7 +77,7 @@ export const dangerousGoods: Record<string, string> = {
  * (met is_dangerous_goods=false); de fulfilment-opdracht krijgt hem als notitie mee.
  */
 export const handlingNotes: Record<string, string> = {
-  "kooktoestel-cartouche": "Gascassettes niet meesturen (gasstel wordt zonder cassettes geleverd).",
+  "kooktoestel-cartouche": "Gasstel zelf is geen gevaarlijke stof; de cassettes zitten apart in het pakket (product gascassettes-3).",
 };
 
 export function isDangerousGoods(productId: string): boolean {

@@ -1,18 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-import { pkg, products, subscriptionPlans } from "@/data/catalog";
-import { getCatalog } from "@/lib/catalog";
+import { products, subscriptionPlans } from "@/data/catalog";
 import { CheckoutError, createCheckout, type CheckoutDeps } from "@/lib/checkout/create-checkout";
 import { packagePriceCents } from "@/lib/package";
 import { buildQuote } from "@/lib/pricing/quote";
 import { parseCheckoutRequest } from "@/lib/validation/checkout";
 import { makeDeps, testCustomer } from "./fakes";
+import { testCatalog, testPackage as pkg } from "./fixtures";
+
+// Validatie en route lezen de catalogus via getCatalog(): vervang die door het vaste testpakket.
+vi.mock("@/lib/catalog", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/catalog")>()),
+  getCatalog: (await import("./fixtures")).getTestCatalog,
+}));
 
 function checkoutDeps(siteUrl = "https://shop.example.nl") {
   const ctx = makeDeps();
   const deps: CheckoutDeps = {
     store: ctx.store,
     gateway: ctx.gateway,
-    catalog: getCatalog(),
+    catalog: testCatalog,
     siteUrl,
     siteName: "Testwinkel",
     lookupDiscount: vi.fn(async (code: string) => (code === "WELKOM10" ? { code, percentOff: 10 } : null)),
@@ -34,7 +40,7 @@ describe("checkout", () => {
     if (!parsed.success) return;
 
     const res = await createCheckout(parsed.data, ctx.checkoutDeps);
-    const expected = buildQuote(parsed.data, getCatalog());
+    const expected = buildQuote(parsed.data, testCatalog);
     const order = (await ctx.store.getOrder(res.orderId))!;
 
     expect(res.checkoutUrl).toMatch(/^https:\/\/www\.mollie\.com\//);

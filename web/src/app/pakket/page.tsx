@@ -3,25 +3,21 @@ import Link from "next/link";
 import clsx from "clsx";
 import { ArrowRight } from "lucide-react";
 import { site } from "@/config/site";
-import { STOVE_ID, formatEuro, personsFromParam, pkg, priceFor, shortName, upsellOffers } from "@/components/catalog/lookup";
+import { formatEuro, packagePrice, pkg, shortName, upsellOffers } from "@/components/catalog/lookup";
 import { PackageView } from "@/components/package/PackageView";
 import { SelfTodo } from "@/components/package/SelfTodo";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { container } from "@/components/ui/styles";
 
-const minPrice = priceFor(pkg.minPersons);
+const price = packagePrice();
 
 export const metadata: Metadata = {
-  title: `${pkg.name}: één noodpakket, voor jouw huishouden`,
-  description: `${pkg.subtitle} Kies voor hoeveel personen (${pkg.minPersons}–${pkg.maxPersons}); inhoud en prijs rekenen mee. Vanaf ${formatEuro(minPrice)} incl. btw.`,
+  title: `${pkg.name}: comfort bij stroom- en gasuitval`,
+  description: `${pkg.subtitle} Eén pakket voor je huishouden, ${formatEuro(price)} incl. btw.`,
   alternates: { canonical: "/pakket" },
 };
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
-export default async function PakketPage({ searchParams }: { searchParams: SearchParams }) {
-  const sp = await searchParams;
-  const persons = personsFromParam(sp.personen);
+export default function PakketPage() {
   const offers = upsellOffers();
 
   return (
@@ -36,17 +32,15 @@ export default async function PakketPage({ searchParams }: { searchParams: Searc
           sku: "noodpakket",
           url: `${site.url}/pakket`,
           offers: {
-            "@type": "AggregateOffer",
-            lowPrice: (priceFor(pkg.minPersons) / 100).toFixed(2),
-            highPrice: (priceFor(pkg.maxPersons) / 100).toFixed(2),
-            offerCount: pkg.maxPersons - pkg.minPersons + 1,
+            "@type": "Offer",
+            price: (price / 100).toFixed(2),
             priceCurrency: site.currency,
             availability: "https://schema.org/InStock",
           },
         }}
       />
 
-      <PackageView initialPersons={persons} />
+      <PackageView />
 
       {offers.length > 0 && (
         <section aria-labelledby="extra-titel" className={clsx(container, "pb-14")}>
@@ -55,7 +49,7 @@ export default async function PakketPage({ searchParams }: { searchParams: Searc
               Losse extra&apos;s bij de kassa
             </h2>
             <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
-              Niet nodig voor het 72-uursadvies, wel handig. In je winkelwagen voeg je ze toe tegen de gewone losse prijs.
+              Water en eten, en spullen die het langer volhouden makkelijker maken. In je winkelwagen voeg je ze toe tegen de gewone losse prijs.
             </p>
             <ul className="mt-5 grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {offers.map(({ product, pitch }) => (
@@ -63,11 +57,6 @@ export default async function PakketPage({ searchParams }: { searchParams: Searc
                   <span className="min-w-0">
                     <span className="font-bold">{shortName(product)}</span>
                     <span className="block text-sm text-muted">{pitch}</span>
-                    {product.id === STOVE_ID && (
-                      <span className="mt-1 block text-sm font-bold text-co">
-                        Zonder gascassettes. Alleen buiten of bij een open raam gebruiken (koolmonoxide).
-                      </span>
-                    )}
                   </span>
                   <span className="ml-auto shrink-0 font-mono text-[13px]">{formatEuro(product.priceCents)}</span>
                 </li>

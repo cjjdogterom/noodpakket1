@@ -14,12 +14,21 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pkg, products, subscriptionPlans } from "@/data/catalog";
 import { dangerousGoods, handlingNotes, PACKAGE_REF_ID } from "@/lib/catalog";
+import type { PackageDef, Product } from "@/lib/types";
 
 const q = (v: string | null | undefined) => (v === null || v === undefined ? "null" : `'${v.replace(/'/g, "''")}'`);
 const n = (v: number | null | undefined) => (v === null || v === undefined ? "null" : String(v));
 const b = (v: boolean) => (v ? "true" : "false");
 
-export function buildSeedSql(): string {
+export interface SeedSource {
+  pkg: PackageDef;
+  products: readonly Product[];
+  subscriptionPlans: ReadonlyArray<{ id: string; name: string; priceCents: number; interval: string }>;
+}
+
+/** Standaard de echte catalogus; tests kunnen een vaste bron meegeven. */
+export function buildSeedSql(source: SeedSource = { pkg, products, subscriptionPlans }): string {
+  const { pkg, products, subscriptionPlans } = source;
   const out: string[] = [
     "-- GEGENEREERD door `npm run seed` uit src/data/catalog.ts. Niet met de hand bewerken.",
     `-- Gegenereerd op ${new Date().toISOString()}`,

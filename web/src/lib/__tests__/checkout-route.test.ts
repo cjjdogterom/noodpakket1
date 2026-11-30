@@ -1,9 +1,16 @@
 // HTTP-gedrag van POST /api/checkout bij fouten. Draait zonder Supabase/Mollie-configuratie:
 // alle fouten hieronder moeten een 400 geven vóórdat de route de database of Mollie aanspreekt.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/checkout/route";
-import { pkg, subscriptionPlans } from "@/data/catalog";
+import { subscriptionPlans } from "@/data/catalog";
 import { testCustomer } from "./fakes";
+import { testPackage as pkg } from "./fixtures";
+
+// Validatie en route lezen de catalogus via getCatalog(): vervang die door het vaste testpakket.
+vi.mock("@/lib/catalog", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/catalog")>()),
+  getCatalog: (await import("./fixtures")).getTestCatalog,
+}));
 
 async function post(body: unknown) {
   const res = await POST(

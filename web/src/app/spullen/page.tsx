@@ -4,7 +4,7 @@ import clsx from "clsx";
 import { ArrowRight, CalendarCheck, Package, ShoppingBag, TriangleAlert } from "lucide-react";
 import { products } from "@/data/catalog";
 import { categoryMeta } from "@/components/catalog/categories";
-import { STOVE_ID, categoryOrder, findUpsell, formatEuro, pkg, ruleFor, ruleLabel } from "@/components/catalog/lookup";
+import { STOVE_ID, categoryOrder, findUpsell, formatEuro, ruleFor, ruleQuantity } from "@/components/catalog/lookup";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { buttonClass, container } from "@/components/ui/styles";
 import type { Product } from "@/lib/types";
@@ -12,7 +12,7 @@ import type { Product } from "@/lib/types";
 export const metadata: Metadata = {
   title: "Alle spullen in het noodpakket",
   description:
-    "Alle spullen van het noodpakket voor thuis: wat het is, waarom het erin zit, hoe lang het houdbaar is, hoeveel je krijgt per persoon of per huishouden, en welke extra's je bij de kassa kunt toevoegen.",
+    "Alle spullen van het noodpakket voor thuis: wat het is, waarom het erin zit, hoe lang het houdbaar is, hoeveel er in het pakket zit, en welke extra's je bij de kassa kunt toevoegen.",
 };
 
 function shelfLife(p: Product) {
@@ -35,7 +35,7 @@ export default function SpullenPage() {
         intro={
           <>
             Elk item op één pagina: wat het is, waarom het erin zit en hoe lang het goed blijft. Bij elk item zie je of het
-            in het pakket zit (per persoon of één keer per huishouden), of dat je het als extra bij de kassa kunt toevoegen.
+            in het pakket zit, of dat je het als extra bij de kassa kunt toevoegen.
           </>
         }
       />
@@ -45,7 +45,7 @@ export default function SpullenPage() {
           <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-sage px-2.5 py-1 font-semibold text-pine-deep">
             In het pakket
           </span>
-          zit erin, aantal schaalt mee met het aantal personen
+          zit erin, voor je hele huishouden
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-lamp-soft px-2.5 py-1 font-semibold">
@@ -105,8 +105,8 @@ export default function SpullenPage() {
                       {p.id === STOVE_ID && (
                         <p className="mt-3 flex gap-2 rounded-lg bg-co-soft px-3 py-2 text-sm text-co">
                           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                          Geleverd zonder gascassettes. Alleen gebruiken buiten of bij een wijd open raam: koolmonoxide is
-                          onzichtbaar en reukloos.
+                          3 butaan-gascassettes inbegrepen. Alleen gebruiken buiten of bij een wijd open raam:
+                          koolmonoxide is onzichtbaar en reukloos.
                         </p>
                       )}
                       <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4 text-sm">
@@ -116,7 +116,7 @@ export default function SpullenPage() {
                             className="inline-flex items-center gap-1.5 rounded-full bg-sage px-2.5 py-1 font-semibold text-pine-deep hover:bg-pine hover:text-white"
                           >
                             <Package className="size-3.5" aria-hidden="true" />
-                            In het pakket: {ruleLabel(rule)}
+                            In het pakket: {ruleQuantity(rule)}×
                           </Link>
                         ) : upsell ? (
                           <span className="inline-flex items-center gap-1.5 rounded-full bg-lamp-soft px-2.5 py-1 font-semibold">
@@ -144,11 +144,11 @@ export default function SpullenPage() {
 
       <section aria-labelledby="pakket-cta" className="mt-16 rounded-2xl bg-sage p-6 sm:p-8">
         <h2 id="pakket-cta" className="font-display text-2xl font-extrabold">
-          Eén pakket, voor jouw huishouden
+          Eén pakket voor je huishouden
         </h2>
         <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
-          Kies voor hoeveel personen ({pkg.minPersons} tot {pkg.maxPersons}) en zie precies wat erin zit. De extra&apos;s
-          voeg je toe in je winkelwagen.
+          Comfort en gezelligheid bij stroom- en gasuitval, met één prijs. Eten, water en andere extra&apos;s voeg je
+          toe in je winkelwagen.
         </p>
         <Link href="/pakket" className={buttonClass("primary", "mt-6")}>
           Naar het noodpakket <ArrowRight className="size-4" aria-hidden="true" />

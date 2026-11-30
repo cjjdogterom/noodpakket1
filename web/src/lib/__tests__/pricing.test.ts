@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { pkg, products, subscriptionPlans } from "@/data/catalog";
-import { getCatalog, PACKAGE_REF_ID } from "@/lib/catalog";
+import { products, subscriptionPlans } from "@/data/catalog";
+import { PACKAGE_REF_ID } from "@/lib/catalog";
 import { allocate, centsToMollieValue, mollieValueToCents, vatFromGross } from "@/lib/money";
 import { packageItems, packagePriceCents } from "@/lib/package";
 import { buildQuote, configurePackage, packageLineName, PricingError, SHIPPING_CENTS } from "@/lib/pricing/quote";
 import type { CheckoutRequest } from "@/lib/types";
+import { testCatalog, testPackage as pkg } from "./fixtures";
 
-// Alle verwachte bedragen worden uit catalog.ts / package.json afgeleid: geen hardcoded prijzen.
-const catalog = getCatalog();
+// Vast testpakket (fixtures.ts), producten en prijzen uit catalog.ts: geen hardcoded prijzen,
+// en onafhankelijk van wat de eigenaar in package.json zet.
+const catalog = testCatalog;
 const productById = new Map(products.map((p) => [p.id, p]));
 
 const packageLine = (persons: number) => ({ type: "package", persons }) as const;

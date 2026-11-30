@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { pkg, subscriptionPlans } from "@/data/catalog";
+import { subscriptionPlans } from "@/data/catalog";
 import { addInterval, toIsoDate } from "@/lib/dates";
 import { packageItems } from "@/lib/package";
 import { MAX_FAILED_SUBSCRIPTION_PAYMENTS, processMolliePayment } from "@/lib/payments/process-payment";
 import { createOpenOrder, makeDeps } from "./fakes";
+import { testPackage as pkg } from "./fixtures";
 
 const plan = subscriptionPlans[0];
 const persons = 3;

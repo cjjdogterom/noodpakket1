@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars -- mock-signaturen moeten de echte parameters tonen */
 // Testdubbels: nep-Mollie, spionerende adapters en een order-fabriek.
 import { vi } from "vitest";
-import { getCatalog } from "@/lib/catalog";
 import type { Mailer } from "@/lib/email/send";
 import type { FulfilmentAdapter, FulfilmentOrder } from "@/lib/fulfilment";
 import type { InvoicingAdapter } from "@/lib/invoicing";
@@ -11,6 +10,7 @@ import type { GatewayPayment, PaymentGateway } from "@/lib/payments/gateway";
 import type { PaymentDeps } from "@/lib/payments/post-payment";
 import { buildQuote } from "@/lib/pricing/quote";
 import type { CheckoutRequest } from "@/lib/types";
+import { testCatalog } from "./fixtures";
 
 export class FakeMollie implements PaymentGateway {
   payments = new Map<string, GatewayPayment>();
@@ -74,12 +74,12 @@ export const testCustomer: CheckoutRequest["customer"] = {
   country: "NL",
 };
 
-/** Maakt een open order met een Mollie-testbetaling, zoals /api/checkout dat doet. */
+/** Maakt een open order met een Mollie-testbetaling, zoals /api/checkout dat doet (met het vaste testpakket). */
 export async function createOpenOrder(
   ctx: ReturnType<typeof makeDeps>,
   lines: CheckoutRequest["lines"],
 ): Promise<{ order: OrderRecord; paymentId: string }> {
-  const quote = buildQuote({ lines }, getCatalog());
+  const quote = buildQuote({ lines }, testCatalog);
   const customer = await ctx.store.upsertCustomer(testCustomer);
   const mollieCustomerId = quote.subscription ? (await ctx.gateway.createCustomer()).id : null;
   const order = await ctx.store.createOrder({

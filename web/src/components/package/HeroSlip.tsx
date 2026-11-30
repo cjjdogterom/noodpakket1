@@ -1,35 +1,18 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { defaultPersons, maxPersons, minPersons, packageLines, pkg, ruleLabel } from "@/components/catalog/lookup";
-import { useCart } from "@/hooks/useCart";
+import { packageLines, pkg } from "@/components/catalog/lookup";
 import { AddPackageButton } from "./AddPackageButton";
 import { PriceTag } from "./PriceTag";
-import { Stepper } from "./Stepper";
 
-const HOUSEHOLD_PREVIEW = 3;
+const PREVIEW = 8;
+/** In de hero eerst wat het pakket gezellig maakt: warm eten, spellen, licht en warmte. */
+const SLIP_ORDER = ["koken", "vermaak", "licht", "warmte"];
+const slipRank = (c: string) => (SLIP_ORDER.includes(c) ? SLIP_ORDER.indexOf(c) : SLIP_ORDER.length);
 
-/**
- * De paklijst in de hero: kies het aantal personen en zie de aantallen en de prijs meebewegen.
- * Eerst alles wat per persoon meeschaalt, daarna een paar spullen voor het hele huishouden.
- */
+/** De paklijst in de hero: een deel van de inhoud, de prijs en de knop. */
 export function HeroSlip() {
-  const [persons, setPersons] = useState(defaultPersons);
-  const { ready, packageLine } = useCart();
-  const synced = useRef(false);
-
-  // Staat het pakket al in de winkelwagen, begin dan bij dat aantal personen.
-  useEffect(() => {
-    if (!ready || synced.current) return;
-    synced.current = true;
-    if (packageLine) setPersons(packageLine.persons);
-  }, [ready, packageLine]);
-  const lines = packageLines(persons);
-  const perPerson = lines.filter((l) => l.rule.perPerson > 0);
-  const household = lines.filter((l) => l.rule.perPerson === 0);
-  const shown = [...perPerson, ...household.slice(0, HOUSEHOLD_PREVIEW)];
+  const lines = [...packageLines()].sort((a, b) => slipRank(a.product.category) - slipRank(b.product.category));
+  const shown = lines.slice(0, PREVIEW);
   const hidden = lines.length - shown.length;
 
   return (
@@ -40,47 +23,25 @@ export function HeroSlip() {
           <span className="shrink-0 font-mono text-xs text-muted">72 uur</span>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <p id="hero-personen" className="text-[15px] font-bold">
-            Voor hoeveel personen?
-          </p>
-          <Stepper
-            value={persons}
-            min={minPersons}
-            max={maxPersons}
-            onChange={setPersons}
-            label="Aantal personen"
-            unit={(n) => (n === 1 ? "persoon" : "personen")}
-            decreaseLabel="Eén persoon minder"
-            increaseLabel="Eén persoon meer"
-          />
-        </div>
-
-        <ul className="mt-3 divide-y divide-dashed divide-line" aria-label={`Een deel van de inhoud voor ${persons} personen`}>
-          {shown.map(({ product, quantity, rule }) => (
+        <ul className="mt-2 divide-y divide-dashed divide-line" aria-label="Een deel van de inhoud">
+          {shown.map(({ product, quantity }) => (
             <li key={product.id} className="flex items-baseline gap-2 py-2.5">
-              <span key={quantity} className="price-tick w-8 shrink-0 text-right font-mono text-[13px] text-ink">
-                {quantity}×
-              </span>
+              <span className="w-8 shrink-0 text-right font-mono text-[13px] text-ink">{quantity}×</span>
               <span className="min-w-0 text-[15px] leading-snug">{product.name}</span>
-              <span className="leader hidden sm:block" aria-hidden="true" />
-              <span className="ml-auto hidden shrink-0 whitespace-nowrap font-mono text-[12px] text-muted sm:inline">
-                {ruleLabel(rule)}
-              </span>
             </li>
           ))}
         </ul>
         {hidden > 0 && (
           <p className="border-t border-dashed border-line pt-2.5 font-mono text-[13px] text-muted">
-            + {hidden} andere spullen voor het hele huishouden
+            + {hidden} andere spullen
           </p>
         )}
 
         <div className="mt-4 border-t-2 border-ink pt-4">
-          <PriceTag persons={persons} />
-          <AddPackageButton persons={persons} className="mt-4" />
+          <PriceTag />
+          <AddPackageButton className="mt-4" />
           <Link
-            href={`/pakket?personen=${persons}`}
+            href="/pakket"
             className="mt-1 inline-flex w-full items-center justify-center gap-1.5 text-[15px] font-bold text-pine underline-offset-4 hover:underline"
           >
             Bekijk alles wat erin zit <ArrowRight className="size-4" aria-hidden="true" />

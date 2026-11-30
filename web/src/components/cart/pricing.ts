@@ -1,4 +1,4 @@
-import { findPlan, findProduct, personsLabel, pkg, priceFor, shortName } from "@/components/catalog/lookup";
+import { findPlan, findProduct, packagePrice, pkg, shortName } from "@/components/catalog/lookup";
 import type { CartLine } from "@/hooks/useCart";
 import type { Cents } from "@/lib/types";
 
@@ -26,7 +26,7 @@ export interface PricedLine {
 /** Indicatie voor de klant. De server rekent bij het afrekenen zelf de echte prijs uit. */
 export function priceLine(line: CartLine): PricedLine | null {
   if (line.type === "package") {
-    const baseCents = priceFor(line.persons);
+    const baseCents = packagePrice();
     const extras = line.extraItems.flatMap((e) => {
       const p = findProduct(e.productId);
       return p
@@ -36,11 +36,10 @@ export function priceLine(line: CartLine): PricedLine | null {
     return {
       line,
       title: pkg.name,
-      detail: `Voor ${personsLabel(line.persons)}`,
       baseCents,
       extras,
       totalCents: baseCents + extras.reduce((s, e) => s + e.totalCents, 0),
-      href: `/pakket?personen=${line.persons}`,
+      href: "/pakket",
     };
   }
   const plan = findPlan(line.plan);

@@ -21,7 +21,7 @@ const packageSchema = z
     name: z.string().trim().min(1).max(60),
     subtitle: z.string().trim().min(1).max(300),
     minPersons: z.literal(1),
-    maxPersons: z.number().int().min(2).max(20),
+    maxPersons: z.number().int().min(1).max(20),
     defaultPersons: z.number().int().min(1).max(20),
     basePriceCents: z.number().int().min(100).max(1_000_000),
     perPersonPriceCents: z.number().int().min(0).max(1_000_000),

@@ -31,8 +31,8 @@ export default function VoorwaardenPage() {
       <ul>
         <li>We leveren in Nederland en België.</li>
         <li>
-          Het mobiele gasstel wordt zonder gascassettes geleverd, vanwege de verzendregels voor gevaarlijke stoffen. Producten met
-          lithiumbatterijen worden volgens de geldende regels verzonden.
+          Gascassettes en producten met lithiumbatterijen worden volgens de geldende regels voor gevaarlijke stoffen
+          verzonden.
         </li>
       </ul>
       <h2>5. Bedenktijd en retour</h2>

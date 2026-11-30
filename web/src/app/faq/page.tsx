@@ -8,7 +8,7 @@ import { container } from "@/components/ui/styles";
 
 export const metadata: Metadata = {
   title: "Veelgestelde vragen over noodpakketten",
-  description: "Antwoorden over het 72-uursadvies, het pakket per aantal personen, de extra's bij de kassa, water, het gasstel, opladen zonder stroom, houdbaarheid, bezorging en retourneren.",
+  description: "Antwoorden over het pakket voor stroom- en gasuitval, waarom eten en water er niet in zitten, de extra's bij de kassa, het gasstel en de gascassettes, opladen zonder stroom, bezorging en retourneren.",
 };
 
 export default function FaqPage() {

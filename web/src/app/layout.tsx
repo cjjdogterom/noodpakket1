@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "Eén noodpakket volgens het 72-uursadvies van de Rijksoverheid, voor thuis zonder stroom, gas en kraanwater. Kies voor hoeveel personen; inhoud en prijs rekenen mee. Per item uitgelegd waarom het erin zit.",
+    "Eén noodpakket voor je huishouden: comfort en gezelligheid bij stroom- en gasuitval. Spellen, sfeervol licht, warmte en een gasstel met 3 butaan-gascassettes. Eten en water koop je zelf of voeg je toe bij de kassa. Per item uitgelegd waarom het erin zit.",
   openGraph: {
     type: "website",
     locale: "nl_NL",

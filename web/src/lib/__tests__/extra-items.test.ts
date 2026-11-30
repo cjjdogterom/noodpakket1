@@ -1,8 +1,8 @@
 // Extra's (upsells) bij het ene noodpakket: CheckoutRequest-regel { type: "package", persons, extraItems }.
-// Alle bedragen worden uit src/data/catalog.ts en package.json afgeleid: geen hardcoded prijzen.
+// Vast testpakket (fixtures.ts); producten en prijzen uit src/data/catalog.ts: geen hardcoded prijzen.
 import { describe, expect, it, vi } from "vitest";
-import { pkg, products } from "@/data/catalog";
-import { buildCatalog, dangerousGoods, getCatalog, handlingNotes, nonAddableProductIds, PACKAGE_REF_ID } from "@/lib/catalog";
+import { products } from "@/data/catalog";
+import { buildCatalog, dangerousGoods, handlingNotes, nonAddableProductIds, PACKAGE_REF_ID } from "@/lib/catalog";
 import { createCheckout, type CheckoutDeps } from "@/lib/checkout/create-checkout";
 import { vatFromGross } from "@/lib/money";
 import { packageItems, packagePriceCents } from "@/lib/package";
@@ -11,8 +11,15 @@ import { buildQuote, MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, SHIPPING_CEN
 import type { ExtraItem } from "@/lib/types";
 import { parseCheckoutRequest } from "@/lib/validation/checkout";
 import { createOpenOrder, makeDeps, testCustomer } from "./fakes";
+import { testCatalog, testPackage as pkg } from "./fixtures";
 
-const catalog = getCatalog();
+// Validatie en route lezen de catalogus via getCatalog(): vervang die door het vaste testpakket.
+vi.mock("@/lib/catalog", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/catalog")>()),
+  getCatalog: (await import("./fixtures")).getTestCatalog,
+}));
+
+const catalog = testCatalog;
 const productById = new Map(products.map((p) => [p.id, p]));
 const product = (id: string) => productById.get(id)!;
 
@@ -84,7 +91,7 @@ describe("extra's: prijs en btw", () => {
     expect(quote.totalCents).toBe(packagePriceCents(pkg, 3) + product(id).priceCents * 4 + SHIPPING_CENTS);
   });
 
-  it("de upsells uit package.json zijn allemaal als extra te bestellen", () => {
+  it("de upsells van het pakket zijn allemaal als extra te bestellen", () => {
     for (const u of pkg.upsells) {
       expect(productById.has(u.productId)).toBe(true);
       const quote = buildQuote({ lines: [line(1, [{ productId: u.productId, quantity: 1 }])] }, catalog);
@@ -268,6 +275,7 @@ describe("catalogus-koppelingen backend", () => {
   it("markeert de juiste producten als gevaarlijke goederen", () => {
     expect(Object.keys(dangerousGoods).sort()).toEqual([
       "co-melder",
+      "gascassettes-3",
       "kaarsen-aansteker",
       "noodradio-slinger",
       "powerbank-10000",
@@ -277,6 +285,6 @@ describe("catalogus-koppelingen backend", () => {
       expect(productById.has(id)).toBe(true);
       expect(id in dangerousGoods).toBe(false);
     }
-    expect(handlingNotes["kooktoestel-cartouche"]).toMatch(/gascassettes niet meesturen/i);
+    expect(handlingNotes["kooktoestel-cartouche"]).toMatch(/gascassettes-3/);
   });
 });
