@@ -2,12 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import clsx from "clsx";
-import { ArrowLeft, ArrowRight, Banknote, Droplets, Flame, Pill } from "lucide-react";
-import { bundles } from "@/data/catalog";
+import { ArrowLeft, ArrowRight, Banknote, Droplets, Flame, Pill, SlidersHorizontal, Users } from "lucide-react";
+import { addOns, bundles } from "@/data/catalog";
 import { site } from "@/config/site";
 import { categoryMeta } from "@/components/catalog/categories";
 import { BundleAtAGlance } from "@/components/catalog/BundleAtAGlance";
-import { bundleItems, findBundle, formatEuro, hasCookingStove, waterLiters } from "@/components/catalog/lookup";
+import { levelTheme } from "@/components/catalog/levels";
+import {
+  bundleItems,
+  findBundle,
+  formatEuro,
+  hasCookingStove,
+  levelDiff,
+  levelIndex,
+  nextBundle,
+  previousBundle,
+  quantityIn,
+  shortName,
+  waterLiters,
+} from "@/components/catalog/lookup";
+import { PERSONS_IN_BUNDLE, configuratorHref } from "@/components/configurator/url";
 import { AddToCartButton } from "@/components/cart/AddToCartButton";
 import { CoWarning } from "@/components/safety/CoWarning";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -25,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!bundle) return {};
   return {
     title: `${bundle.name} noodpakket (${bundle.persons})`,
-    description: `${bundle.subtitle} Per item uitgelegd waarom het erin zit. ${formatEuro(bundle.priceCents)} incl. btw, of minder met 'Heb je al?'.`,
+    description: `${levelTheme[bundle.slug].theme}: ${bundle.subtitle} Per item uitgelegd waarom het erin zit. ${formatEuro(bundle.priceCents)} incl. btw, of pas het zelf aan.`,
   };
 }
 
@@ -44,7 +58,16 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
 
   const stove = hasCookingStove(bundle);
   const liters = waterLiters(bundle);
-  const hasFilter = bundle.items.some((i) => i.productId === "waterfilter");
+  const jerrycans = quantityIn(bundle, "jerrycan-10l");
+  const prev = previousBundle(bundle);
+  const next = nextBundle(bundle);
+  const diff = prev ? levelDiff(prev, bundle) : [];
+  const nextDiff = next ? levelDiff(bundle, next) : [];
+  const nextNew = nextDiff.filter((d) => d.from === 0);
+  const nextMore = nextDiff.filter((d) => d.from > 0);
+  const theme = levelTheme[bundle.slug];
+  const personAddOn = addOns.find((a) => a.id === "extra-persoon");
+  const customizeHref = configuratorHref({ slug: bundle.slug });
 
   return (
     <>
@@ -74,13 +97,15 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
           </Link>
           <div className="mt-6 grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:items-end">
             <div>
-              <p className={eyebrow}>{bundle.persons}</p>
+              <p className={eyebrow}>
+                Niveau {levelIndex(bundle.slug) + 1} van {bundles.length} · {theme.theme} · {bundle.persons}
+              </p>
               <h1 className="mt-3 font-display text-5xl font-extrabold leading-[0.98] sm:text-6xl">{bundle.name}</h1>
               <p className="mt-5 max-w-xl text-xl leading-relaxed text-ink/80">{bundle.subtitle}</p>
               <ul className="mt-6 flex flex-wrap gap-2 font-mono text-[13px]">
                 <li className="rounded-full bg-sage px-3 py-1.5">{items.length} soorten items</li>
                 {liters > 0 && <li className="rounded-full bg-sage px-3 py-1.5">{liters.toLocaleString("nl-NL")} L drinkwater</li>}
-                {stove && <li className="rounded-full bg-co-soft px-3 py-1.5 text-co">met gasbrander: lees de CO-waarschuwing</li>}
+                {stove && <li className="rounded-full bg-co-soft px-3 py-1.5 text-co">met gasstel: lees de CO-waarschuwing</li>}
               </ul>
             </div>
             <div className="rounded-2xl border-2 border-line bg-surface p-6">
@@ -88,11 +113,11 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
               <p className="font-display text-4xl font-extrabold">{formatEuro(bundle.priceCents)}</p>
               <p className="mt-1 text-sm text-muted">incl. btw</p>
               <AddToCartButton line={{ type: "bundle", slug: bundle.slug }} className="mt-5" />
-              <Link href={`/samenstellen?pakket=${bundle.slug}`} className={buttonClass("secondary", "w-full")}>
-                Ik heb al een paar dingen
+              <Link href={customizeHref} className={buttonClass("secondary", "w-full")}>
+                <SlidersHorizontal className="size-4" aria-hidden="true" /> Zelf aanpassen
               </Link>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Vink aan wat je al hebt en betaal alleen voor de rest.
+                Vink weg wat je al hebt, voeg spullen toe of kies het aantal personen.
               </p>
             </div>
           </div>
@@ -110,6 +135,32 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
           <BundleAtAGlance bundle={bundle} />
         </div>
       </section>
+
+      {prev && diff.length > 0 && (
+        <section aria-labelledby="extra-titel" className={clsx(container, "pt-14")}>
+          <h2 id="extra-titel" className="font-display text-3xl font-extrabold">
+            Wat je extra krijgt ten opzichte van {prev.name}
+          </h2>
+          <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
+            {bundle.name} bevat alles uit {prev.name}, plus dit. {theme.question}
+          </p>
+          <ul className="mt-6 grid gap-3 md:grid-cols-2">
+            {diff.map(({ product, from, to }) => (
+              <li key={product.id} className="rounded-2xl border-2 border-line bg-surface p-4">
+                <p className="flex items-baseline gap-2 font-bold leading-snug">
+                  <span className="shrink-0 rounded-full bg-lamp-soft px-2 py-0.5 font-mono text-[13px] font-semibold">
+                    {from > 0 ? `${from} → ${to}×` : `+${to}×`}
+                  </span>
+                  <a href={`#item-${product.id}`} className="hover:text-pine hover:underline">
+                    {product.name}
+                  </a>
+                </p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{product.why}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {stove && (
         <div className={clsx(container, "pt-10")}>
@@ -174,10 +225,16 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
               <li className="flex gap-3">
                 <Droplets className="mt-0.5 size-5 shrink-0 text-pine" aria-hidden="true" />
                 <p className="text-[16px] leading-relaxed">
-                  <strong>Water aanvullen:</strong> in dit pakket zit {liters.toLocaleString("nl-NL")} liter houdbaar water,
-                  plus {hasFilter ? "een waterfilter" : "zuiveringstabletten"} als back-up. Het advies is 3 liter per persoon
-                  per dag, dus 9 liter per persoon voor drie dagen. De rest tap je gratis zelf: kraanwater in schone, goed
-                  afsluitbare flessen. Ververs dat bij je halfjaarlijkse controle.
+                  <strong>Water tappen:</strong> in dit pakket zit {liters.toLocaleString("nl-NL")} liter houdbaar water
+                  {jerrycans > 0 && (
+                    <>
+                      {" "}
+                      en {jerrycans === 1 ? "een opvouwbare jerrycan" : `${jerrycans} opvouwbare jerrycans`} van 10 liter
+                    </>
+                  )}
+                  . Het advies is 3 liter per persoon per dag, dus 9 liter per persoon voor drie dagen. Dreigt er een
+                  storing? Vul dan de jerrycan met kraanwater: dat is gratis en het meeste water heb je zo binnen.
+                  Zuiveringstabletten zitten erbij voor als het water langer moet staan.
                 </p>
               </li>
             )}
@@ -185,8 +242,18 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
               <li className="flex gap-3">
                 <Flame className="mt-0.5 size-5 shrink-0 text-pine" aria-hidden="true" />
                 <p className="text-[16px] leading-relaxed">
-                  <strong>Gascartouche:</strong> de brander wordt zonder cartouche geleverd vanwege de verzendregels voor
-                  gevaarlijke stoffen. Hij past op een standaard schroefcartouche van de bouwmarkt of outdoorwinkel.
+                  <strong>Gascassettes:</strong> het gasstel wordt zonder gascassettes geleverd, vanwege de verzendregels
+                  voor gevaarlijke stoffen. Butaan-gascassettes koop je bij de supermarkt of de bouwmarkt.
+                </p>
+              </li>
+            )}
+            {personAddOn && (
+              <li className="flex gap-3">
+                <Users className="mt-0.5 size-5 shrink-0 text-pine" aria-hidden="true" />
+                <p className="text-[16px] leading-relaxed">
+                  <strong>Meer dan {PERSONS_IN_BUNDLE} personen:</strong> dit pakket is voor {PERSONS_IN_BUNDLE} personen. Voeg per extra persoon
+                  &lsquo;{personAddOn.name}&rsquo; toe ({formatEuro(personAddOn.priceCents)}):{" "}
+                  {personAddOn.description.charAt(0).toLowerCase() + personAddOn.description.slice(1)}
                 </p>
               </li>
             )}
@@ -205,12 +272,43 @@ export default async function BundlePage({ params }: { params: Promise<Params> }
             </li>
           </ul>
         </div>
+
+        {next && (
+          <div className="mt-10 grid gap-6 rounded-2xl border-2 border-ink bg-surface p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted">
+                Volgende niveau · {levelTheme[next.slug].theme}
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-extrabold">
+                {next.name}: alles uit {bundle.name}, plus {nextDiff.length} {nextDiff.length === 1 ? "aanvulling" : "aanvullingen"}
+              </h2>
+              <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">{levelTheme[next.slug].question}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink/80">
+                <span className="font-bold">Nieuw:</span>{" "}
+                {nextNew
+                  .slice(0, 5)
+                  .map((d) => shortName(d.product))
+                  .join(", ")}
+                {nextNew.length > 5 ? " en meer" : ""}
+                {nextMore.length > 0 ? `, plus meer ${nextMore.map((d) => shortName(d.product)).slice(0, 3).join(", ")}` : ""}
+                {nextMore.length > 3 ? " en andere" : ""}.
+              </p>
+            </div>
+            <div className="md:text-right">
+              <p className="font-display text-3xl font-extrabold">{formatEuro(next.priceCents)}</p>
+              <Link href={`/pakketten/${next.slug}`} className={buttonClass("secondary", "mt-3")}>
+                Bekijk {next.name} <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        )}
+
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <Link href={`/samenstellen?pakket=${bundle.slug}`} className={buttonClass("primary")}>
-            Stel {bundle.name} samen <ArrowRight className="size-4" aria-hidden="true" />
+          <Link href={customizeHref} className={buttonClass("primary")}>
+            <SlidersHorizontal className="size-4" aria-hidden="true" /> {bundle.name} zelf aanpassen
           </Link>
           <Link href="/pakketten" className={buttonClass("secondary")}>
-            Vergelijk met andere pakketten
+            Vergelijk alle niveaus
           </Link>
         </div>
       </section>

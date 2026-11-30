@@ -8,6 +8,11 @@ export type SubscriptionStatus = "active" | "past_due" | "paused" | "canceled";
 export type OrderStep = "stock" | "invoice" | "fulfilment" | "confirmation_email" | "subscription";
 
 export interface OrderItemRecord {
+  /**
+   * "product" = één los product: een extra bij een pakket ("zelf bouwen", refId = product-id,
+   * staat direct na de pakketregel) of een regel in een gratis vervangorder.
+   * Voorraad (FEFO) en fulfilment lezen altijd `components` van ALLE regels, dus extra's gaan vanzelf mee.
+   */
   lineType: "bundle" | "addon" | "subscription" | "product";
   refId: string;
   name: string;

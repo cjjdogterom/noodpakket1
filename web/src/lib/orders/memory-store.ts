@@ -29,6 +29,8 @@ export class MemoryOrderStore implements OrderStore {
   stockDeducted = new Set<string>();
   /** Telt hoe vaak voorraad écht is afgeboekt (voor idempotentie-tests). */
   stockDeductions = 0;
+  /** Per order: wat er is afgeboekt per product (zelfde aggregatie als deduct_stock_fefo in SQL). */
+  deductedComponents = new Map<string, Record<string, number>>();
   discountRedemptions = new Map<string, number>();
   private nextOrderNumber = 10001;
 
@@ -136,6 +138,12 @@ export class MemoryOrderStore implements OrderStore {
     if (!o || o.paymentStatus !== "paid") throw new Error(`order ${orderId} is niet betaald`);
     this.stockDeducted.add(orderId);
     this.stockDeductions += 1;
+    // Zoals de SQL-functie: som van alle componenten over ALLE orderregels (pakket, add-on, extra product).
+    const totals: Record<string, number> = {};
+    for (const item of o.items) {
+      for (const c of item.components) totals[c.productId] = (totals[c.productId] ?? 0) + c.quantity;
+    }
+    this.deductedComponents.set(orderId, totals);
     return { alreadyDone: false, shortages: [] };
   }
 

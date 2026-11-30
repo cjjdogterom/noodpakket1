@@ -6,7 +6,46 @@ import { ArrowRight, Info, Minus, Plus, Trash2 } from "lucide-react";
 import { formatEuro } from "@/components/catalog/lookup";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass } from "@/components/ui/styles";
-import { priceCart } from "./pricing";
+import { priceCart, type PricedLine } from "./pricing";
+
+/** Wat er aan een pakketregel is aangepast: weggevinkt en zelf toegevoegd. */
+function BundleLineDetail({ priced }: { priced: PricedLine }) {
+  const removed = priced.removed ?? [];
+  const added = priced.added ?? [];
+  if (removed.length === 0 && added.length === 0) {
+    return <p className="mt-1 text-sm leading-relaxed text-muted">{priced.detail}</p>;
+  }
+  return (
+    <div className="mt-2 space-y-2 text-sm leading-relaxed">
+      {removed.length > 0 && (
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Weggevinkt (heb je al)</p>
+          <ul className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5">
+            {removed.map((name) => (
+              <li key={name} className="strike-item text-muted">
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {added.length > 0 && (
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Zelf toegevoegd</p>
+          <ul className="mt-0.5 space-y-0.5">
+            {added.map((a) => (
+              <li key={a.name} className="flex gap-2">
+                <span className="font-mono text-[13px] text-pine">+{a.quantity}×</span>
+                <span className="text-ink/85">{a.name}</span>
+                <span className="ml-auto whitespace-nowrap pl-2 font-mono text-[13px] text-muted">{formatEuro(a.cents)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function CartView() {
   const { lines, ready, setQuantity, remove } = useCart();
@@ -20,14 +59,14 @@ export function CartView() {
       <div className="mt-10 rounded-2xl border-2 border-dashed border-line p-10 text-center">
         <p className="font-display text-2xl font-extrabold">Je winkelwagen is leeg</p>
         <p className="mx-auto mt-2 max-w-md text-[16px] text-ink/75">
-          Kies een pakket, of begin met de paklijst en vink aan wat je al in huis hebt.
+          Kies een niveau, of bouw je eigen pakket: vink weg wat je al hebt en voeg toe wat je extra wilt.
         </p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Link href="/pakketten" className={buttonClass("primary")}>
             Bekijk de pakketten
           </Link>
           <Link href="/samenstellen" className={buttonClass("secondary")}>
-            Open de paklijst
+            Bouw je eigen pakket
           </Link>
         </div>
       </div>
@@ -53,7 +92,11 @@ export function CartView() {
                   p.title
                 )}
               </p>
-              {p.detail && <p className="mt-1 text-sm leading-relaxed text-muted">{p.detail}</p>}
+              {p.line.type === "bundle" ? (
+                <BundleLineDetail priced={p} />
+              ) : (
+                p.detail && <p className="mt-1 text-sm leading-relaxed text-muted">{p.detail}</p>
+              )}
               <p className="mt-1 font-mono text-[13px] text-muted">
                 {formatEuro(p.unitCents)} {p.recurringLabel ?? "per stuk"}
               </p>
@@ -130,7 +173,7 @@ export function CartView() {
           Naar afrekenen <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         <Link href="/samenstellen" className={buttonClass("ghost", "mt-2 w-full")}>
-          Nog iets samenstellen
+          Nog een pakket samenstellen
         </Link>
       </aside>
     </div>

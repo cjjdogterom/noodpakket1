@@ -12,7 +12,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { addOns, bundles, products, subscriptionPlans } from "@/data/catalog";
-import { addOnComponents, dangerousGoods } from "@/lib/catalog";
+import { addOnComponents, dangerousGoods, handlingNotes } from "@/lib/catalog";
 
 const q = (v: string | null | undefined) => (v === null || v === undefined ? "null" : `'${v.replace(/'/g, "''")}'`);
 const n = (v: number | null | undefined) => (v === null || v === undefined ? "null" : String(v));
@@ -29,9 +29,10 @@ export function buildSeedSql(): string {
 
   for (const p of products) {
     const dg = dangerousGoods[p.id];
+    const note = dg ?? handlingNotes[p.id];
     out.push(
       `insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values (${q(p.id)}, ${q(p.name)}, ${q(p.category)}, ${q(p.description)}, ${n(p.priceCents)}, ${n(p.vatRate)}, ${n(p.shelfLifeMonths)}, ${b(p.optionalInConfigurator)}, ${b(!!dg)}, ${q(dg)}, true)
+values (${q(p.id)}, ${q(p.name)}, ${q(p.category)}, ${q(p.description)}, ${n(p.priceCents)}, ${n(p.vatRate)}, ${n(p.shelfLifeMonths)}, ${b(p.optionalInConfigurator)}, ${b(!!dg)}, ${q(note)}, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;`,

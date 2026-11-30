@@ -1,4 +1,4 @@
-import { dangerousGoods } from "@/lib/catalog";
+import { dangerousGoods, handlingNotes } from "@/lib/catalog";
 import type { OrderRecord } from "@/lib/orders/store";
 
 export interface FulfilmentOrder {
@@ -15,11 +15,14 @@ export interface FulfilmentOrder {
     city: string;
     country: "NL" | "BE";
   };
-  /** Geaggregeerde producten (SKU = product-id) die de deur uit moeten. */
+  /**
+   * Geaggregeerde producten (SKU = product-id) die de deur uit moeten: pakketinhoud, add-on-inhoud
+   * én extra losse producten ("zelf bouwen") opgeteld per SKU.
+   */
   items: Array<{ productId: string; quantity: number; isDangerousGoods: boolean; dangerousGoodsNote?: string }>;
   /** True als minstens één item gevaarlijke goederen bevat (vervoerder/LQ-afhandeling). */
   containsDangerousGoods: boolean;
-  /** Regels zonder eigen voorraad (bijv. add-on modules) ter info voor de picker. */
+  /** Regels zonder eigen voorraad (bijv. add-on modules) en verzendnotities (handlingNotes) ter info voor de picker. */
   notes: string[];
 }
 
@@ -43,6 +46,9 @@ export function toFulfilmentOrder(order: OrderRecord, dangerous: Record<string, 
     if (item.lineType === "subscription") continue;
     if (!item.components.length) notes.push(`${item.quantity}× ${item.name} (geen voorraadartikel)`);
     for (const c of item.components) totals.set(c.productId, (totals.get(c.productId) ?? 0) + c.quantity);
+  }
+  for (const productId of totals.keys()) {
+    if (handlingNotes[productId] && !(productId in dangerous)) notes.push(`${productId}: ${handlingNotes[productId]}`);
   }
   const items = [...totals.entries()].map(([productId, quantity]) => ({
     productId,

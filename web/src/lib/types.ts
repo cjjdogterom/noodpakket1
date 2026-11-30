@@ -41,7 +41,14 @@ export interface BundleItem {
   quantity: number;
 }
 
-export type BundleSlug = "basis-72" | "gezin-72" | "zonder-stroom-gas" | "thuisblijf-7-dagen";
+/** Niveaus, oplopend. Elk niveau bevat alles van het vorige. */
+export type BundleSlug = "basis" | "lite" | "pro" | "max";
+
+/** Extra losse producten bovenop een pakket ("zelf bouwen"), tegen de losse prijs. */
+export interface ExtraItem {
+  productId: string;
+  quantity: number;
+}
 
 export interface Bundle {
   slug: BundleSlug;
@@ -64,7 +71,7 @@ export interface AddOn {
 /** Wat de frontend naar POST /api/checkout stuurt. Prijzen berekent de server zelf. */
 export interface CheckoutRequest {
   lines: Array<
-    | { type: "bundle"; slug: BundleSlug; quantity: number; excludeProductIds: string[] }
+    | { type: "bundle"; slug: BundleSlug; quantity: number; excludeProductIds: string[]; extraItems?: ExtraItem[] }
     | { type: "addon"; id: string; quantity: number }
     | { type: "subscription"; plan: "altijd-vers-maand" | "altijd-vers-jaar" }
   >;

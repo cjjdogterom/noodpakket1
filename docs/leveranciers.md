@@ -4,6 +4,60 @@
 
 *Onderzoeksdatum: 30 november 2026. Alleen openbaar onderzoek: er is geen contact opgenomen met leveranciers, er zijn geen accounts aangemaakt en er zijn geen formulieren ingevuld.*
 
+## Actuele bronnen per product (update 30-11-2026, vier niveaus Basis/Lite/Pro/Max)
+
+> **Dit blok vervangt de oudere aanbevelingen verderop** (fluitje, waterfilter en EHBO gezin zijn vervallen; multitool is nu alleen ducttape). De volledige data staat in `web/src/data/admin/sourcing.ts` en in de admin onder Leveranciers.
+
+**Regels:** MOQ ≤ 100, Action als die goedkoper is, zo weinig mogelijk leveranciers. Prijzen per catalogusproduct, excl. btw. Labels: *gezien* = prijs op de pagina of in de Action-zoeklijst gelezen; *snippet* = uit een zoekresultaat, pagina niet bekeken; *schatting* = eigen schatting (zonder bron).
+
+**Wat Action NIET heeft (gezocht 30-11-2026):** jerrycan, blusdeken, batterijlantaarn, gasstel, fluitketel, zonnepaneel van 60 W, powerstation, slaapzak met opgegeven comfort van 0 °C, waterdichte documentenmap, noodtoiletzakken, nooddeken.
+
+| Product | Gekozen bron | Inkoop per stuk | MOQ | Label | Alternatieven |
+|---|---|---|---|---|---|
+| water-pakje-500 | Viking Life (Seven Oceans) | € 1,90 | 30 | schatting | Action |
+| jerrycan-10l | Decathlon | € 9,88 | 1 | snippet | Gamma, Reimo |
+| waterzuivering-tabletten | Rodastjärnan (Aquatabs) | € 1,24 | 1 | snippet | Rodastjärnan (Aquatabs) |
+| noodrantsoen-3600 | Birlin-Mühle | € 5,14 | 1 | gezien | Gearpoint |
+| maaltijd-gevriesdroogd | Urban Survival | € 10,55 | 1 | gezien | - |
+| led-lantaarn | Decathlon + Action | € 8,63 | 1 | snippet/schatting | Gamma, Action, Chinese lantaarnfabriek (Global Sources) |
+| hoofdlamp-led | Action | € 3,18 | 1 | gezien/snippet | 123inkt |
+| kaarsen-aansteker | Action | € 0,91 | 1 | gezien | - |
+| noodradio-slinger | Action | € 8,22 | 1 | snippet | Huanyu (noodradio) |
+| powerbank-10000 | Action | € 8,22 | 1 | gezien | - |
+| batterijen-set | Action | € 2,96 | 1 | snippet | 123inkt |
+| powerbank-solar-20000 | Action | € 19,77 | 1 | gezien | - |
+| zonnepaneel-60w | ANWB webwinkel | € 81,82 | 1 | snippet | Decathlon |
+| powerstation-300 | Decathlon | € 234,70 | 1 | snippet | Decathlon, Chinese powerstation-fabrikanten (Newsmy, HKTDC) |
+| nooddeken | Shop Apotheke (FAP nooddeken) | € 0,85 | 100 | snippet | MBS Medizintechnik, WuHan LanYuan Protective |
+| fleece-deken | Action | € 1,48 | 1 | snippet | Action |
+| slaapzak | Decathlon | € 41,31 | 1 | schatting | Action |
+| handwarmers | Action | € 2,45 | 1 | snippet | - |
+| kooktoestel-cartouche | ANWB webwinkel | € 41,28 | 1 | snippet | Chinese gasstel-fabriek (Alibaba), Decathlon |
+| waterketel | Kruidvat (marktplaats) | € 12,39 | 1 | schatting | - |
+| thermosfles | Action | € 5,74 | 1 | gezien | Action |
+| co-melder | Action | € 10,55 | 1 | snippet | - |
+| brandblusdeken | Zhengzhou Inry Industry (blusdeken) | € 1,89 | 10 | snippet | Hitex Insulation (Ningbo), ANWB webwinkel |
+| ehbo-compact | Hidalgo | € 2,05 | 25 | gezien | Action |
+| noodtoilet-zakken | De Online Drogist (Carebag) | € 5,11 | 1 | gezien | Vetro (Roemenië) |
+| hygiene-set | Action | € 2,71 | 1 | snippet | - |
+| multitool-ducttape | Action | € 1,21 | 1 | gezien | - |
+| documentenmap | 123inkt | € 4,88 | 1 | snippet | Action, 123inkt |
+| tas-noodpakket | Action | € 2,47 | 1 | snippet | Guangzhou Mertto |
+
+**Leveranciers per niveau (gekozen bronnen):** Basis 9, Lite 12, Pro 12, Max 13. Action levert het meeste (radio, powerbanks, batterijen, kaarsen, hoofdlamp, fleece, handwarmers, thermosfles, hygiëne, tape, CO-melder, tas). Daarnaast Decathlon (jerrycan, lantaarn, powerstation, slaapzak), ANWB (gasstel, zonnepaneel), Viking Life, Birlin-Mühle, Urban Survival, Rodastjärnan, Hidalgo, Shop Apotheke, De Online Drogist, 123inkt, Kruidvat en één Chinese fabriek (blusdeken).
+
+**Grootste open vragen:**
+- **Blusdeken:** de Chinese deken (EN 1869 genoemd, testrapport niet gezien) is ~€ 1,89; de EU-fallback is ~€ 18–21 excl.
+- **Gasstel in koffer:** € 41,28 excl. bij ANWB, terwijl de verkoopprijs € 20,62 excl. is. Alibaba-OEM ~€ 19,50 landed (importrisico).
+- **Powerstation:** Jackery 300 Plus (288 Wh) € 234,70 excl. bij Decathlon BE; Anker 521 (256 Wh) € 197,52. Chinese fabrieken: geen UN38.3 bevestigd, dus niet doen.
+- **Prijs niet gezien (schatting):** slaapzak Arpenaz 0° (€ 49,99 incl.) en fluitketel (€ 14,99 incl.).
+- **Gascassettes** (niet meegestuurd): Action Butaangas navulling 227 g € 1,49 incl.; Dometic/Cadac 227 g € 1,57 incl. Controleer of het een cassette of een navulling is.
+- **Zakelijke voedselprijzen** (offerte): water, rantsoen en maaltijd zijn nog winkelprijzen.
+
+*Eerdere inhoud van dit document (onderzoek van 30-11-2026 voor het oude assortiment) staat hieronder en is op de bovenstaande punten achterhaald.*
+
+---
+
 ## Wat moet jij doen?
 
 Deze stappen zijn nog niet uitgevoerd. Ze zijn bedoeld als voorstel; jij beslist.

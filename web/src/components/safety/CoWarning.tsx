@@ -1,7 +1,8 @@
 import clsx from "clsx";
 import { TriangleAlert } from "lucide-react";
+import { stoveLevelNames } from "@/components/catalog/lookup";
 
-/** Prominente koolmonoxide-waarschuwing bij alles met een brander. */
+/** Prominente koolmonoxide-waarschuwing bij alles met een gasstel. */
 export function CoWarning({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <aside
@@ -18,15 +19,17 @@ export function CoWarning({ className, compact = false }: { className?: string; 
             Koolmonoxide: kook nooit binnen met een dicht raam
           </p>
           <p className="mt-2 text-[15px] leading-relaxed">
-            Een brander op gas of brandstoftabletten maakt koolmonoxide (CO). Dat ruik en zie je niet, en het kan dodelijk
-            zijn. Gebruik de brander daarom alleen buiten of bij een wijd open raam, nooit in een kleine dichte ruimte
-            en nooit als verwarming.
+            Een gasstel maakt koolmonoxide (CO). Dat ruik en zie je niet, en het kan dodelijk zijn. Gebruik het gasstel
+            daarom alleen buiten of bij een wijd open raam, nooit in een kleine dichte ruimte en nooit als verwarming.
           </p>
           {!compact && (
             <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed">
               <li>Hoofdpijn, duizelig of misselijk? Zet het toestel uit, ga naar buiten en bel bij twijfel 112.</li>
-              <li>Een CO-melder geeft een alarm voordat je klachten krijgt. Die zit in Thuisblijf 7 dagen en is los te bestellen.</li>
-              <li>In elk pakket met een brander zit een veiligheidskaart met deze regels.</li>
+              <li>
+                Een CO-melder geeft een alarm voordat je klachten krijgt. Hang hem op in de ruimte waar je kookt. Die zit in{" "}
+                {stoveLevelNames()}, net als het gasstel.
+              </li>
+              <li>In elk pakket met een gasstel zit een veiligheidskaart met deze regels.</li>
             </ul>
           )}
         </div>

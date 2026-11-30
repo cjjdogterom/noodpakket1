@@ -61,8 +61,8 @@ export default function AdminLeveranciers() {
           <div className="text-xs text-muted">artikelen met MOQ ≤ 100 nog zoeken</div>
         </div>
         <div className={card}>
-          <div className="text-sm text-muted">Inkoop Basis 72</div>
-          <div className="font-display text-3xl font-bold">{formatEuro(bundleCost("basis-72").cents)}</div>
+          <div className="text-sm text-muted">Inkoop Basis</div>
+          <div className="font-display text-3xl font-bold">{formatEuro(bundleCost("basis").cents)}</div>
           <div className="text-xs text-muted">bij gekozen bronnen, zonder ontbrekende artikelen</div>
         </div>
       </div>

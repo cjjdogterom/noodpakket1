@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import { site } from "@/config/site";
+import { bundles } from "@/data/catalog";
 import { container } from "@/components/ui/styles";
 import { Logo } from "./Logo";
 
@@ -9,11 +10,8 @@ const columns = [
   {
     title: "Pakketten",
     links: [
-      { href: "/pakketten/basis-72", label: "Basis 72" },
-      { href: "/pakketten/gezin-72", label: "Gezin 72" },
-      { href: "/pakketten/zonder-stroom-gas", label: "Zonder stroom & gas" },
-      { href: "/pakketten/thuisblijf-7-dagen", label: "Thuisblijf 7 dagen" },
-      { href: "/samenstellen", label: "Zelf samenstellen" },
+      ...bundles.map((b) => ({ href: `/pakketten/${b.slug}`, label: b.name })),
+      { href: "/samenstellen", label: "Bouw je eigen pakket" },
     ],
   },
   {

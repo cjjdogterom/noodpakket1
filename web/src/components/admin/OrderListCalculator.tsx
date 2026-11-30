@@ -18,7 +18,7 @@ export function OrderListCalculator({
   sourcing: SourcingOption[];
   suppliers: Supplier[];
 }) {
-  const [qty, setQty] = useState<Record<string, number>>(() => Object.fromEntries(bundles.map((b) => [b.slug, b.slug === "basis-72" ? 25 : 0])));
+  const [qty, setQty] = useState<Record<string, number>>(() => Object.fromEntries(bundles.map((b) => [b.slug, b.slug === "basis" ? 25 : 0])));
   const result = useMemo(() => buildOrderList(bundles, qty, sourcing, suppliers), [bundles, qty, sourcing, suppliers]);
   const totalPacks = Object.values(qty).reduce((a, n) => a + (n || 0), 0);
   const name = (id: string) => products.find((p) => p.id === id)?.name ?? id;

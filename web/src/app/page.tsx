@@ -1,10 +1,11 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight, Check, CircleDashed, Minus, RefreshCw } from "lucide-react";
-import { featuredBundles } from "@/components/catalog/featured";
+import { ArrowRight, Check, CircleDashed, Droplets, Flame, Minus, PlugZap, RefreshCw, Users } from "lucide-react";
 import { site } from "@/config/site";
-import { BundleCard } from "@/components/catalog/BundleCard";
-import { bundleItems, findBundle, formatEuro } from "@/components/catalog/lookup";
+import { addOns, bundles } from "@/data/catalog";
+import { LevelGrid } from "@/components/catalog/BundleCard";
+import { levelTheme } from "@/components/catalog/levels";
+import { bundleItems, firstLevelWith, formatEuro, stoveLevelNames } from "@/components/catalog/lookup";
 import { itemDeductionCents } from "@/components/configurator/price";
 import { HeroPaklijst } from "@/components/home/HeroPaklijst";
 import { CoWarning } from "@/components/safety/CoWarning";
@@ -13,13 +14,16 @@ import { faq } from "@/components/faq/faq-data";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { buttonClass, container, eyebrow } from "@/components/ui/styles";
 
+/** Naam van het laagste niveau met dit product, voor teksten als "vanaf Lite". */
+const from = (productId: string) => firstLevelWith(productId)?.name ?? "";
+
 const advice: Array<{ topic: string; amount: string; ours: boolean | "deels"; note: string }> = [
-  { topic: "Drinkwater", amount: "3 L p.p. per dag, 9 L voor 3 dagen", ours: "deels", note: "Startvoorraad + zuivering; de rest tap je gratis zelf" },
+  { topic: "Drinkwater", amount: "3 L p.p. per dag, 9 L voor 3 dagen", ours: "deels", note: "Houdbaar water + jerrycan die je gratis met kraanwater vult" },
   { topic: "Eten zonder koken", amount: "voor 3 dagen", ours: true, note: "Noodrantsoenen, 5 jaar houdbaar" },
-  { topic: "Zaklamp + batterijen", amount: "1 per persoon", ours: true, note: "Hoofdlamp met reservebatterijen" },
+  { topic: "Licht + batterijen", amount: "1 per persoon", ours: true, note: `LED-lantaarn; hoofdlampen en reservebatterijen vanaf ${from("hoofdlamp-led")}` },
   { topic: "Radio op batterij of slinger", amount: "1 per huishouden", ours: true, note: "Slinger, zonnepaneel en USB" },
-  { topic: "EHBO-set", amount: "1 per huishouden", ours: true, note: "Compact of gezinsformaat" },
-  { topic: "Warmte", amount: "dekens, warme kleding", ours: true, note: "Nooddeken p.p." },
+  { topic: "EHBO-set", amount: "1 per huishouden", ours: true, note: "EHBO-set voor thuis" },
+  { topic: "Warmte", amount: "dekens, warme kleding", ours: true, note: `Nooddeken p.p.; fleecedeken vanaf ${from("fleece-deken")}` },
   { topic: "Toilet zonder water", amount: "voor 3 dagen", ours: true, note: "Noodtoiletzakken" },
   { topic: "Kopie belangrijke papieren", amount: "1 map", ours: true, note: "Waterdichte documentenmap" },
   { topic: "Contant geld", amount: "€70 p.p., €30 per kind", ours: false, note: "Zelf toevoegen, envelop zit erin" },
@@ -27,15 +31,40 @@ const advice: Array<{ topic: string; amount: string; ours: boolean | "deels"; no
 ];
 
 const steps = [
-  { title: "Kies een pakket", text: "Voor één persoon, een gezin, of voor als ook het gas uitvalt." },
-  { title: "Vink aan wat je al hebt", text: "Zaklamp in de la? EHBO-doos in de kast? Vink het af." },
-  { title: "Betaal alleen voor wat ontbreekt", text: "De prijs zakt per item mee. Wij pakken de rest voor je in." },
+  { title: "Kies een startniveau", text: "Van Basis tot Max, en het aantal personen in huis." },
+  { title: "Vink weg wat je al hebt", text: "Zaklamp in de la? EHBO-doos in de kast? Vink het weg en de prijs zakt mee." },
+  { title: "Voeg toe wat je extra wilt", text: "Iets uit een hoger niveau, of meer van iets. Tegen de losse prijs, zonder verrassingen." },
 ];
 
+const personAddOn = addOns.find((a) => a.id === "extra-persoon");
+
 export default function HomePage() {
-  const { featured, others } = featuredBundles();
-  const showcase = findBundle("gezin-72");
+  const showcase = bundles[0];
   const showcaseItems = showcase ? bundleItems(showcase) : [];
+  const levelStory = bundles
+    .map((b, i) => (i === 0 ? `${b.name} volgt het overheidsadvies voor thuis zonder stroom.` : `${b.name}: ${levelTheme[b.slug].theme.toLowerCase()}.`))
+    .join(" ");
+
+  const scenarios = [
+    {
+      icon: PlugZap,
+      title: "De stroom valt uit",
+      text: "Geen licht, geen internet, je telefoon raakt leeg. Ook een cv-ketel op gas stopt, want de pomp heeft stroom nodig.",
+      ours: `Lantaarn, noodradio en powerbank zitten al in ${from("powerbank-10000")}. Een eigen stopcontact met zonnepaneel: ${from("powerstation-300")}.`,
+    },
+    {
+      icon: Flame,
+      title: "Je kunt niet koken",
+      text: "Geen gas of geen stroom voor de inductieplaat: dan geen warm eten en geen heet water.",
+      ours: `Mobiel gasstel, fluitketel, warme maaltijden en een CO-melder vanaf ${from("kooktoestel-cartouche")}.`,
+    },
+    {
+      icon: Droplets,
+      title: "Het kraanwater stopt",
+      text: "Waterpompen hebben ook stroom nodig. Na een tijd kan de kraan droogvallen, en dan spoelt ook je toilet niet door.",
+      ours: "Een jerrycan voor gratis kraanwater, houdbaar water, zuiveringstabletten en noodtoiletzakken: in elk pakket.",
+    },
+  ];
 
   return (
     <>
@@ -53,8 +82,9 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink/80 sm:text-xl">
-              Een noodpakket voor drie dagen zonder stroom, kraanwater of internet. Bij elk item staat waarom het erin zit.
-              Heb je al een zaklamp of EHBO-doos? Vink het aan en de prijs gaat omlaag.
+              Voor als stroom, gas of kraanwater uitvallen en je gewoon thuis blijft. Vier niveaus, van {bundles[0]?.name} tot{" "}
+              {bundles.at(-1)?.name}, en bij elk item staat waarom het erin zit. Heb je al een zaklamp of EHBO-doos? Vink het
+              weg en de prijs gaat omlaag.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/pakketten" className={buttonClass("primary")}>
@@ -65,7 +95,7 @@ export default function HomePage() {
               </Link>
             </div>
             <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-ink/80">
-              {["Geen gadgets", "Per item uitgelegd", "14 dagen bedenktijd"].map((t) => (
+              {["Voor thuis", "Per item uitgelegd", "14 dagen bedenktijd"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-2">
                   <Check className="size-4 text-pine" aria-hidden="true" /> {t}
                 </li>
@@ -78,8 +108,50 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* THUIS */}
+      <section aria-labelledby="thuis-titel" className="py-20">
+        <div className={container}>
+          <SectionHeading
+            id="thuis-titel"
+            eyebrow="Je blijft thuis"
+            title="Thuis zonder stroom en gas"
+            intro="Bij een grote storing blijf je meestal gewoon binnen. Dan valt er ineens veel tegelijk weg. Daar zijn onze pakketten voor gemaakt."
+          />
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {scenarios.map(({ icon: Icon, title, text, ours }) => (
+              <li key={title} className="flex flex-col rounded-2xl border-2 border-line bg-surface p-6">
+                <span className="inline-flex size-11 items-center justify-center rounded-xl bg-sage text-pine">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-display text-xl font-extrabold">{title}</h3>
+                <p className="mt-2 text-[16px] leading-relaxed text-ink/80">{text}</p>
+                <p className="mt-4 border-l-4 border-lamp pl-3 text-[15px] leading-relaxed">{ours}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <div className="flex gap-4 rounded-2xl bg-sage p-5">
+              <Droplets className="mt-0.5 size-6 shrink-0 text-pine" aria-hidden="true" />
+              <p className="text-[16px] leading-relaxed">
+                <strong>Water hoef je niet te kopen.</strong> Dreigt er een storing? Vul de opvouwbare jerrycan uit je pakket
+                met kraanwater. Dat is gratis, en zo heb je het grootste deel van je water al binnen.
+              </p>
+            </div>
+            <div className="flex gap-4 rounded-2xl bg-sage p-5">
+              <Users className="mt-0.5 size-6 shrink-0 text-pine" aria-hidden="true" />
+              <p className="text-[16px] leading-relaxed">
+                <strong>Elk pakket is voor {bundles[0]?.persons}.</strong>{" "}
+                {personAddOn
+                  ? `Met meer mensen in huis voeg je per extra persoon '${personAddOn.name}' toe (${formatEuro(personAddOn.priceCents)}).`
+                  : null}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* WAAROM 72 UUR */}
-      <section id="waarom-72-uur" aria-labelledby="waarom-titel" className="scroll-mt-20 py-20">
+      <section id="waarom-72-uur" aria-labelledby="waarom-titel" className="scroll-mt-20 border-t border-line py-20">
         <div className={clsx(container, "grid gap-12 lg:grid-cols-[0.9fr_1.1fr]")}>
           <div className="lg:sticky lg:top-24 lg:self-start">
             <SectionHeading
@@ -155,22 +227,15 @@ export default function HomePage() {
             <SectionHeading
               id="pakketten-titel"
               eyebrow="De pakketten"
-              title="Vier pakketten, één uitgangspunt"
-              intro="Voor de meeste huishoudens is Gezin 72 de logische keuze. Valt bij jou ook het koken weg zonder gas? Kies dan Zonder stroom & gas. Elk pakket kun je kleiner maken met 'Heb je al?'."
+              title="Vier niveaus, dezelfde spullen"
+              intro={`${levelStory} Elk niveau bevat alles van het vorige. Iets ertussenin? Bouw je eigen pakket.`}
             />
             <Link href="/pakketten" className={buttonClass("ghost", "self-start md:self-auto")}>
               Alle pakketten vergelijken <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {featured.map((b) => (
-              <BundleCard key={b.slug} bundle={b} featured />
-            ))}
-          </div>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {others.map((b) => (
-              <BundleCard key={b.slug} bundle={b} />
-            ))}
+          <div className="mt-10">
+            <LevelGrid bundles={bundles} compact />
           </div>
         </div>
       </section>
@@ -180,9 +245,9 @@ export default function HomePage() {
         <div className={container}>
           <SectionHeading
             id="werkt-titel"
-            eyebrow="Heb je al?"
+            eyebrow="Bouw je eigen pakket"
             title="Je hebt waarschijnlijk al de helft in huis"
-            intro="Kant-en-klare pakketten rekenen je ook voor de zaklamp die al in je la ligt. Wij niet."
+            intro="Kant-en-klare pakketten rekenen je ook voor de zaklamp die al in je la ligt. Wij niet. En wil je juist iets meer, dan voeg je dat toe."
           />
           <ol className="mt-12 grid gap-8 md:grid-cols-3">
             {steps.map((s, i) => (
@@ -194,7 +259,7 @@ export default function HomePage() {
             ))}
           </ol>
           <Link href="/samenstellen" className={buttonClass("primary", "mt-10")}>
-            Stel je pakket samen <ArrowRight className="size-4" aria-hidden="true" />
+            Bouw je eigen pakket <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
@@ -242,7 +307,7 @@ export default function HomePage() {
                     <th scope="row" colSpan={2} className="px-5 py-3 text-left">
                       Pakketprijs {showcase.name}
                       <span className="block text-sm font-normal text-muted">
-                        Met &lsquo;Heb je al?&rsquo; betaal je minimaal 40% van de pakketprijs.
+                        Vink je spullen weg, dan betaal je minimaal 40% van de pakketprijs.
                       </span>
                     </th>
                     <td colSpan={2} className="px-5 py-3 text-right font-display text-2xl font-extrabold">
@@ -271,7 +336,7 @@ export default function HomePage() {
           </div>
           <ul className="grid gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-2">
             {[
-              ["Geen gadgets", "Geen survivalmessen of vuurstarters. Alleen wat het advies noemt."],
+              ["Geen gadgets", "Geen messen, kompassen of vuurstarters. Alleen wat je thuis echt gebruikt."],
               ["Geen bangmakerij", "Geen aftellers of rampscenario's. Gewoon goed voorbereid zijn."],
               ["Geen nepkorting", "Geen doorgestreepte fantasieprijzen. Wat je ziet, betaal je."],
               ["Wel wat mensen vergeten", "Noodtoilet, documentenmap en geldenvelop zitten er standaard in."],
@@ -291,8 +356,8 @@ export default function HomePage() {
           <SectionHeading
             id="co-titel"
             eyebrow="Koken zonder gas of stroom"
-            title="Lees dit voordat je de brander aansteekt"
-            intro="In de pakketten Zonder stroom & gas en Thuisblijf 7 dagen zit een compacte gasbrander. Daar hoort een duidelijke waarschuwing bij."
+            title="Lees dit voordat je het gasstel aansteekt"
+            intro={`In ${stoveLevelNames()} zit een mobiel gasstel, geleverd zonder gascassettes, en een CO-melder. Daar hoort een duidelijke waarschuwing bij.`}
           />
           <CoWarning />
         </div>
@@ -358,10 +423,10 @@ export default function HomePage() {
               Begin met wat je al hebt
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-sage">
-              Vink aan wat er al in je kast ligt. Wij vullen de rest aan.
+              Kies een niveau, vink weg wat er al in je kast ligt en voeg toe wat je mist.
             </p>
             <Link href="/samenstellen" className={buttonClass("lamp", "mt-8")}>
-              Open de paklijst <ArrowRight className="size-4" aria-hidden="true" />
+              Bouw je eigen pakket <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
         </div>

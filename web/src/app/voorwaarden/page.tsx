@@ -31,7 +31,7 @@ export default function VoorwaardenPage() {
       <ul>
         <li>We leveren in Nederland en België.</li>
         <li>
-          Gasbranders worden zonder gascartouche geleverd, vanwege de verzendregels voor gevaarlijke stoffen. Producten met
+          Het mobiele gasstel wordt zonder gascassettes geleverd, vanwege de verzendregels voor gevaarlijke stoffen. Producten met
           lithiumbatterijen worden volgens de geldende regels verzonden.
         </li>
       </ul>
@@ -47,7 +47,7 @@ export default function VoorwaardenPage() {
       </p>
       <h2>7. Veilig gebruik</h2>
       <p>
-        Gebruik een brander nooit binnen in een dichte ruimte: er is gevaar op koolmonoxidevergiftiging. Volg altijd de
+        Gebruik een gasstel nooit binnen in een dichte ruimte: er is gevaar op koolmonoxidevergiftiging. Volg altijd de
         gebruiksaanwijzing en de meegeleverde veiligheidskaart.
       </p>
       <h2>8. Garantie en klachten</h2>

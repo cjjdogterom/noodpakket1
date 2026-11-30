@@ -1,10 +1,10 @@
 "use client";
 
 import clsx from "clsx";
-import { Lock, TriangleAlert } from "lucide-react";
-import { bundleItems, formatEuro } from "@/components/catalog/lookup";
-import type { Bundle } from "@/lib/types";
-import { configuredBundlePrice, itemDeductionCents } from "./price";
+import { Lock, TriangleAlert, X } from "lucide-react";
+import { bundleItems, findProduct, formatEuro } from "@/components/catalog/lookup";
+import type { Bundle, ExtraItem } from "@/lib/types";
+import { customBundlePrice, itemDeductionCents } from "./price";
 
 interface PaklijstProps {
   bundle: Bundle;
@@ -16,6 +16,9 @@ interface PaklijstProps {
   className?: string;
   footer?: React.ReactNode;
   headingLevel?: "h2" | "h3";
+  /** Zelf toegevoegde producten (configurator). */
+  extraItems?: readonly ExtraItem[];
+  onRemoveExtra?: (productId: string) => void;
 }
 
 /**
@@ -31,13 +34,19 @@ export function Paklijst({
   className,
   footer,
   headingLevel = "h2",
+  extraItems = [],
+  onRemoveExtra,
 }: PaklijstProps) {
   const all = bundleItems(bundle);
   const shown = onlyIds
     ? onlyIds.flatMap((id) => all.filter((i) => i.product.id === id))
     : all;
   const hiddenCount = all.length - shown.length;
-  const price = configuredBundlePrice(bundle, [...excluded]);
+  const price = customBundlePrice(bundle, [...excluded], extraItems);
+  const extras = price.extraItems.flatMap((e) => {
+    const product = findProduct(e.productId);
+    return product ? [{ product, quantity: e.quantity }] : [];
+  });
   const Heading = headingLevel;
 
   return (
@@ -118,7 +127,7 @@ export function Paklijst({
                     {product.id === "kooktoestel-cartouche" && !isExcluded && (
                       <p className="mt-1.5 flex items-start gap-1.5 text-sm font-bold leading-snug text-co">
                         <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-                        Geleverd zonder gascartouche. Alleen gebruiken buiten of bij een open raam (koolmonoxide).
+                        Geleverd zonder gascassettes. Alleen gebruiken buiten of bij een open raam (koolmonoxide).
                       </p>
                     )}
                   </div>
@@ -134,6 +143,34 @@ export function Paklijst({
           </p>
         )}
 
+        {extras.length > 0 && (
+          <div className="mt-2 border-t-2 border-dashed border-ink/40 pt-3">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-pine">Zelf toegevoegd</p>
+            <ul className="mt-1 divide-y divide-dashed divide-line">
+              {extras.map(({ product, quantity }) => (
+                <li key={product.id} className="flex items-baseline gap-2 py-2">
+                  <span className="font-mono text-[13px] text-pine">+{quantity}×</span>
+                  <span className="min-w-0 text-[15px] leading-snug">{product.name}</span>
+                  <span className="leader hidden sm:block" aria-hidden="true" />
+                  <span className="ml-auto shrink-0 whitespace-nowrap font-mono text-[13px] text-muted">
+                    {formatEuro(product.priceCents * quantity)}
+                  </span>
+                  {onRemoveExtra && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveExtra(product.id)}
+                      className="inline-flex size-7 shrink-0 items-center justify-center self-center rounded-full text-muted hover:bg-co-soft hover:text-co"
+                      aria-label={`${product.name} weer weghalen`}
+                    >
+                      <X className="size-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <dl className="mt-3 space-y-1.5 border-t-2 border-ink pt-3 text-[15px]">
           <div className="flex justify-between gap-4">
             <dt className="text-muted">Pakketprijs</dt>
@@ -147,11 +184,17 @@ export function Paklijst({
               {price.excludedIds.length > 0 ? `− ${formatEuro(bundle.priceCents - price.priceCents)}` : formatEuro(0)}
             </dd>
           </div>
+          {extras.length > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">Zelf toegevoegd</dt>
+              <dd className="font-mono">+ {formatEuro(price.extrasCents)}</dd>
+            </div>
+          )}
           <div className="flex items-baseline justify-between gap-4 pt-1">
             <dt className="font-bold">Jij betaalt</dt>
             <dd className="font-display text-3xl font-extrabold" aria-live="polite">
-              <span key={price.priceCents} className="price-tick">
-                {formatEuro(price.priceCents)}
+              <span key={price.unitCents} className="price-tick">
+                {formatEuro(price.unitCents)}
               </span>
             </dd>
           </div>
@@ -159,8 +202,8 @@ export function Paklijst({
 
         {price.floorReached && (
           <p className="mt-3 rounded-lg bg-lamp-soft px-3 py-2.5 text-sm leading-relaxed text-ink">
-            Lager dan {formatEuro(price.floorCents)} gaat dit pakket niet: de tas, de inpak en de verzending kosten ook
-            geld. Heb je bijna alles al? Dan zijn losse add-ons misschien handiger.
+            Lager dan {formatEuro(price.floorCents)} gaat {bundle.name} niet: de tas, het inpakken en de verzending kosten
+            ook geld. Heb je bijna alles al? Kies dan een lager startniveau en voeg alleen toe wat je mist.
           </p>
         )}
 

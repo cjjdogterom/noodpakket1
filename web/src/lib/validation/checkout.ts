@@ -1,13 +1,46 @@
 import { z } from "zod";
-import type { CheckoutRequest } from "@/lib/types";
+import { getCatalog, nonAddableProductIds } from "@/lib/catalog";
+import { MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, mergeExtraItems } from "@/lib/pricing/quote";
+import type { BundleSlug, CheckoutRequest } from "@/lib/types";
 
 const quantity = z.number().int().min(1).max(25);
 
+const BUNDLE_SLUGS = ["basis", "lite", "pro", "max"] as const satisfies readonly BundleSlug[];
+
+const extraItem = z.object({
+  productId: z
+    .string()
+    .min(1)
+    .max(80)
+    .refine((id) => getCatalog().products.has(id), { message: "Onbekend product." })
+    .refine((id) => !nonAddableProductIds.has(id), { message: "Dit product kun je niet los toevoegen." }),
+  quantity: z.number().int().min(1).max(MAX_EXTRA_ITEM_QUANTITY),
+});
+
+/** Extra losse producten bij een pakket. Dubbele productIds worden samengevoegd (aantallen opgeteld). */
+const extraItems = z
+  .array(extraItem)
+  .max(MAX_EXTRA_ITEM_LINES)
+  .default([])
+  .superRefine((items, ctx) => {
+    for (const merged of mergeExtraItems(items)) {
+      if (merged.quantity > MAX_EXTRA_ITEM_QUANTITY) {
+        ctx.addIssue({
+          code: "custom",
+          path: [items.findIndex((i) => i.productId === merged.productId), "quantity"],
+          message: `Maximaal ${MAX_EXTRA_ITEM_QUANTITY} stuks per product (samen ${merged.quantity}).`,
+        });
+      }
+    }
+  })
+  .transform((items) => mergeExtraItems(items));
+
 const bundleLine = z.object({
   type: z.literal("bundle"),
-  slug: z.enum(["basis-72", "gezin-72", "zonder-stroom-gas", "thuisblijf-7-dagen"]),
+  slug: z.enum(BUNDLE_SLUGS),
   quantity,
   excludeProductIds: z.array(z.string().max(80)).max(50).default([]),
+  extraItems,
 });
 
 const addonLine = z.object({

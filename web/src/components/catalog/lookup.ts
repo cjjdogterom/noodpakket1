@@ -99,3 +99,67 @@ export function bundlesContaining(productId: string) {
     return item ? [{ bundle: b, quantity: item.quantity }] : [];
   });
 }
+
+// ---------------------------------------------------------------------------
+// Niveaus (Basis ⊂ Lite ⊂ Pro ⊂ Max). Volgorde = volgorde in de catalogus.
+// ---------------------------------------------------------------------------
+
+/** Productnaam zonder toelichting tussen haakjes, voor compacte lijsten. */
+export function shortName(product: Product): string {
+  return product.name.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+}
+
+export function levelIndex(slug: BundleSlug): number {
+  return bundles.findIndex((b) => b.slug === slug);
+}
+
+export function previousBundle(bundle: Bundle): Bundle | undefined {
+  const i = levelIndex(bundle.slug);
+  return i > 0 ? bundles[i - 1] : undefined;
+}
+
+export function nextBundle(bundle: Bundle): Bundle | undefined {
+  const i = levelIndex(bundle.slug);
+  return i >= 0 && i < bundles.length - 1 ? bundles[i + 1] : undefined;
+}
+
+export function quantityIn(bundle: Bundle, productId: string): number {
+  return bundle.items.find((i) => i.productId === productId)?.quantity ?? 0;
+}
+
+export interface LevelDiffItem {
+  product: Product;
+  /** Aantal in het vorige niveau (0 = nieuw). */
+  from: number;
+  /** Aantal in dit niveau. */
+  to: number;
+}
+
+/** Wat een niveau méér heeft dan het vorige: nieuwe producten en grotere aantallen (in catalogusvolgorde). */
+export function levelDiff(previous: Bundle, bundle: Bundle): LevelDiffItem[] {
+  return bundleItems(bundle)
+    .map(({ product, quantity }) => ({ product, from: quantityIn(previous, product.id), to: quantity }))
+    .filter((d) => d.to > d.from)
+    .sort((a, b) => categoryOrder(a.product.category) - categoryOrder(b.product.category));
+}
+
+/** Het laagste niveau boven `bundle` waarin een product (meer stuks dan nu) zit. */
+export function firstHigherLevelWith(bundle: Bundle, productId: string): { bundle: Bundle; quantity: number } | undefined {
+  const own = quantityIn(bundle, productId);
+  for (const b of bundles.slice(levelIndex(bundle.slug) + 1)) {
+    const q = quantityIn(b, productId);
+    if (q > own) return { bundle: b, quantity: q };
+  }
+  return undefined;
+}
+
+/** Het laagste niveau waarin een product zit. */
+export function firstLevelWith(productId: string): Bundle | undefined {
+  return bundles.find((b) => quantityIn(b, productId) > 0);
+}
+
+/** Namen van de niveaus met een gasstel, bijv. "Lite, Pro en Max". */
+export function stoveLevelNames(): string {
+  const names = bundles.filter(hasCookingStove).map((b) => b.name);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} en ${names.at(-1)}` : (names[0] ?? "");
+}
