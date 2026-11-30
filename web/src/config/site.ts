@@ -1,4 +1,4 @@
-// Merknaam is nog niet gekozen: pas hier aan, dan verandert het overal.
+// Merknaam en bedrijfsgegevens: pas hier aan, dan verandert het overal (ook in voorwaarden, privacy en contact).
 export const site = {
   name: "zonderstroomengas.nl",
   tagline: "Het officiële 72-uursadvies, eerlijk samengesteld.",
@@ -8,8 +8,26 @@ export const site = {
     (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
       : "http://localhost:3000"),
-  email: "info@example.com",
+  email: "info@zonderstroomengas.nl",
   currency: "EUR",
   /** Link naar de admin onderin de site (zelfde site: /admin). */
   adminUrl: process.env.NEXT_PUBLIC_ADMIN_URL ?? "/admin",
 } as const;
+
+/**
+ * Bedrijfsgegevens voor voorwaarden, privacy, retour en contact.
+ * Laat een veld leeg ("") als je het nog niet weet: de site toont dan "[invullen]".
+ */
+export const company = {
+  legalName: "", // naam zoals bij de KvK ingeschreven, bijv. "zonderstroomengas.nl" of je eenmanszaak
+  kvk: "",
+  vat: "", // btw-identificatienummer, bijv. NL001234567B01
+  street: "",
+  postalCode: "",
+  city: "",
+  country: "Nederland",
+  phone: "",
+  email: "info@zonderstroomengas.nl",
+};
+
+export const companyComplete = Boolean(company.legalName && company.kvk && company.vat && company.street && company.postalCode && company.city);

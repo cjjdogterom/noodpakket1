@@ -1,11 +1,12 @@
 import clsx from "clsx";
 import { FileWarning } from "lucide-react";
 import { container, eyebrow } from "@/components/ui/styles";
+import { companyComplete } from "@/config/site";
 
 export function LegalPage({
   title,
   updated,
-  concept = true,
+  concept = !companyComplete,
   children,
 }: {
   title: string;
@@ -21,8 +22,7 @@ export function LegalPage({
         {concept && (
           <p className="mt-8 flex gap-3 rounded-[16px] bg-lamp-soft p-4 text-[15px] leading-relaxed">
             <FileWarning className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-            Conceptversie. Deze tekst wordt nog juridisch gecontroleerd en aangevuld met bedrijfsgegevens (KvK, btw-nummer,
-            adres) voordat de winkel live gaat.
+            Onze bedrijfsgegevens (KvK, btw-nummer, adres) worden op dit moment aangevuld.
           </p>
         )}
         <div className="mt-10 space-y-4 text-[17px] leading-relaxed text-ink/85 [&_a]:text-pine [&_a]:underline [&_a]:underline-offset-4 [&_h2]:!mt-12 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:tracking-[-0.02em] [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_li]:pl-1 [&_ul]:space-y-2">

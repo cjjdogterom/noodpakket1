@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { site } from "@/config/site";
+import { company, site } from "@/config/site";
+import { CompanyDetails } from "@/components/legal/CompanyDetails";
 import { LegalPage } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = { title: "Privacyverklaring" };
@@ -8,31 +9,66 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacyverklaring" updated="30 november 2026">
       <p>
-        {site.name} gaat zorgvuldig om met je persoonsgegevens en houdt zich aan de Algemene verordening gegevensbescherming
-        (AVG). We verzamelen niet meer dan nodig is.
+        We gaan zorgvuldig om met je gegevens. We verzamelen alleen wat nodig is om je bestelling te leveren, en we verkopen
+        niets door. Hieronder lees je wat we bewaren, waarom, en wat je rechten zijn.
       </p>
-      <h2>Welke gegevens</h2>
+
+      <h2>Wie is verantwoordelijk</h2>
+      <CompanyDetails />
+
+      <h2>Welke gegevens en waarom</h2>
       <ul>
-        <li>Naam, adres, e-mailadres en (optioneel) telefoonnummer: om je bestelling te leveren.</li>
-        <li>Wat je bestelt en welke items je hebt weggelaten: om je pakket goed samen te stellen.</li>
-        <li>Bij een zakelijke aanvraag: de gegevens die je in het formulier invult.</li>
+        <li>
+          <strong>Bestellen:</strong> naam, adres, e-mailadres, telefoonnummer (optioneel), je bestelling en de betaalstatus. Nodig
+          om je bestelling te leveren, je een bevestiging te sturen en klantenservice te geven (uitvoering van de overeenkomst).
+        </li>
+        <li>
+          <strong>Betalen:</strong> dat regelt Mollie. Wij krijgen alleen te zien óf en hoe je hebt betaald, niet je bank- of
+          kaartgegevens.
+        </li>
+        <li>
+          <strong>Zakelijke aanvraag of e-mail:</strong> de gegevens die je zelf invult, om je vraag te beantwoorden.
+        </li>
+        <li>
+          <strong>Boekhouding:</strong> facturen en betaalgegevens bewaren we omdat de wet dat verplicht (wettelijke plicht).
+        </li>
       </ul>
+
+      <h2>Hoe lang we het bewaren</h2>
+      <ul>
+        <li>Bestel- en factuurgegevens: 7 jaar, vanwege de fiscale bewaarplicht.</li>
+        <li>Vragen en zakelijke aanvragen: maximaal 2 jaar na het laatste contact.</li>
+      </ul>
+
       <h2>Met wie we gegevens delen</h2>
-      <p>
-        Alleen met partijen die we nodig hebben om je bestelling af te handelen: de betaaldienst, de vervoerder en onze
-        hosting- en e-maildienst. [Namen van verwerkers nog aanvullen.] We verkopen je gegevens nooit.
-      </p>
-      <h2>Hoe lang</h2>
-      <p>Bestelgegevens bewaren we 7 jaar vanwege de fiscale bewaarplicht. Overige gegevens niet langer dan nodig.</p>
+      <p>Alleen met partijen die we nodig hebben om de winkel te laten werken. Met hen hebben we afspraken over beveiliging:</p>
+      <ul>
+        <li>Mollie: betalingen.</li>
+        <li>Vercel: hosting van de website.</li>
+        <li>Supabase: opslag van bestellingen (database).</li>
+        <li>Resend: versturen van e-mails zoals je orderbevestiging.</li>
+        <li>Een vervoerder (bijvoorbeeld PostNL of DHL): je naam en adres, om het pakket te bezorgen.</li>
+      </ul>
+      <p>Sommige van deze partijen kunnen gegevens buiten de EU verwerken; dat gebeurt dan op basis van de wettelijke waarborgen (zoals standaardcontractbepalingen).</p>
+
       <h2>Cookies</h2>
       <p>
-        We gebruiken alleen functionele opslag in je browser, bijvoorbeeld om je winkelwagen te onthouden. Geen
-        advertentiecookies.
+        We gebruiken geen reclame- of volgcookies. Je winkelwagen wordt alleen in je eigen browser bewaard. Daarvoor is geen
+        toestemming nodig.
       </p>
-      <h2>Je rechten</h2>
+
+      <h2>Jouw rechten</h2>
       <p>
-        Je mag je gegevens inzien, laten corrigeren of laten verwijderen. Mail daarvoor naar {site.email}. Ben je niet
-        tevreden over hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.
+        Je mag je gegevens inzien, laten verbeteren of laten verwijderen (voor zover we ze niet wettelijk moeten bewaren), en
+        bezwaar maken tegen het gebruik ervan. Mail daarvoor naar <a href={`mailto:${company.email}`}>{company.email}</a>; we
+        reageren binnen een maand. Ben je het niet eens met hoe we met je gegevens omgaan, dan kun je een klacht indienen bij de{" "}
+        <a href="https://autoriteitpersoonsgegevens.nl">Autoriteit Persoonsgegevens</a>.
+      </p>
+
+      <h2>Beveiliging</h2>
+      <p>
+        {site.name} gebruikt een beveiligde verbinding (https), en alleen de eigenaar heeft met een wachtwoord toegang tot de
+        bestellingen.
       </p>
     </LegalPage>
   );

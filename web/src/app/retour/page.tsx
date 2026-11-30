@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { site } from "@/config/site";
+import { company } from "@/config/site";
+import { CompanyDetails, Fill } from "@/components/legal/CompanyDetails";
 import { LegalPage } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = { title: "Retourneren" };
@@ -7,24 +8,60 @@ export const metadata: Metadata = { title: "Retourneren" };
 export default function RetourPage() {
   return (
     <LegalPage title="Retourneren" updated="30 november 2026">
-      <p>Niet tevreden of toch niet nodig? Je hebt 14 dagen bedenktijd na ontvangst, zonder dat je een reden hoeft te geven.</p>
+      <p>Toch niet nodig? Je hebt 14 dagen bedenktijd na ontvangst, zonder dat je een reden hoeft te geven.</p>
+
       <h2>Zo werkt het</h2>
       <ul>
-        <li>Mail binnen 14 dagen na ontvangst naar {site.email} met je bestelnummer.</li>
-        <li>Stuur de producten daarna binnen 14 dagen terug, ongebruikt en zo veel mogelijk in de originele verpakking.</li>
-        <li>We betalen het aankoopbedrag binnen 14 dagen na je melding terug, via dezelfde betaalmethode.</li>
-        <li>[Nog bepalen: wie de retourkosten betaalt.]</li>
+        <li>
+          Meld je retour binnen 14 dagen na ontvangst per e-mail aan <a href={`mailto:${company.email}`}>{company.email}</a>, met
+          je bestelnummer. Je mag hiervoor ook het modelformulier hieronder gebruiken.
+        </li>
+        <li>Stuur de producten binnen 14 dagen na je melding terug, ongebruikt en zo veel mogelijk in de originele verpakking.</li>
+        <li>De kosten van het terugsturen zijn voor jou.</li>
+        <li>
+          We betalen het aankoopbedrag, inclusief de oorspronkelijke verzendkosten, binnen 14 dagen na je melding terug via
+          dezelfde betaalmethode. We mogen wachten met terugbetalen tot we de producten hebben ontvangen.
+        </li>
+        <li>Stuur je maar een deel terug, dan betalen we het deel terug dat bij die producten hoort.</li>
       </ul>
+
+      <h2>Retouradres</h2>
+      <p>
+        <Fill value={company.legalName} label="bedrijfsnaam" />
+        <br />
+        <Fill value={company.street} label="straat en huisnummer" />
+        <br />
+        <Fill value={company.postalCode} label="postcode" /> <Fill value={company.city} label="plaats" />
+      </p>
+
       <h2>Uitzonderingen</h2>
       <ul>
+        <li>Drinkwater en levensmiddelen waarvan de verzegeling na levering is verbroken, nemen we om hygiënische redenen niet terug.</li>
+        <li>Geopende EHBO-materialen en hygiëneproducten kunnen we om dezelfde reden niet terugnemen.</li>
         <li>
-          Levensmiddelen en drinkwater waarvan de verzegeling na levering is verbroken, nemen we om hygiënische redenen niet
-          terug.
+          Heb je een product meer gebruikt dan nodig was om het te bekijken, dan kunnen we een vergoeding voor de waardevermindering
+          inhouden.
         </li>
-        <li>Gebruikte EHBO-materialen en hygiëneproducten kunnen we niet terugnemen.</li>
       </ul>
+
       <h2>Kapot of iets vergeten?</h2>
-      <p>Mail ons met een foto. We sturen het ontbrekende of beschadigde product kosteloos na.</p>
+      <p>Mail ons binnen 14 dagen met een foto. We sturen het ontbrekende of beschadigde product kosteloos na.</p>
+
+      <h2>Modelformulier voor herroeping</h2>
+      <p>(Alleen invullen en terugsturen als je de overeenkomst wilt herroepen.)</p>
+      <ul>
+        <li>
+          Aan: <Fill value={company.legalName} label="bedrijfsnaam" />, {company.email}
+        </li>
+        <li>Ik deel hierbij mee dat ik onze overeenkomst betreffende de verkoop van de volgende producten herroep: …</li>
+        <li>Besteld op / ontvangen op: …</li>
+        <li>Bestelnummer: …</li>
+        <li>Naam en adres: …</li>
+        <li>Datum: …</li>
+      </ul>
+
+      <h2>Onze gegevens</h2>
+      <CompanyDetails />
     </LegalPage>
   );
 }
