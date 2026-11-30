@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T21:07:33.087508Z",
+  "updatedAt": "2026-11-30T21:18:52.150047Z",
   "updatedBy": "code",
   "package": {
     "name": "Noodpakket thuis",
@@ -67,11 +67,6 @@
       },
       {
         "productId": "nooddeken",
-        "perPerson": 0,
-        "perHousehold": 2
-      },
-      {
-        "productId": "hygiene-set",
         "perPerson": 0,
         "perHousehold": 1
       }

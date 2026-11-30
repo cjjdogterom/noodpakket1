@@ -18,7 +18,7 @@ export const products: Product[] = [
   // Licht
   { id: "led-lantaarn", name: "VARTA LED-lantaarn (360°, 150 lumen)", category: "licht", description: "Rondom licht, dimbaar, met haak en magneet. Werkt op 3 AA-batterijen (zitten in de batterijenset).", why: "Licht in de hele kamer als de stroom uitvalt.", priceCents: 1295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "hoofdlamp-led", name: "LED-hoofdlamp + batterijen", category: "licht", description: "Handen vrij, inclusief 2 sets AAA-batterijen.", why: "Om veilig de trap op te gaan of in de meterkast te kijken.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "kaarsen-aansteker", name: "100 waxinelichtjes + aansteker", category: "licht", description: "100 langbranders (± 4 uur per stuk) en een aansteker.", why: "Licht dat geen batterij nodig heeft, voor dagen achter elkaar. Nooit onbeheerd laten branden en altijd met de CO-melder in de buurt.", priceCents: 895, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "kaarsen-aansteker", name: "100 waxinelichtjes + 5 aanstekers", category: "licht", description: "100 langbranders (± 4 uur per stuk) en 5 aanstekers.", why: "Licht zonder batterij, en altijd een aansteker bij de hand voor de kaarsen en het gasstel.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
   // Informatie & stroom
   { id: "noodradio-slinger", name: "Noodradio (slinger + zonne + USB)", category: "communicatie", description: "FM-radio (87,5–108 MHz) met slinger, zonnepaneel, lamp en USB-powerbank. CE-gekeurd.", why: "Als internet en mobiel netwerk uitvallen, informeert de overheid via de radio.", priceCents: 2995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
@@ -28,7 +28,7 @@ export const products: Product[] = [
 
 
   // Warmte
-  { id: "nooddeken", name: "Nooddeken (thermisch)", category: "warmte", description: "Houdt tot 90% van je lichaamswarmte vast.", why: "Zonder gas en stroom koelt een huis binnen 1 à 2 dagen sterk af.", priceCents: 395, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
+  { id: "nooddeken", name: "Reddingsdekens (3 stuks)", category: "warmte", description: "3 thermische reddingsdekens van 160 × 210 cm.", why: "Houden tot 90% van je lichaamswarmte vast als de verwarming uitvalt.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
   { id: "fleece-deken", name: "Fleecedeken", category: "warmte", description: "Warme, lichte deken (130 × 170 cm).", why: "Samen met de nooddeken houd je het op de bank of in bed warm als de verwarming uitvalt.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "slaapzak", name: "Slaapzak (comfort 0 °C)", category: "warmte", description: "Warme dekenslaapzak, ook te gebruiken als dekbed.", why: "Zonder verwarming is de nacht het koudst. In een goede slaapzak blijf je warm in je eigen bed.", priceCents: 8395, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "handwarmers", name: "Handwarmers (5 paar)", category: "warmte", description: "Tot 8 uur warmte per paar.", why: "Snel warm zonder vuur of stroom.", priceCents: 495, vatRate: 21, shelfLifeMonths: 36, optionalInConfigurator: true },
