@@ -138,7 +138,7 @@ export class MemoryOrderStore implements OrderStore {
     if (!o || o.paymentStatus !== "paid") throw new Error(`order ${orderId} is niet betaald`);
     this.stockDeducted.add(orderId);
     this.stockDeductions += 1;
-    // Zoals de SQL-functie: som van alle componenten over ALLE orderregels (pakket, add-on, extra product).
+    // Zoals de SQL-functie: som van alle componenten over ALLE orderregels (pakket en extra producten).
     const totals: Record<string, number> = {};
     for (const item of o.items) {
       for (const c of item.components) totals[c.productId] = (totals[c.productId] ?? 0) + c.quantity;

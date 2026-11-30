@@ -25,13 +25,16 @@ export interface CheckoutDeps {
 const MIN_TOTAL_CENTS = 100;
 
 export async function createCheckout(request: CheckoutRequest, deps: CheckoutDeps): Promise<CheckoutResponse> {
+  // Eerst de bestelling zelf controleren (pakket, personen, extra's, abonnement), vóór er iets in
+  // de database gebeurt. Gooit PricingError bij ongeldige regels (route maakt daar een 400 van).
+  buildQuote(request, deps.catalog);
+
   let discount: DiscountInput | null = null;
   if (request.discountCode) {
     discount = await deps.lookupDiscount(request.discountCode);
     if (!discount) throw new CheckoutError(400, "Deze kortingscode is ongeldig of verlopen.");
   }
 
-  // Gooit PricingError bij ongeldige regels (route maakt daar een 400 van).
   const quote = buildQuote(request, deps.catalog, discount);
   if (quote.totalCents < MIN_TOTAL_CENTS) throw new CheckoutError(400, "Het totaalbedrag is te laag om af te rekenen.");
 
@@ -85,7 +88,8 @@ export async function createCheckout(request: CheckoutRequest, deps: CheckoutDep
       gross9Cents: l.gross9Cents,
       gross21Cents: l.gross21Cents,
       vatCents: l.vatCents,
-      excludedProductIds: l.excludedProductIds,
+      // Weglaten ("heb je al") bestaat niet meer bij het ene pakket; kolom blijft voor oude orders.
+      excludedProductIds: [],
       components: l.components,
     })),
   });

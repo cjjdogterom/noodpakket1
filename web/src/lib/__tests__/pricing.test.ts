@@ -1,44 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { addOns, bundles, products, subscriptionPlans } from "@/data/catalog";
-import { getCatalog } from "@/lib/catalog";
+import { pkg, products, subscriptionPlans } from "@/data/catalog";
+import { getCatalog, PACKAGE_REF_ID } from "@/lib/catalog";
 import { allocate, centsToMollieValue, mollieValueToCents, vatFromGross } from "@/lib/money";
-import {
-  buildQuote,
-  configureBundle,
-  EXCLUSION_CREDIT_FACTOR,
-  MIN_BUNDLE_PRICE_FACTOR,
-  PricingError,
-  SHIPPING_CENTS,
-} from "@/lib/pricing/quote";
-import type { Bundle, CheckoutRequest } from "@/lib/types";
+import { packageItems, packagePriceCents } from "@/lib/package";
+import { buildQuote, configurePackage, packageLineName, PricingError, SHIPPING_CENTS } from "@/lib/pricing/quote";
+import type { CheckoutRequest } from "@/lib/types";
 
-// Alle verwachte bedragen worden uit catalog.ts afgeleid: geen hardcoded prijzen.
+// Alle verwachte bedragen worden uit catalog.ts / package.json afgeleid: geen hardcoded prijzen.
 const catalog = getCatalog();
 const productById = new Map(products.map((p) => [p.id, p]));
 
-function optionalItems(bundle: Bundle) {
-  return bundle.items.filter((i) => productById.get(i.productId)!.optionalInConfigurator);
-}
-function fixedItems(bundle: Bundle) {
-  return bundle.items.filter((i) => !productById.get(i.productId)!.optionalInConfigurator);
-}
-function looseValue(items: Bundle["items"]) {
-  return items.reduce((s, i) => s + productById.get(i.productId)!.priceCents * i.quantity, 0);
-}
-function expectedConfiguredPrice(bundle: Bundle, excluded: Bundle["items"]) {
-  const deduction = Math.round(looseValue(excluded) * EXCLUSION_CREDIT_FACTOR);
-  return Math.max(bundle.priceCents - deduction, Math.ceil(bundle.priceCents * MIN_BUNDLE_PRICE_FACTOR));
-}
-function rateWeights(items: Bundle["items"]) {
+const packageLine = (persons: number) => ({ type: "package", persons }) as const;
+
+function rateWeights(persons: number) {
   const w = { 9: 0, 21: 0 };
-  for (const i of items) {
+  for (const i of packageItems(pkg, persons)) {
     const p = productById.get(i.productId)!;
     w[p.vatRate] += p.priceCents * i.quantity;
   }
   return w;
 }
-const bundleLine = (slug: Bundle["slug"], quantity = 1, excludeProductIds: string[] = []) =>
-  ({ type: "bundle", slug, quantity, excludeProductIds }) as const;
 
 describe("geld-hulpfuncties", () => {
   it("rekent btw terug uit een bruto bedrag", () => {
@@ -64,126 +45,129 @@ describe("geld-hulpfuncties", () => {
   });
 });
 
-describe("pakketten zonder aanpassing", () => {
-  it.each(bundles.map((b) => [b.slug, b] as const))("%s kost de pakketprijs uit de catalogus", (_slug, bundle) => {
-    const quote = buildQuote({ lines: [bundleLine(bundle.slug, 2)] }, catalog);
+describe("pakketprijs per aantal personen", () => {
+  it.each([1, 2, 10])("%i persoon/personen: basisprijs + (personen − 1) × prijs per extra persoon", (persons) => {
+    const expected = pkg.basePriceCents + pkg.perPersonPriceCents * (persons - 1);
+    expect(packagePriceCents(pkg, persons)).toBe(expected);
+
+    const quote = buildQuote({ lines: [packageLine(persons)] }, catalog);
+    expect(quote.lines).toHaveLength(1);
+    expect(quote.lines[0]).toMatchObject({
+      lineType: "bundle",
+      refId: PACKAGE_REF_ID,
+      quantity: 1,
+      unitPriceCents: expected,
+      totalCents: expected,
+    });
+    expect(quote.persons).toBe(persons);
+    expect(quote.subtotalCents).toBe(expected);
+    expect(quote.totalCents).toBe(expected + SHIPPING_CENTS);
+  });
+
+  it("noemt de orderregel naar pakket en aantal personen", () => {
+    expect(buildQuote({ lines: [packageLine(3)] }, catalog).lines[0].name).toBe(`${pkg.name} (3 personen)`);
+    expect(buildQuote({ lines: [packageLine(1)] }, catalog).lines[0].name).toBe(`${pkg.name} (1 persoon)`);
+    expect(packageLineName(pkg, 10)).toBe(`${pkg.name} (10 personen)`);
+  });
+
+  it.each([0, pkg.maxPersons + 1, -1, 2.5, Number.NaN])("weigert %s personen (INVALID_PERSONS, niet stil begrenzen)", (persons) => {
+    expect(() => buildQuote({ lines: [packageLine(persons)] }, catalog)).toThrowError(
+      expect.objectContaining({ name: "PricingError", code: "INVALID_PERSONS" }),
+    );
+  });
+
+  it("gebruikt pkg.maxPersons als bovengrens (nu 10)", () => {
+    expect(pkg.minPersons).toBe(1);
+    expect(pkg.maxPersons).toBe(10);
+    expect(() => buildQuote({ lines: [packageLine(pkg.maxPersons)] }, catalog)).not.toThrow();
+  });
+
+  it("levert de inhoud uit packageItems als voorraadcomponenten", () => {
+    for (const persons of [1, 3, 10]) {
+      const quote = buildQuote({ lines: [packageLine(persons)] }, catalog);
+      expect(quote.lines[0].components).toEqual(packageItems(pkg, persons));
+    }
+  });
+});
+
+describe("btw-splitsing van het pakket", () => {
+  it.each([1, 2, 3, 10])("verdeelt de pakketprijs bij %i personen naar rato van de losse prijzen over 9% en 21%", (persons) => {
+    const quote = buildQuote({ lines: [packageLine(persons)] }, catalog);
     const line = quote.lines[0];
-    expect(line.unitPriceCents).toBe(bundle.priceCents);
-    expect(line.totalCents).toBe(bundle.priceCents * 2);
-    expect(quote.totalCents).toBe(bundle.priceCents * 2 + SHIPPING_CENTS);
-    expect(line.gross9Cents + line.gross21Cents).toBe(line.totalCents);
+    const price = packagePriceCents(pkg, persons);
+    const w = rateWeights(persons);
+
+    // Exact volgens de grootste-rest-verdeling, en hooguit 1 cent van de exacte verhouding.
+    const split = allocate(price, { "21": w[21], "9": w[9] });
+    expect(line.gross9Cents).toBe(split["9"]);
+    expect(line.gross21Cents).toBe(split["21"]);
+    expect(Math.abs(line.gross9Cents - (price * w[9]) / (w[9] + w[21]))).toBeLessThanOrEqual(1);
+    expect(line.gross9Cents + line.gross21Cents).toBe(price);
+
+    // Het pakket bevat zowel voedsel/water (9%) als overige artikelen (21%).
+    expect(line.gross9Cents).toBeGreaterThan(0);
+    expect(line.gross21Cents).toBeGreaterThan(0);
+
+    expect(line.vatCents).toBe(vatFromGross(line.gross9Cents, 9) + vatFromGross(line.gross21Cents, 21));
+    expect(quote.vat9Cents).toBe(vatFromGross(line.gross9Cents, 9));
+    expect(quote.vat21Cents).toBe(vatFromGross(line.gross21Cents + SHIPPING_CENTS, 21));
+    expect(quote.vatCents).toBe(quote.vat9Cents + quote.vat21Cents);
   });
 
-  it("splitst de btw per regel naar rato van de losse prijzen (9% voedsel/water, 21% overig)", () => {
-    for (const bundle of bundles) {
-      const quote = buildQuote({ lines: [bundleLine(bundle.slug)] }, catalog);
-      const line = quote.lines[0];
-      const w = rateWeights(bundle.items);
-      const expected9 = (bundle.priceCents * w[9]) / (w[9] + w[21]);
-      expect(Math.abs(line.gross9Cents - expected9)).toBeLessThanOrEqual(1);
-      expect(quote.vat9Cents).toBe(vatFromGross(line.gross9Cents, 9));
-      expect(quote.vat21Cents).toBe(vatFromGross(line.gross21Cents, 21));
-      expect(quote.vatCents).toBe(quote.vat9Cents + quote.vat21Cents);
-      // Elk pakket bevat zowel voedsel/water als overige artikelen.
-      expect(line.gross9Cents).toBeGreaterThan(0);
-      expect(line.gross21Cents).toBeGreaterThan(0);
-    }
-  });
-
-  it("levert voorraadcomponenten vermenigvuldigd met het aantal", () => {
-    const bundle = bundles[0];
-    const quote = buildQuote({ lines: [bundleLine(bundle.slug, 3)] }, catalog);
-    expect(quote.lines[0].components).toEqual(bundle.items.map((i) => ({ productId: i.productId, quantity: i.quantity * 3 })));
+  it("het 9%-aandeel groeit mee met het aantal personen (water en eten zijn per persoon)", () => {
+    const share = (persons: number) => {
+      const w = rateWeights(persons);
+      return w[9] / (w[9] + w[21]);
+    };
+    expect(share(10)).toBeGreaterThan(share(1));
+    const c = configurePackage(pkg, 4, catalog);
+    expect(c.weights).toEqual(rateWeights(4));
   });
 });
 
-describe("configurator", () => {
-  it("trekt 85% van de losse prijs × aantal af per weggelaten product", () => {
-    for (const bundle of bundles) {
-      const excluded = optionalItems(bundle).slice(0, 2);
-      const configured = configureBundle(bundle, excluded.map((i) => i.productId), catalog);
-      expect(configured.unitPriceCents).toBe(expectedConfiguredPrice(bundle, excluded));
-      expect(configured.items.map((i) => i.productId)).not.toContain(excluded[0].productId);
-    }
-  });
-
-  it("gaat nooit onder 40% van de pakketprijs", () => {
-    for (const bundle of bundles) {
-      const allOptional = optionalItems(bundle);
-      const configured = configureBundle(bundle, allOptional.map((i) => i.productId), catalog);
-      const minimum = Math.ceil(bundle.priceCents * MIN_BUNDLE_PRICE_FACTOR);
-      expect(configured.unitPriceCents).toBe(expectedConfiguredPrice(bundle, allOptional));
-      expect(configured.unitPriceCents).toBeGreaterThanOrEqual(minimum);
-      if (Math.round(looseValue(allOptional) * EXCLUSION_CREDIT_FACTOR) > bundle.priceCents - minimum) {
-        expect(configured.unitPriceCents).toBe(minimum);
-      }
-    }
-  });
-
-  it("negeert dubbele uitsluitingen", () => {
-    const bundle = bundles[0];
-    const id = optionalItems(bundle)[0].productId;
-    expect(configureBundle(bundle, [id, id], catalog).unitPriceCents).toBe(configureBundle(bundle, [id], catalog).unitPriceCents);
-  });
-
-  it("weigert het weglaten van verplichte producten (optionalInConfigurator=false)", () => {
-    const bundle = bundles.find((b) => fixedItems(b).length > 0)!;
-    const fixed = fixedItems(bundle)[0].productId;
-    expect(() => buildQuote({ lines: [bundleLine(bundle.slug, 1, [fixed])] }, catalog)).toThrowError(
-      expect.objectContaining({ code: "PRODUCT_NOT_OPTIONAL" }),
+describe("samenstelling van de bestelling", () => {
+  it("staat maximaal één pakketregel toe", () => {
+    expect(() => buildQuote({ lines: [packageLine(2), packageLine(3)] }, catalog)).toThrowError(
+      expect.objectContaining({ code: "MULTIPLE_PACKAGES" }),
     );
   });
 
-  it("weigert producten die niet in het pakket zitten of niet bestaan", () => {
-    const bundle = bundles[0];
-    const notInBundle = products.find((p) => !bundle.items.some((i) => i.productId === p.id))!;
-    expect(() => configureBundle(bundle, [notInBundle.id], catalog)).toThrowError(expect.objectContaining({ code: "PRODUCT_NOT_IN_BUNDLE" }));
-    expect(() => configureBundle(bundle, ["bestaat-niet"], catalog)).toThrowError(expect.objectContaining({ code: "UNKNOWN_PRODUCT" }));
+  it("weigert een bestelling zonder pakket (alleen abonnement)", () => {
+    expect(() => buildQuote({ lines: [{ type: "subscription", plan: subscriptionPlans[0].id }] }, catalog)).toThrowError(
+      expect.objectContaining({ code: "PACKAGE_REQUIRED" }),
+    );
   });
 
-  it("weegt de btw-splitsing na weglaten alleen over de overgebleven inhoud", () => {
-    const bundle = bundles[0];
-    const foodOrWater = bundle.items.filter((i) => productById.get(i.productId)!.vatRate === 9 && productById.get(i.productId)!.optionalInConfigurator);
-    const quote = buildQuote({ lines: [bundleLine(bundle.slug, 1, foodOrWater.map((i) => i.productId))] }, catalog);
-    const remaining = bundle.items.filter((i) => !foodOrWater.includes(i));
-    if (rateWeights(remaining)[9] === 0) expect(quote.lines[0].gross9Cents).toBe(0);
-    expect(quote.lines[0].gross9Cents + quote.lines[0].gross21Cents).toBe(quote.lines[0].totalCents);
+  it("weigert lege bestellingen en oude regeltypes (bundle/addon) zonder validatie", () => {
+    expect(() => buildQuote({ lines: [] }, catalog)).toThrow(PricingError);
+    const legacy = [{ type: "bundle", slug: "basis", quantity: 1 }] as unknown as CheckoutRequest["lines"];
+    expect(() => buildQuote({ lines: legacy }, catalog)).toThrowError(expect.objectContaining({ code: "UNKNOWN_LINE_TYPE" }));
   });
 });
 
-describe("toevoegingen, abonnement en korting", () => {
-  it("rekent add-ons tegen hun eigen btw-tarief", () => {
-    for (const addOn of addOns) {
-      const quote = buildQuote({ lines: [{ type: "addon", id: addOn.id, quantity: 2 }] }, catalog);
-      const line = quote.lines[0];
-      expect(line.totalCents).toBe(addOn.priceCents * 2);
-      expect(addOn.vatRate === 9 ? line.gross9Cents : line.gross21Cents).toBe(line.totalCents);
-      expect(line.vatCents).toBe(vatFromGross(addOn.priceCents * 2, addOn.vatRate));
-    }
-  });
-
-  it("telt de eerste abonnementstermijn mee (21% btw) en vereist een pakket", () => {
+describe("abonnement en korting", () => {
+  it("telt de eerste abonnementstermijn mee (21% btw), maximaal één abonnement", () => {
     const plan = subscriptionPlans[0];
-    const bundle = bundles[0];
-    const quote = buildQuote({ lines: [bundleLine(bundle.slug), { type: "subscription", plan: plan.id }] }, catalog);
-    expect(quote.totalCents).toBe(bundle.priceCents + plan.priceCents + SHIPPING_CENTS);
+    const price = packagePriceCents(pkg, 2);
+    const quote = buildQuote({ lines: [packageLine(2), { type: "subscription", plan: plan.id }] }, catalog);
+    expect(quote.totalCents).toBe(price + plan.priceCents + SHIPPING_CENTS);
     expect(quote.subscription).toMatchObject({ planId: plan.id, priceCents: plan.priceCents, interval: plan.interval });
-    expect(quote.lines[1].gross21Cents).toBe(plan.priceCents);
+    expect(quote.lines[1]).toMatchObject({ lineType: "subscription", gross21Cents: plan.priceCents, gross9Cents: 0 });
 
-    expect(() => buildQuote({ lines: [{ type: "subscription", plan: plan.id }] }, catalog)).toThrowError(
-      expect.objectContaining({ code: "SUBSCRIPTION_REQUIRES_BUNDLE" }),
-    );
     expect(() =>
-      buildQuote({ lines: [bundleLine(bundle.slug), { type: "subscription", plan: plan.id }, { type: "subscription", plan: plan.id }] }, catalog),
+      buildQuote({ lines: [packageLine(2), { type: "subscription", plan: plan.id }, { type: "subscription", plan: plan.id }] }, catalog),
     ).toThrowError(expect.objectContaining({ code: "MULTIPLE_SUBSCRIPTIONS" }));
   });
 
-  it("past procentuele korting alleen op goederen toe en houdt btw consistent", () => {
-    const bundle = bundles[1];
+  it("past procentuele korting alleen op goederen (pakket + extra's) toe en houdt btw consistent", () => {
     const plan = subscriptionPlans[0];
-    const lines: CheckoutRequest["lines"] = [bundleLine(bundle.slug), { type: "addon", id: addOns[0].id, quantity: 1 }, { type: "subscription", plan: plan.id }];
+    const extra = products.find((p) => p.priceCents > 0 && p.vatRate === 21 && p.id !== "tas-noodpakket")!;
+    const lines: CheckoutRequest["lines"] = [
+      { type: "package", persons: 3, extraItems: [{ productId: extra.id, quantity: 1 }] },
+      { type: "subscription", plan: plan.id },
+    ];
     const quote = buildQuote({ lines }, catalog, { code: "TIEN", percentOff: 10 });
-    const goods = bundle.priceCents + addOns[0].priceCents;
+    const goods = packagePriceCents(pkg, 3) + extra.priceCents;
     expect(quote.discountCents).toBe(Math.round(goods * 0.1));
     expect(quote.discountCode).toBe("TIEN");
     expect(quote.totalCents).toBe(goods - quote.discountCents + plan.priceCents + SHIPPING_CENTS);
@@ -197,19 +181,9 @@ describe("toevoegingen, abonnement en korting", () => {
   });
 
   it("begrenst een vaste korting tot het goederenbedrag", () => {
-    const bundle = bundles[0];
-    const quote = buildQuote({ lines: [bundleLine(bundle.slug)] }, catalog, { code: "VEEL", amountOffCents: bundle.priceCents * 10 });
-    expect(quote.discountCents).toBe(bundle.priceCents);
+    const price = packagePriceCents(pkg, 1);
+    const quote = buildQuote({ lines: [packageLine(1)] }, catalog, { code: "VEEL", amountOffCents: price * 10 });
+    expect(quote.discountCents).toBe(price);
     expect(quote.totalCents).toBe(SHIPPING_CENTS);
-  });
-
-  it("weigert lege of ongeldige bestellingen", () => {
-    expect(() => buildQuote({ lines: [] }, catalog)).toThrow(PricingError);
-    expect(() => buildQuote({ lines: [{ type: "addon", id: "bestaat-niet", quantity: 1 }] }, catalog)).toThrowError(
-      expect.objectContaining({ code: "UNKNOWN_ADDON" }),
-    );
-    expect(() => buildQuote({ lines: [bundleLine(bundles[0].slug, 0)] }, catalog)).toThrowError(
-      expect.objectContaining({ code: "INVALID_QUANTITY" }),
-    );
   });
 });

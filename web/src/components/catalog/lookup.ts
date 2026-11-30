@@ -1,23 +1,16 @@
-import { addOns, bundles, products, subscriptionPlans } from "@/data/catalog";
+// Weergavehulpjes voor het ene noodpakket. Rekenen (inhoud en prijs) gebeurt altijd in
+// src/lib/package.ts; hier alleen opzoeken, groeperen en teksten maken.
+import { pkg, products, subscriptionPlans } from "@/data/catalog";
+import { clampPersons, packageItems, packagePriceCents } from "@/lib/package";
+import type { Cents, PackageItem, Product, Upsell } from "@/lib/types";
 import { categoryMeta } from "./categories";
-import type { AddOn, Bundle, BundleSlug, Cents, Product } from "@/lib/types";
+
+export { pkg };
 
 const productMap = new Map<string, Product>(products.map((p) => [p.id, p]));
 
 export function findProduct(id: string): Product | undefined {
   return productMap.get(id);
-}
-
-export function findBundle(slug: string): Bundle | undefined {
-  return bundles.find((b) => b.slug === slug);
-}
-
-export function isBundleSlug(slug: string): slug is BundleSlug {
-  return bundles.some((b) => b.slug === slug);
-}
-
-export function findAddOn(id: string): AddOn | undefined {
-  return addOns.find((a) => a.id === id);
 }
 
 export type SubscriptionPlanId = (typeof subscriptionPlans)[number]["id"];
@@ -26,140 +19,134 @@ export function findPlan(id: string) {
   return subscriptionPlans.find((p) => p.id === id);
 }
 
-export interface DetailedItem {
-  product: Product;
-  quantity: number;
-}
-
-/** Items van een pakket met volledige productgegevens (onbekende ids worden overgeslagen). */
-export function bundleItems(bundle: Bundle): DetailedItem[] {
-  return bundle.items.flatMap((item) => {
-    const product = productMap.get(item.productId);
-    return product ? [{ product, quantity: item.quantity }] : [];
-  });
-}
-
-/** Som van de losse prijzen van alle items in het pakket. */
-export function looseTotalCents(bundle: Bundle): Cents {
-  return bundleItems(bundle).reduce((sum, { product, quantity }) => sum + product.priceCents * quantity, 0);
-}
-
-export function itemCount(bundle: Bundle): number {
-  return bundle.items.length;
-}
-
 const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 
 export function formatEuro(cents: Cents): string {
   return euro.format(cents / 100);
 }
 
-/** Totaal aantal liters water in een pakket (pakjes van 0,5 L). */
-export function waterLiters(bundle: Bundle): number {
-  const item = bundle.items.find((i) => i.productId === "water-pakje-500");
-  return item ? item.quantity * 0.5 : 0;
-}
-
-export function hasCookingStove(bundle: Bundle): boolean {
-  return bundle.items.some((i) => i.productId === "kooktoestel-cartouche");
-}
-
-/** Producten gegroepeerd per categorie, in vaste volgorde (water, eten, licht, ...). */
-export function groupByCategory<T extends { product: Product }>(items: T[]): Array<[Product["category"], T[]]> {
-  const groups = new Map<Product["category"], T[]>();
-  for (const item of items) groups.set(item.product.category, [...(groups.get(item.product.category) ?? []), item]);
-  return [...groups.entries()].sort(([a], [b]) => categoryOrder(a) - categoryOrder(b));
+/** Productnaam zonder toelichting tussen haakjes, voor compacte lijsten. */
+export function shortName(product: Product): string {
+  return product.name.replace(/\s*\([^)]*\)\s*/g, " ").trim();
 }
 
 export function categoryOrder(c: Product["category"]): number {
   return categoryMeta[c]?.order ?? 99;
 }
 
-/** Kerncijfers van een pakket voor het "in één oogopslag"-blok. */
-export function bundleStats(bundle: Bundle) {
-  const qty = (id: string) => bundle.items.find((i) => i.productId === id)?.quantity ?? 0;
-  const rations = qty("noodrantsoen-3600");
-  const items = bundleItems(bundle);
-  const shelfLives = items.map((i) => i.product.shelfLifeMonths).filter((m): m is number => m !== null);
+/** Items gegroepeerd per categorie, in vaste volgorde (water, eten, licht, ...). */
+export function groupByCategory<T extends { product: Product }>(items: T[]): Array<[Product["category"], T[]]> {
+  const groups = new Map<Product["category"], T[]>();
+  for (const item of items) groups.set(item.product.category, [...(groups.get(item.product.category) ?? []), item]);
+  return [...groups.entries()].sort(([a], [b]) => categoryOrder(a) - categoryOrder(b));
+}
+
+// ---------------------------------------------------------------------------
+// Het pakket
+// ---------------------------------------------------------------------------
+
+export const minPersons = pkg.minPersons;
+export const maxPersons = pkg.maxPersons;
+export const defaultPersons = pkg.defaultPersons;
+
+/** Leest `?personen=` uit de URL; ongeldig of leeg = standaard. */
+export function personsFromParam(value: string | string[] | undefined): number {
+  const v = Array.isArray(value) ? value[0] : value;
+  if (!v || !/^\d{1,3}$/.test(v)) return pkg.defaultPersons;
+  return clampPersons(pkg, Number(v));
+}
+
+export function priceFor(persons: number): Cents {
+  return packagePriceCents(pkg, persons);
+}
+
+export function personsLabel(persons: number): string {
+  return persons === 1 ? "1 persoon" : `${persons} personen`;
+}
+
+export interface PackageLine {
+  product: Product;
+  quantity: number;
+  rule: PackageItem;
+}
+
+/** Inhoud voor een aantal personen, met productgegevens en de rekenregel per item. */
+export function packageLines(persons: number): PackageLine[] {
+  const rules = new Map(pkg.items.map((i) => [i.productId, i]));
+  return packageItems(pkg, persons).flatMap(({ productId, quantity }) => {
+    const product = productMap.get(productId);
+    const rule = rules.get(productId);
+    return product && rule ? [{ product, quantity, rule }] : [];
+  });
+}
+
+/** De rekenregel van een product in het pakket, of undefined als het er niet in zit. */
+export function ruleFor(productId: string): PackageItem | undefined {
+  const rule = pkg.items.find((i) => i.productId === productId);
+  return rule && (rule.perPerson > 0 || rule.perHousehold > 0) ? rule : undefined;
+}
+
+/** "6 per persoon", "1 per huishouden" of "1 per huishouden + 2 per persoon". */
+export function ruleLabel(rule: Pick<PackageItem, "perPerson" | "perHousehold">): string {
+  const parts: string[] = [];
+  if (rule.perHousehold > 0) parts.push(`${rule.perHousehold} per huishouden`);
+  if (rule.perPerson > 0) parts.push(`${rule.perPerson} per persoon`);
+  return parts.join(" + ");
+}
+
+export interface UpsellOffer extends Upsell {
+  product: Product;
+}
+
+/** De extra's die bij de kassa worden aangeboden, in de volgorde uit de admin. */
+export function upsellOffers(): UpsellOffer[] {
+  return pkg.upsells.flatMap((u) => {
+    const product = productMap.get(u.productId);
+    return product && product.priceCents > 0 ? [{ ...u, product }] : [];
+  });
+}
+
+export function findUpsell(productId: string): UpsellOffer | undefined {
+  return upsellOffers().find((u) => u.productId === productId);
+}
+
+export const STOVE_ID = "kooktoestel-cartouche";
+export const CO_ALARM_ID = "co-melder";
+
+/** Waar een product te vinden is: in het pakket, als extra bij de kassa, of niet. */
+export function availability(productId: string): "pakket" | "extra" | null {
+  if (ruleFor(productId)) return "pakket";
+  if (findUpsell(productId)) return "extra";
+  return null;
+}
+
+/** Liters per verpakking voor water dat in het pakket kan zitten (pakjes van 0,5 L). */
+const LITERS_PER_UNIT: Record<string, number> = { "water-pakje-500": 0.5 };
+
+/** Kerncijfers voor een aantal personen. */
+export function packageStats(persons: number) {
+  const lines = packageLines(persons);
+  const liters = lines.reduce((sum, l) => sum + (LITERS_PER_UNIT[l.product.id] ?? 0) * l.quantity, 0);
+  const shelfLives = lines.map((l) => l.product.shelfLifeMonths).filter((m): m is number => m !== null);
   return {
-    liters: waterLiters(bundle),
-    rations,
-    kcal: rations * 2430,
-    warmMeals: qty("maaltijd-gevriesdroogd"),
-    pieces: items.reduce((sum, i) => sum + i.quantity, 0),
-    kinds: items.length,
+    liters,
+    pieces: lines.reduce((sum, l) => sum + l.quantity, 0),
+    kinds: lines.length,
     minShelfLifeYears: shelfLives.length ? Math.floor(Math.min(...shelfLives) / 12) : null,
   };
 }
 
-/** In welke pakketten zit een product, en hoeveel. */
-export function bundlesContaining(productId: string) {
-  return bundles.flatMap((b) => {
-    const item = b.items.find((i) => i.productId === productId);
-    return item ? [{ bundle: b, quantity: item.quantity }] : [];
-  });
+export function formatNumber(n: number): string {
+  return n.toLocaleString("nl-NL");
 }
 
-// ---------------------------------------------------------------------------
-// Niveaus (Basis ⊂ Lite ⊂ Pro ⊂ Max). Volgorde = volgorde in de catalogus.
-// ---------------------------------------------------------------------------
-
-/** Productnaam zonder toelichting tussen haakjes, voor compacte lijsten. */
-export function shortName(product: Product): string {
-  return product.name.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+/** "a, b en c" */
+export function joinNl(parts: string[]): string {
+  if (parts.length <= 1) return parts[0] ?? "";
+  return `${parts.slice(0, -1).join(", ")} en ${parts.at(-1)}`;
 }
 
-export function levelIndex(slug: BundleSlug): number {
-  return bundles.findIndex((b) => b.slug === slug);
-}
-
-export function previousBundle(bundle: Bundle): Bundle | undefined {
-  const i = levelIndex(bundle.slug);
-  return i > 0 ? bundles[i - 1] : undefined;
-}
-
-export function nextBundle(bundle: Bundle): Bundle | undefined {
-  const i = levelIndex(bundle.slug);
-  return i >= 0 && i < bundles.length - 1 ? bundles[i + 1] : undefined;
-}
-
-export function quantityIn(bundle: Bundle, productId: string): number {
-  return bundle.items.find((i) => i.productId === productId)?.quantity ?? 0;
-}
-
-export interface LevelDiffItem {
-  product: Product;
-  /** Aantal in het vorige niveau (0 = nieuw). */
-  from: number;
-  /** Aantal in dit niveau. */
-  to: number;
-}
-
-/** Wat een niveau méér heeft dan het vorige: nieuwe producten en grotere aantallen (in catalogusvolgorde). */
-export function levelDiff(previous: Bundle, bundle: Bundle): LevelDiffItem[] {
-  return bundleItems(bundle)
-    .map(({ product, quantity }) => ({ product, from: quantityIn(previous, product.id), to: quantity }))
-    .filter((d) => d.to > d.from)
-    .sort((a, b) => categoryOrder(a.product.category) - categoryOrder(b.product.category));
-}
-
-/** Het laagste niveau boven `bundle` waarin een product (meer stuks dan nu) zit. */
-export function firstHigherLevelWith(bundle: Bundle, productId: string): { bundle: Bundle; quantity: number } | undefined {
-  const own = quantityIn(bundle, productId);
-  for (const b of bundles.slice(levelIndex(bundle.slug) + 1)) {
-    const q = quantityIn(b, productId);
-    if (q > own) return { bundle: b, quantity: q };
-  }
-  return undefined;
-}
-
-/** Het laagste niveau waarin een product zit. */
-export function firstLevelWith(productId: string): Bundle | undefined {
-  return bundles.find((b) => quantityIn(b, productId) > 0);
-}
-
-/** Namen van de niveaus met een gasstel, bijv. "Lite, Pro en Max". */
-export function stoveLevelNames(): string {
-  const names = bundles.filter(hasCookingStove).map((b) => b.name);
-  return names.length > 1 ? `${names.slice(0, -1).join(", ")} en ${names.at(-1)}` : (names[0] ?? "");
+/** Eerste letter klein voor gebruik midden in een zin ("Nooddeken" → "nooddeken", "LED-lamp" blijft). */
+export function lcFirst(s: string): string {
+  return /^\p{Lu}\p{Ll}/u.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
 }

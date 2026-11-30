@@ -1,5 +1,6 @@
 // Pure rekenlogica voor de bestellijst (zonder server-only, zodat de admin-calculator hem client-side kan gebruiken).
-import type { Bundle } from "@/lib/types";
+import type { PackageDef } from "@/lib/types";
+import { packageItems } from "@/lib/package";
 import type { SourcingOption, Supplier } from "./sourcing";
 
 export interface OrderLine {
@@ -31,23 +32,32 @@ export interface OrderListResult {
   totalCents: number;
 }
 
-export function productQuantities(bundles: Bundle[], bundleQty: Record<string, number>): Record<string, number> {
+/** Een regel in het inkoopplan: N pakketten voor X personen. */
+export interface PlanRow {
+  persons: number;
+  count: number;
+}
+
+/** Totale aantallen per product voor een inkoopplan, plus verwachte extra's (upsells). */
+export function productQuantities(pkg: PackageDef, plan: PlanRow[], extras: Record<string, number> = {}): Record<string, number> {
   const qty: Record<string, number> = {};
-  for (const b of bundles) {
-    const n = Math.max(0, Math.floor(bundleQty[b.slug] ?? 0));
+  for (const row of plan) {
+    const n = Math.max(0, Math.floor(row.count));
     if (!n) continue;
-    for (const it of b.items) qty[it.productId] = (qty[it.productId] ?? 0) + it.quantity * n;
+    for (const it of packageItems(pkg, row.persons)) qty[it.productId] = (qty[it.productId] ?? 0) + it.quantity * n;
   }
+  for (const [id, q] of Object.entries(extras)) if (q > 0) qty[id] = (qty[id] ?? 0) + Math.floor(q);
   return qty;
 }
 
 export function buildOrderList(
-  bundles: Bundle[],
-  bundleQty: Record<string, number>,
+  pkg: PackageDef,
+  plan: PlanRow[],
+  extras: Record<string, number>,
   sourcing: SourcingOption[],
   suppliers: Supplier[],
 ): OrderListResult {
-  const productQty = productQuantities(bundles, bundleQty);
+  const productQty = productQuantities(pkg, plan, extras);
   const chosen = sourcing.filter((s) => s.chosen);
   const bySupplier = new Map<string, OrderLine[]>();
   const covered = new Set<string>();

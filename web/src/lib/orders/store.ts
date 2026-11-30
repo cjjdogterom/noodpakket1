@@ -9,8 +9,11 @@ export type OrderStep = "stock" | "invoice" | "fulfilment" | "confirmation_email
 
 export interface OrderItemRecord {
   /**
-   * "product" = één los product: een extra bij een pakket ("zelf bouwen", refId = product-id,
-   * staat direct na de pakketregel) of een regel in een gratis vervangorder.
+   * "bundle"  = het noodpakket (refId "noodpakket", naam "{pakket} ({n} personen)", quantity 1).
+   *             Oude orders kunnen hier nog een bundel-slug (basis/lite/pro/max) hebben.
+   * "product" = één los product: een extra (upsell) bij het pakket (refId = product-id, direct na de
+   *             pakketregel) of een regel in een gratis vervangorder.
+   * "addon"   = alleen nog in oude orders (add-ons bestaan niet meer).
    * Voorraad (FEFO) en fulfilment lezen altijd `components` van ALLE regels, dus extra's gaan vanzelf mee.
    */
   lineType: "bundle" | "addon" | "subscription" | "product";
@@ -22,6 +25,7 @@ export interface OrderItemRecord {
   gross9Cents: number;
   gross21Cents: number;
   vatCents: number;
+  /** Alleen gevuld bij oude orders (configurator "heb je al"); nieuwe orders: altijd []. */
   excludedProductIds: string[];
   components: ProductComponent[];
 }

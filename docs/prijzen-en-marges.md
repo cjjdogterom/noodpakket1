@@ -2,6 +2,74 @@
 
 > **In het kort:** Met de bronnen van 30-11-2026 verdient geen enkel niveau genoeg. Basis (€ 99,95) staat op break-even (bruto € 0,10 per pakket) en na verzending en fulfilment verlies je € 16,90. Lite, Pro en Max hebben zelfs een negatieve brutomarge: de inkoop ligt boven de omzet excl. btw. Dat komt vooral door de nieuwe producten voor "zonder gas en stroom" (gasstel € 41, powerstation € 235, slaapzakken, zonnepaneel) die in de catalogus onder of net boven inkoop staan, en doordat een pakket goedkoper is dan de losse producten bij elkaar. Voor ongeveer 30% brutomarge zijn de pakketprijzen ongeveer **€ 136–143 (Basis), € 331–356 (Lite), € 473–525 (Pro) en € 1.254–1.338 (Max)**. Dat is boven de huidige losse prijzen, dus eerst de inkoop van de dure artikelen verlagen. Het powerstation heeft apart maar 5% marge. Alle inkoopprijzen zijn nog zoekresultaten en schattingen; er zijn geen offertes.
 
+## Het ene pakket (nieuw, 30-11-2026 ronde 2)
+
+> **Let op:** de rest van dit document gaat over de vier oude niveaus (Basis, Lite, Pro, Max) en is verouderd. De webshop heeft nu **één pakket** ("Noodpakket thuis") met upsells. Dit is de actuele berekening, met de gekozen bronnen in `web/src/data/admin/sourcing.ts` (excl. btw), de pakketprijzen uit `web/src/data/package.json` en de losse prijzen en btw-tarieven uit `catalog.ts`. Verzending (zwaar: ± 10 kg voor 2 personen) en fulfilment (€ 4,50) zijn niet meegerekend; dit is **brutomarge**.
+
+**Prijzen:** basisprijs per huishouden € 164,95 incl. btw, € 60,00 per persoon incl. btw.
+
+**Hoe omzet excl. btw is gerekend:** de prijs is naar rato van de losse catalogusprijzen verdeeld over het 9%-deel (water, noodrantsoen: alleen per persoon) en het 21%-deel (de rest). Het huishoudendeel is dus 100% 21% btw; het persoonsdeel is voor 81% van de waarde 9% btw. Omzet excl. btw: **€ 136,32 per huishouden** en **€ 54,01 per persoon**.
+
+### Inkoop per huishouden en per persoon (excl. btw)
+
+| Deel | Artikelen | Inkoop |
+|---|---|---|
+| Per huishouden | jerrycan Gamma 7,02 · tabletten Shotline24 1,65 · radio Action 8,22 · powerbank 10.000 Action 8,22 · lantaarn Gamma + batterijen 7,97 · hoofdlamp Action 3,18 · 100 waxinelichtjes + aansteker 2,99 · batterijen-set 2,96 · EHBO Action 3,30 · noodtoiletzakken De Online Drogist 5,11 · hygiëneset 2,71 · documentenmap 123inkt 4,88 · rugzak Action 2,47 | **€ 60,68** |
+| Per persoon | 6 × water Nootica (6 × 2,74) · 3 × noodrantsoen Gearpoint (3 × 5,95) · nooddeken 123inkt 1,91 · fleecedeken Action 1,48 | **€ 37,68** |
+
+### Marge bij 1, 2 en 4 personen
+
+| Personen | Verkoopprijs incl. btw | Omzet excl. btw | Inkoop | Brutomarge |
+|---|---|---|---|---|
+| 1 | € 164,95 | € 139,57 | € 98,37 | **€ 41,20 (30%)** |
+| 2 (standaard) | € 224,95 | € 192,89 | € 136,05 | **€ 56,84 (29%)** |
+| 4 | € 344,95 | € 300,17 | € 211,42 | **€ 88,75 (30%)** |
+
+Rekenregel: de prijs is € 164,95 voor 1 persoon (huishoudendeel + eerste persoon samen) plus € 60,00 per extra persoon. Elke extra persoon levert € 54,01 omzet excl. btw op tegen € 37,68 inkoop (30% marge), dus de marge blijft rond 30% ongeacht de grootte van het huishouden. De admin-pagina **Pakket** rekent dit live na. Het pakket weegt bij 2 personen ± 10 kg: reken op € 12,50-14,00 verzending en € 4,50 fulfilment, die niet in de marge zitten. Water (€ 2,74 inkoop per 0,5 L) is de duurste post per persoon (€ 16,44 van € 37,68).
+
+**Wijzigingen ronde 2 die de pakketprijs niet raken:** gasstel en blusdeken zijn upsells en zitten niet in het pakket. De kern van het pakket is niet goedkoper geworden: niets onder de huidige bronnen gevonden dat aan de regels voldoet (zie tabel hieronder).
+
+### Upsells: marge en aanbevolen verkoopprijs
+
+Aanbevolen = inkoop ÷ 0,70 (30% marge) plus btw, afgerond op x,95; de laatste kolom is de prijs "dicht bij de markt" waar de 30%-prijs boven de markt ligt of ver onder wat de markt toelaat. Marges zijn brutomarges excl. btw.
+
+| Upsell | Inkoop excl. (bron) | Prijs nu incl. | Marge nu | 30%-prijs incl. | Advies (markt) incl. | Marge bij advies | Opmerking |
+|---|---|---|---|---|---|---|---|
+| Mobiel gasstel (1 pit, cassette) | **€ 12,31** (bol.com/Lava; was € 41,28 ANWB) | € 54,95 | 73% | € 21,95 | **€ 24,95 (40%)**, of € 29,95 (50%) | 40% | Eigenaar wil € 24,95-29,95. Markt voor cassettestellen: € 22-45. Eerst sample en CE/EN 521. Plan B Outwell Etna Solo (inkoop € 24,75): verkoop € 39,95 (marge 38%) |
+| CO-melder | € 10,55 (Action) | € 19,95 | 36% | € 18,95 | € 19,95 | 36% | Ongewijzigd; EN 50291 controleren |
+| Gevriesdroogde maaltijd | € 10,55 (Urban Survival; Decathlon Forclaz € 6,41 zodra THT bekend) | € 16,95 | 32% | € 16,95 | € 16,95 | 32% | Met Forclaz: € 10,95 geeft 41% (120 g, kleinere portie) |
+| Fluitketel 1,5 L | € 12,39 (Kruidvat, prijs niet gezien) | € 20,95 | 28% | € 21,95 | € 19,95 | 25% | Markt € 15-20; niets goedkopers gevonden |
+| Powerbank 20.000 + zonnepaneel | € 19,77 (Action) | € 34,95 | 32% | € 34,95 | € 34,95 | 32% | Ongewijzigd |
+| Thermosfles 1 L | € 5,74 (Action) | € 14,95 | 54% | € 9,95 | € 12,95 | 46% | Action-markt ± € 8; nu hoog |
+| Slaapzak (comfort 0 °C) | € 49,58 (Decathlon Arpenaz) | € 83,95 | 29% | € 85,95 | € 69,95 | 14% | Arpenaz 0° kost bij Decathlon zelf € 59,99: op marktprijs is de marge 0%. Goedkoper: Decathlon comfort 10 °C (inkoop € 20,65, verkoop € 34,95 = 28%) met aangepaste productnaam |
+| Handwarmers | € 2,45 (Action) | € 6,95 | 57% | € 4,95 | € 4,95 | 40% | Nu duur t.o.v. de markt |
+| Blusdeken | **€ 15,29** (123inkt, 180 × 120; was € 18,14 Mexxo) | € 30,95 | 40% | € 26,95 | € 24,95 | 26% | 123inkt is € 18,50 incl. zelf; markt 120 × 120 € 21,95-24,95. Verkoop 180 × 120 voor € 24,95-26,95 |
+| Ducttape 25 m | € 1,21 (Action) | € 4,95 | 70% | € 2,95 | € 2,95-3,95 | 50-60% | Weekactie Action |
+
+### Ronde 2: waar is de inkoop gewijzigd?
+
+| Product | Oude bron en prijs excl. | Nieuwe bron en prijs excl. | Verschil |
+|---|---|---|---|
+| Mobiel gasstel | ANWB (Rothenberger Premium) € 41,28 | bol.com/Lava (Hofftech/Borvat, plastic koffer, piëzo) € 12,31 | **−€ 28,97** |
+| Blusdeken | ANWB (Mexxo 120 × 120) € 18,14 | 123inkt (123schoon 180 × 120) € 15,29 | −€ 2,85 |
+| Gevriesdroogde maaltijd | Urban Survival € 10,55 | Decathlon Forclaz € 6,41: nog niet gekozen (THT onbekend) | −€ 4,14 (voorwaardelijk) |
+| Slaapzak | Decathlon Arpenaz 0° € 49,58 | Decathlon comfort 10 °C € 20,65: niet gekozen (andere specificatie) | −€ 28,93 (voorwaardelijk) |
+| Water, noodrantsoen, fluitketel, rest | | niets goedkopers binnen de regels (≤ 4 werkdagen, geen import) gevonden | 0 |
+
+Effect op leveranciers: ANWB valt weg; bol.com/Lava komt erbij. Gekozen leveranciers: Action, Gamma, 123inkt, Gearpoint, Urban Survival, Decathlon, De Online Drogist, Kruidvat, bol.com/Lava, Nootica en Shotline24 = 11 (Urban Survival kan vervallen als de Forclaz-maaltijd door de THT-controle komt).
+
+### Gasstel: oud tegenover nieuw
+
+| | Oud | Nieuw (gekozen) | Plan B |
+|---|---|---|---|
+| Product | Rothenberger Premium in koffer | Hofftech/Borvat 1-pits campingkookstel, plastic koffer, piëzo (merkloos) | Outwell Etna Solo (MSF-1A, merk) |
+| Bron | ANWB (partner PimXL) | bol.com, verkoper Lava | thecampingstore.eu |
+| Inkoop excl. | € 41,28 | **€ 12,31** (€ 14,90 incl.) | € 24,75 (€ 29,95 incl.) |
+| Keurmerk | CE (geen EN 521 gezien) | CE "zichtbaar" met pdf op de pagina; EN 521 niet vermeld; Chinees fabrikaat; 3,6/5 uit 47 beoordelingen | CE verwacht; EN 521 niet vermeld |
+| Levertijd | niet getoond | 1-2 werkdagen (bol, NL-voorraad) | schatting 3 |
+
+**Cassettes voor het site-advies:** goedkoopste is Action Butaangas navulling 227 g (artikel 2509182) à € 1,49 incl. (€ 1,23 excl.); Dometic/Cadac 227 g € 1,57; bij een stel op Campingaz CP250 kost de cassette € 3,19 (Hornbach) tot € 4 en zijn de stellen duurder. Deze cassettes passen op een gewoon MSF-1A-butaanstel. Advies: 1-2 cassettes van 227 g per 72 uur, alleen koken bij open raam en met CO-melder.
+
 ## Toegepaste prijzen (30-11-2026, in de webshop)
 
 De pakketsamenstelling en de pakketprijzen beheer je voortaan zelf in de admin onder **Pakketten**. Daar zie je ook live de inkoop en de marge. Dit is de stand na het weghalen van het powerstation en het 60W-zonnepaneel (die vond je te veel van het goede):

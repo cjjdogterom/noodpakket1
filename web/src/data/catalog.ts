@@ -1,12 +1,9 @@
 // Catalogus: bron van waarheid totdat Supabase gevuld is (de backend seedt hieruit).
-// Opzet (30-11-2026): vier niveaus voor THUIS overleven ZONDER GAS EN STROOM (je blijft thuis; licht, warmte,
-//   koken, opladen en water moeten zonder net werken).
-//   Basis ⊂ Lite ⊂ Pro ⊂ Max: elk niveau bevat alles van het vorige, met meer stuks en extra's (zie bundles.json).
-//   Alle pakketten zijn voor 2 personen, 72 uur. Meer personen: add-on "Extra persoon".
-//   Tussenvormen bouwt de klant zelf in de configurator (start bij een niveau, haal weg of voeg toe).
+// Opzet (30-11-2026): één noodpakket voor THUIS zonder gas en stroom. De klant kiest het aantal personen;
+//   bij de kassa worden losse extra's aangeboden. Samenstelling en prijzen: package.json (admin: /admin/pakket).
 // Prijzen zijn VOORLOPIG; marges in docs/prijzen-en-marges.md, inkoop in de admin (Leveranciers / Inkoop).
-import type { AddOn, Bundle, Product } from "@/lib/types";
-import bundleData from "./bundles.json";
+import type { PackageDef, Product } from "@/lib/types";
+import packageData from "./package.json";
 
 export const products: Product[] = [
   // Water
@@ -34,14 +31,14 @@ export const products: Product[] = [
   { id: "nooddeken", name: "Nooddeken (thermisch)", category: "warmte", description: "Houdt tot 90% van je lichaamswarmte vast.", why: "Zonder gas en stroom koelt een huis binnen 1 à 2 dagen sterk af.", priceCents: 395, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
   { id: "fleece-deken", name: "Fleecedeken", category: "warmte", description: "Warme, lichte deken (130 × 170 cm).", why: "Samen met de nooddeken houd je het op de bank of in bed warm als de verwarming uitvalt.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "slaapzak", name: "Slaapzak (comfort 0 °C)", category: "warmte", description: "Warme dekenslaapzak, ook te gebruiken als dekbed.", why: "Zonder verwarming is de nacht het koudst. In een goede slaapzak blijf je warm in je eigen bed.", priceCents: 8395, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "handwarmers", name: "Handwarmers (5 paar)", category: "warmte", description: "Tot 8 uur warmte per paar.", why: "Snel warm zonder vuur of stroom.", priceCents: 695, vatRate: 21, shelfLifeMonths: 36, optionalInConfigurator: true },
+  { id: "handwarmers", name: "Handwarmers (5 paar)", category: "warmte", description: "Tot 8 uur warmte per paar.", why: "Snel warm zonder vuur of stroom.", priceCents: 495, vatRate: 21, shelfLifeMonths: 36, optionalInConfigurator: true },
 
   // Koken & veiligheid in huis
-  { id: "kooktoestel-cartouche", name: "Mobiel gasstel (1 pit) in koffer", category: "koken", description: "Tafelkookstel op butaan-gascassettes, met piëzo-ontsteking. Gascassettes niet meegeleverd vanwege verzendregels; ze zijn overal te koop (supermarkt, Action, bouwmarkt).", why: "Koken en water opwarmen als je gasfornuis of inductieplaat het niet doet. Let op het koolmonoxidegevaar: gebruik het alleen bij een open raam.", priceCents: 5495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "waterketel", name: "Fluitketel 1,5 L (ook voor gasstel)", category: "koken", description: "RVS-ketel, past op het gasstel en op elk fornuis.", why: "Heet water voor de gevriesdroogde maaltijden, thee en een warme kruik.", priceCents: 2095, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "thermosfles", name: "Thermosfles 1 L", category: "koken", description: "Houdt water 12 uur heet.", why: "Kook één keer water en gebruik het de hele dag: dat spaart gas.", priceCents: 1495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "kooktoestel-cartouche", name: "Mobiel gasstel (1 pit) in koffer", category: "koken", description: "Tafelkookstel op butaan-gascassettes (227 g), met piëzo-ontsteking, in een koffer. Gascassettes niet meegeleverd vanwege verzendregels; ze zijn overal te koop (supermarkt, Action, bouwmarkt).", why: "Koken en water opwarmen als je gasfornuis of inductieplaat het niet doet. Let op het koolmonoxidegevaar: gebruik het alleen bij een open raam.", priceCents: 2495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "waterketel", name: "Fluitketel 1,5 L (ook voor gasstel)", category: "koken", description: "RVS-ketel, past op het gasstel en op elk fornuis.", why: "Heet water voor de gevriesdroogde maaltijden, thee en een warme kruik.", priceCents: 1995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "thermosfles", name: "Thermosfles 1 L", category: "koken", description: "Houdt water 12 uur heet.", why: "Kook één keer water en gebruik het de hele dag: dat spaart gas.", priceCents: 1295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "co-melder", name: "Koolmonoxidemelder", category: "koken", description: "Waarschuwt bij gevaarlijke CO-waarden. Op batterijen.", why: "Onmisbaar als je binnen een brander, kaarsen of een kachel gebruikt.", priceCents: 1995, vatRate: 21, shelfLifeMonths: 120, optionalInConfigurator: true },
-  { id: "brandblusdeken", name: "Blusdeken 120 × 120 cm", category: "koken", description: "Dooft een kleine brand in de keuken of een pan met vet.", why: "Met kaarsen en een brander in huis neemt de kans op brand toe, terwijl de brandweer misschien moeilijk bereikbaar is.", priceCents: 3095, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "brandblusdeken", name: "Blusdeken 180 × 120 cm", category: "koken", description: "Dooft een kleine brand in de keuken of een pan met vet.", why: "Met kaarsen en een brander in huis neemt de kans op brand toe, terwijl de brandweer misschien moeilijk bereikbaar is.", priceCents: 2495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
   // EHBO & hygiëne
   { id: "ehbo-compact", name: "EHBO-set", category: "ehbo", description: "Pleisters, verband, gaasjes, schaar, handschoenen.", why: "Huisartsen en de 112-lijnen zijn in een crisis overbelast.", priceCents: 995, vatRate: 21, shelfLifeMonths: 60, optionalInConfigurator: true },
@@ -49,23 +46,15 @@ export const products: Product[] = [
   { id: "hygiene-set", name: "Hygiëneset (handgel, doekjes, vuilniszakken)", category: "hygiene", description: "Basishygiëne zonder stromend water.", why: "Ziekte voorkomen als je je handen niet kunt wassen.", priceCents: 795, vatRate: 21, shelfLifeMonths: 36, optionalInConfigurator: true },
 
   // Huis & papieren
-  { id: "multitool-ducttape", name: "Ducttape (25 m)", category: "gereedschap", description: "Sterke tape voor noodreparaties.", why: "Een kapot raam afplakken, een lekkende slang dichten, vuilniszakken afsluiten.", priceCents: 495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "multitool-ducttape", name: "Ducttape (25 m)", category: "gereedschap", description: "Sterke tape voor noodreparaties.", why: "Een kapot raam afplakken, een lekkende slang dichten, vuilniszakken afsluiten.", priceCents: 295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "documentenmap", name: "Waterdichte documentenmap + geldenvelop", category: "documenten", description: "Voor kopieën van ID, polissen en contant geld.", why: "Het advies is €70 contant per volwassene, omdat pinautomaten uitvallen.", priceCents: 895, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "tas-noodpakket", name: "Stevige opbergtas", category: "verpakking", description: "Alles bij elkaar, op één plek in huis.", why: "In het donker wil je niet zoeken: alles zit in één tas in de gangkast.", priceCents: 0, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
 ];
 
-// De samenstelling van de pakketten (welke producten, hoeveel, naam, omschrijving en prijs) staat in
-// bundles.json en wordt beheerd via de admin: /admin/pakketten. Niet hier met de hand aanpassen.
-
-export const bundles: Bundle[] = bundleData.bundles.map((b) => ({ ...b, slug: b.slug as Bundle["slug"] }));
-export const bundlesUpdatedAt: string = bundleData.updatedAt;
-
-export const addOns: AddOn[] = [
-  { id: "extra-persoon", name: "Extra persoon", description: "Water (3 L), 2 noodrantsoenen en een nooddeken voor nog één persoon.", priceCents: 2995, vatRate: 9 },
-  { id: "module-huisdier", name: "Huisdier-module", description: "Voer voor 3 dagen, opvouwbare waterbak en een extra deken.", priceCents: 1900, vatRate: 21 },
-  { id: "module-baby", name: "Baby/peuter-module", description: "Luiers, doekjes en een houdbaar voedingspakket.", priceCents: 2900, vatRate: 21 },
-  { id: "medicijn-organizer", name: "Medicijn-organizer + noodkaart", description: "Voor je eigen medicijnen voor 3 dagen.", priceCents: 900, vatRate: 21 },
-];
+// Het ene noodpakket: inhoud per persoon / per huishouden, prijzen en de extra's bij de kassa.
+// Staat in package.json en wordt beheerd via de admin: /admin/pakket. Niet hier met de hand aanpassen.
+export const pkg: PackageDef = packageData.package;
+export const packageUpdatedAt: string = packageData.updatedAt;
 
 export const subscriptionPlans = [
   { id: "altijd-vers-maand", name: "Altijd vers (maandelijks)", priceCents: 399, interval: "1 month" },

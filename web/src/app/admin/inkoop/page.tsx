@@ -1,4 +1,4 @@
-import { bundles, products } from "@/data/catalog";
+import { pkg, products } from "@/data/catalog";
 import { openGaps, sourcing, sourcingStatus, suppliers } from "@/data/admin/sourcing";
 import { formatEuro } from "@/lib/money";
 import { Badge, card, PageTitle, td, th } from "../_components/ui";
@@ -22,9 +22,9 @@ export default function AdminInkoop() {
       <section className={`${card} mb-10`}>
         <h2 className="mb-1 font-display text-lg font-bold">Bestellijst maken</h2>
         <p className="mb-4 text-sm text-muted">
-          Vul in hoeveel pakketten je wilt samenstellen. Je krijgt per leverancier wat je moet bestellen, rekening houdend met verpakkingsgrootte en MOQ.
+          Vul in hoeveel pakketten je wilt samenstellen, en voor hoeveel personen. Je krijgt per leverancier wat je moet bestellen, rekening houdend met verpakkingsgrootte en MOQ.
         </p>
-        <OrderListCalculator bundles={bundles} products={products} sourcing={sourcing} suppliers={suppliers} />
+        <OrderListCalculator pkg={pkg} products={products} sourcing={sourcing} suppliers={suppliers} />
       </section>
 
       <h2 className="mb-4 font-display text-xl font-bold">Producten die je kunt bestellen</h2>

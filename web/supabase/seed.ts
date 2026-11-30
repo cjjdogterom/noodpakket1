@@ -1,5 +1,6 @@
 /**
- * Genereert supabase/seed.sql uit src/data/catalog.ts (bron van waarheid voor prijzen).
+ * Genereert supabase/seed.sql uit src/data/catalog.ts en src/data/package.json (bron van waarheid voor prijzen).
+ * Vereist migratie 20261130000002_package.sql (kolommen voor het schaalbare pakket).
  *
  *   npm run seed            → schrijft supabase/seed.sql
  *
@@ -11,8 +12,8 @@
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { addOns, bundles, products, subscriptionPlans } from "@/data/catalog";
-import { addOnComponents, dangerousGoods, handlingNotes } from "@/lib/catalog";
+import { pkg, products, subscriptionPlans } from "@/data/catalog";
+import { dangerousGoods, handlingNotes, PACKAGE_REF_ID } from "@/lib/catalog";
 
 const q = (v: string | null | undefined) => (v === null || v === undefined ? "null" : `'${v.replace(/'/g, "''")}'`);
 const n = (v: number | null | undefined) => (v === null || v === undefined ? "null" : String(v));
@@ -41,41 +42,29 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   out.push(
     `update public.products set active = false where id not in (${products.map((p) => q(p.id)).join(", ")});`,
     "",
-    "-- Pakketten",
+    "-- Het ene noodpakket (bundles-rij 'noodpakket'; migratie 20261130000002_package.sql)",
   );
 
-  for (const bundle of bundles) {
-    out.push(
-      `insert into public.bundles (slug, name, subtitle, persons, price_cents, highlight, active)
-values (${q(bundle.slug)}, ${q(bundle.name)}, ${q(bundle.subtitle)}, ${q(bundle.persons)}, ${n(bundle.priceCents)}, ${b(!!bundle.highlight)}, true)
+  const items = pkg.items.filter((i) => i.perHousehold + i.perPerson > 0);
+  out.push(
+    `insert into public.bundles (slug, name, subtitle, persons, price_cents, per_person_price_cents, min_persons, max_persons, default_persons, highlight, active)
+values (${q(PACKAGE_REF_ID)}, ${q(pkg.name)}, ${q(pkg.subtitle)}, ${q(`${pkg.minPersons}-${pkg.maxPersons} personen`)}, ${n(pkg.basePriceCents)}, ${n(pkg.perPersonPriceCents)}, ${n(pkg.minPersons)}, ${n(pkg.maxPersons)}, ${n(pkg.defaultPersons)}, true, true)
 on conflict (slug) do update set name = excluded.name, subtitle = excluded.subtitle, persons = excluded.persons,
-  price_cents = excluded.price_cents, highlight = excluded.highlight, active = true;`,
-      `delete from public.bundle_items where bundle_slug = ${q(bundle.slug)};`,
-      `insert into public.bundle_items (bundle_slug, product_id, quantity) values\n  ${bundle.items
-        .map((i) => `(${q(bundle.slug)}, ${q(i.productId)}, ${n(i.quantity)})`)
-        .join(",\n  ")};`,
-    );
-  }
-  out.push(`update public.bundles set active = false where slug not in (${bundles.map((x) => q(x.slug)).join(", ")});`, "", "-- Add-ons");
-
-  for (const a of addOns) {
-    out.push(
-      `insert into public.add_ons (id, name, description, price_cents, vat_rate, active)
-values (${q(a.id)}, ${q(a.name)}, ${q(a.description)}, ${n(a.priceCents)}, ${n(a.vatRate)}, true)
-on conflict (id) do update set name = excluded.name, description = excluded.description,
-  price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, active = true;`,
-      `delete from public.add_on_items where add_on_id = ${q(a.id)};`,
-    );
-    const comps = addOnComponents[a.id] ?? [];
-    if (comps.length) {
-      out.push(
-        `insert into public.add_on_items (add_on_id, product_id, quantity) values ${comps
-          .map((c) => `(${q(a.id)}, ${q(c.productId)}, ${n(c.quantity)})`)
-          .join(", ")};`,
-      );
-    }
-  }
-  out.push(`update public.add_ons set active = false where id not in (${addOns.map((a) => q(a.id)).join(", ")});`, "", "-- Abonnementen");
+  price_cents = excluded.price_cents, per_person_price_cents = excluded.per_person_price_cents,
+  min_persons = excluded.min_persons, max_persons = excluded.max_persons, default_persons = excluded.default_persons,
+  highlight = excluded.highlight, active = true;`,
+    // Inhoud van het pakket: alleen de regels van 'noodpakket' worden ververst (oude bundels blijven intact).
+    `delete from public.bundle_items where bundle_slug = ${q(PACKAGE_REF_ID)};`,
+    `insert into public.bundle_items (bundle_slug, product_id, quantity, per_person, per_household) values\n  ${items
+      .map((i) => `(${q(PACKAGE_REF_ID)}, ${q(i.productId)}, ${n(i.perHousehold + i.perPerson)}, ${n(i.perPerson)}, ${n(i.perHousehold)})`)
+      .join(",\n  ")};`,
+    "",
+    "-- Vervallen bundels (basis/lite/pro/max) en alle add-ons: inactief, niet verwijderen (oude orders verwijzen ernaar).",
+    `update public.bundles set active = false where slug <> ${q(PACKAGE_REF_ID)};`,
+    "update public.add_ons set active = false;",
+    "",
+    "-- Abonnementen",
+  );
 
   for (const plan of subscriptionPlans) {
     out.push(
@@ -93,5 +82,5 @@ const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.arg
 if (isMain) {
   const target = join(dirname(fileURLToPath(import.meta.url)), "seed.sql");
   writeFileSync(target, buildSeedSql());
-  console.log(`seed.sql geschreven: ${target} (${products.length} producten, ${bundles.length} pakketten, ${addOns.length} add-ons, ${subscriptionPlans.length} abonnementen)`);
+  console.log(`seed.sql geschreven: ${target} (${products.length} producten, 1 pakket met ${pkg.items.length} regels, ${subscriptionPlans.length} abonnementen)`);
 }

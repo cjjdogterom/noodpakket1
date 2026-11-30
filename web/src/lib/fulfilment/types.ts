@@ -16,13 +16,13 @@ export interface FulfilmentOrder {
     country: "NL" | "BE";
   };
   /**
-   * Geaggregeerde producten (SKU = product-id) die de deur uit moeten: pakketinhoud, add-on-inhoud
-   * én extra losse producten ("zelf bouwen") opgeteld per SKU.
+   * Geaggregeerde producten (SKU = product-id) die de deur uit moeten: de pakketinhoud voor het
+   * gekozen aantal personen (packageItems) plus de extra's (upsells), opgeteld per SKU.
    */
   items: Array<{ productId: string; quantity: number; isDangerousGoods: boolean; dangerousGoodsNote?: string }>;
   /** True als minstens één item gevaarlijke goederen bevat (vervoerder/LQ-afhandeling). */
   containsDangerousGoods: boolean;
-  /** Regels zonder eigen voorraad (bijv. add-on modules) en verzendnotities (handlingNotes) ter info voor de picker. */
+  /** Regels zonder voorraadcomponenten (alleen bij oude orders) en verzendnotities (handlingNotes) ter info voor de picker. */
   notes: string[];
 }
 

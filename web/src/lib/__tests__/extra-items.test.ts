@@ -1,21 +1,14 @@
-// "Zelf bouwen": extra losse producten bovenop een pakket (CheckoutRequest bundle-regel `extraItems`).
-// Alle bedragen worden uit src/data/catalog.ts afgeleid: geen hardcoded prijzen.
+// Extra's (upsells) bij het ene noodpakket: CheckoutRequest-regel { type: "package", persons, extraItems }.
+// Alle bedragen worden uit src/data/catalog.ts en package.json afgeleid: geen hardcoded prijzen.
 import { describe, expect, it, vi } from "vitest";
-import { addOns, bundles, products } from "@/data/catalog";
-import { addOnComponents, dangerousGoods, getCatalog, handlingNotes, nonAddableProductIds } from "@/lib/catalog";
+import { pkg, products } from "@/data/catalog";
+import { buildCatalog, dangerousGoods, getCatalog, handlingNotes, nonAddableProductIds, PACKAGE_REF_ID } from "@/lib/catalog";
 import { createCheckout, type CheckoutDeps } from "@/lib/checkout/create-checkout";
 import { vatFromGross } from "@/lib/money";
+import { packageItems, packagePriceCents } from "@/lib/package";
 import { processMolliePayment } from "@/lib/payments/process-payment";
-import {
-  buildQuote,
-  configureBundle,
-  EXCLUSION_CREDIT_FACTOR,
-  MAX_EXTRA_ITEM_LINES,
-  MAX_EXTRA_ITEM_QUANTITY,
-  MIN_BUNDLE_PRICE_FACTOR,
-  SHIPPING_CENTS,
-} from "@/lib/pricing/quote";
-import type { Bundle, ExtraItem } from "@/lib/types";
+import { buildQuote, MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, SHIPPING_CENTS } from "@/lib/pricing/quote";
+import type { ExtraItem } from "@/lib/types";
 import { parseCheckoutRequest } from "@/lib/validation/checkout";
 import { createOpenOrder, makeDeps, testCustomer } from "./fakes";
 
@@ -23,108 +16,52 @@ const catalog = getCatalog();
 const productById = new Map(products.map((p) => [p.id, p]));
 const product = (id: string) => productById.get(id)!;
 
-const basis = bundles[0];
-const top = bundles[bundles.length - 1];
-const inBundle = (b: Bundle, id: string) => b.items.some((i) => i.productId === id);
+const inPackage = (id: string) => pkg.items.some((i) => i.productId === id);
 const addable = products.filter((p) => !nonAddableProductIds.has(p.id) && p.priceCents > 0);
 
 // Kies producten dynamisch uit de catalogus.
-const extra9 = addable.find((p) => p.vatRate === 9 && !inBundle(basis, p.id))!;
-const extra21 = addable.find((p) => p.vatRate === 21 && !inBundle(basis, p.id))!;
-const alreadyInBasis = basis.items.find((i) => addable.some((p) => p.id === i.productId && p.optionalInConfigurator))!;
-const dangerousExtra = addable.find((p) => p.id in dangerousGoods && !inBundle(basis, p.id));
+const extra9 = addable.find((p) => p.vatRate === 9 && !inPackage(p.id))!;
+const extra21 = addable.find((p) => p.vatRate === 21 && !inPackage(p.id) && !(p.id in dangerousGoods) && !handlingNotes[p.id])!;
+/** Een product dat al in het pakket zit en per persoon meeschaalt (bijv. water). */
+const perPersonItem = pkg.items.find((i) => i.perPerson > 0 && addable.some((p) => p.id === i.productId))!;
+const dangerousExtra = addable.find((p) => p.id in dangerousGoods && !inPackage(p.id))!;
 
-const bundleLine = (b: Bundle, extraItems: ExtraItem[], excludeProductIds: string[] = [], quantity = 1) =>
-  ({ type: "bundle", slug: b.slug, quantity, excludeProductIds, extraItems }) as const;
-
-function optionalItems(b: Bundle) {
-  return b.items.filter((i) => product(i.productId).optionalInConfigurator);
-}
+const line = (persons: number, extraItems: ExtraItem[] = []) => ({ type: "package", persons, extraItems }) as const;
+/** Aantal van een product in het pakket bij `persons` personen (0 als het er niet in zit). */
+const contentQty = (persons: number, id: string) => packageItems(pkg, persons).find((i) => i.productId === id)?.quantity ?? 0;
 
 describe("catalogus-aannames voor deze tests", () => {
   it("heeft geschikte producten om mee te testen", () => {
     expect(extra9).toBeDefined();
     expect(extra21).toBeDefined();
-    expect(alreadyInBasis).toBeDefined();
+    expect(perPersonItem).toBeDefined();
+    expect(dangerousExtra).toBeDefined();
+    expect(inPackage("tas-noodpakket")).toBe(true);
   });
 });
 
-describe("extra items: prijs", () => {
-  it("telt losse prijs × aantal op bij de pakketprijs en noemt de regel 'op maat'", () => {
-    const quote = buildQuote(
-      { lines: [bundleLine(basis, [{ productId: extra9.id, quantity: 2 }, { productId: extra21.id, quantity: 1 }])] },
-      catalog,
-    );
-    const [bundleQuoteLine, ...extraLines] = quote.lines;
-    expect(bundleQuoteLine).toMatchObject({ lineType: "bundle", refId: basis.slug, name: `${basis.name} (op maat)` });
-    expect(bundleQuoteLine.unitPriceCents).toBe(basis.priceCents);
+describe("extra's: prijs en btw", () => {
+  it("telt losse prijs × aantal op bij de pakketprijs, elk extra als eigen regel", () => {
+    const quote = buildQuote({ lines: [line(2, [{ productId: extra9.id, quantity: 2 }, { productId: extra21.id, quantity: 1 }])] }, catalog);
+    const [packageQuoteLine, ...extraLines] = quote.lines;
+    const price = packagePriceCents(pkg, 2);
+    expect(packageQuoteLine).toMatchObject({ lineType: "bundle", refId: PACKAGE_REF_ID, name: `${pkg.name} (2 personen)`, unitPriceCents: price });
 
     const extrasTotal = extra9.priceCents * 2 + extra21.priceCents;
     expect(extraLines.map((l) => l.refId).sort()).toEqual([extra9.id, extra21.id].sort());
     for (const l of extraLines) {
       expect(l.lineType).toBe("product");
+      expect(l.name).toBe(`${product(l.refId).name} (extra bij ${pkg.name})`);
       expect(l.unitPriceCents).toBe(product(l.refId).priceCents);
       expect(l.totalCents).toBe(product(l.refId).priceCents * l.quantity);
     }
-    expect(quote.subtotalCents).toBe(basis.priceCents + extrasTotal);
-    expect(quote.totalCents).toBe(basis.priceCents + extrasTotal + SHIPPING_CENTS);
-
-    const configured = configureBundle(basis, [], catalog, [{ productId: extra9.id, quantity: 2 }, { productId: extra21.id, quantity: 1 }]);
-    expect(configured.totalUnitPriceCents).toBe(basis.priceCents + extrasTotal);
-    expect(configured.customized).toBe(true);
+    expect(quote.subtotalCents).toBe(price + extrasTotal);
+    expect(quote.totalCents).toBe(price + extrasTotal + SHIPPING_CENTS);
   });
 
-  it("noemt een pakket zonder weglaten of extra's gewoon bij de niveaunaam", () => {
-    const quote = buildQuote({ lines: [bundleLine(basis, [])] }, catalog);
-    expect(quote.lines).toHaveLength(1);
-    expect(quote.lines[0].name).toBe(basis.name);
-  });
-
-  it("vermenigvuldigt extra's met het aantal pakketten op de regel", () => {
-    const quote = buildQuote({ lines: [bundleLine(basis, [{ productId: extra21.id, quantity: 3 }], [], 2)] }, catalog);
-    const extraLine = quote.lines.find((l) => l.lineType === "product")!;
-    expect(extraLine.quantity).toBe(6);
-    expect(extraLine.totalCents).toBe(extra21.priceCents * 6);
-    expect(extraLine.components).toEqual([{ productId: extra21.id, quantity: 6 }]);
-    expect(quote.totalCents).toBe(basis.priceCents * 2 + extra21.priceCents * 6 + SHIPPING_CENTS);
-  });
-
-  it("rekent extra's van een product dat al in het pakket zit bovenop de pakketinhoud", () => {
-    const quote = buildQuote({ lines: [bundleLine(basis, [{ productId: alreadyInBasis.productId, quantity: 4 }])] }, catalog);
-    const p = product(alreadyInBasis.productId);
-    expect(quote.lines[0].unitPriceCents).toBe(basis.priceCents);
-    expect(quote.lines[0].components).toContainEqual({ productId: p.id, quantity: alreadyInBasis.quantity });
-    expect(quote.lines[1]).toMatchObject({ lineType: "product", refId: p.id, quantity: 4, totalCents: p.priceCents * 4 });
-    expect(quote.totalCents).toBe(basis.priceCents + p.priceCents * 4 + SHIPPING_CENTS);
-  });
-
-  it("past de 40%-ondergrens alleen op het pakketdeel toe; extra's komen er volledig bovenop", () => {
-    for (const b of bundles) {
-      const allOptional = optionalItems(b);
-      const minimum = Math.ceil(b.priceCents * MIN_BUNDLE_PRICE_FACTOR);
-      const deduction = Math.round(allOptional.reduce((s, i) => s + product(i.productId).priceCents * i.quantity, 0) * EXCLUSION_CREDIT_FACTOR);
-      const expectedBundlePart = Math.max(b.priceCents - deduction, minimum);
-      // Een extra dat niet is weggelaten: het eerste toevoegbare product dat niet optioneel in dit pakket zit.
-      const extra = addable.find((p) => !allOptional.some((i) => i.productId === p.id))!;
-      const quote = buildQuote(
-        { lines: [bundleLine(b, [{ productId: extra.id, quantity: 3 }], allOptional.map((i) => i.productId))] },
-        catalog,
-      );
-      expect(quote.lines[0].unitPriceCents).toBe(expectedBundlePart);
-      expect(quote.lines[0].unitPriceCents).toBeGreaterThanOrEqual(minimum);
-      expect(quote.totalCents).toBe(expectedBundlePart + extra.priceCents * 3 + SHIPPING_CENTS);
-    }
-  });
-});
-
-describe("extra items: btw", () => {
-  it("rekent extra's tegen het eigen btw-tarief van het product, het pakket zoals altijd", () => {
-    const plain = buildQuote({ lines: [bundleLine(basis, [])] }, catalog).lines[0];
-    const quote = buildQuote(
-      { lines: [bundleLine(basis, [{ productId: extra9.id, quantity: 2 }, { productId: extra21.id, quantity: 1 }])] },
-      catalog,
-    );
-    // Pakketregel: ongewijzigde splitsing.
+  it("rekent extra's tegen het eigen btw-tarief; de pakketregel blijft ongewijzigd", () => {
+    const plain = buildQuote({ lines: [line(2)] }, catalog).lines[0];
+    const quote = buildQuote({ lines: [line(2, [{ productId: extra9.id, quantity: 2 }, { productId: extra21.id, quantity: 1 }])] }, catalog);
     expect(quote.lines[0].gross9Cents).toBe(plain.gross9Cents);
     expect(quote.lines[0].gross21Cents).toBe(plain.gross21Cents);
 
@@ -137,88 +74,122 @@ describe("extra items: btw", () => {
     expect(quote.vat21Cents).toBe(vatFromGross(plain.gross21Cents + extra21.priceCents + SHIPPING_CENTS, 21));
     for (const l of quote.lines) expect(l.gross9Cents + l.gross21Cents).toBe(l.totalCents);
   });
+
+  it("rekent een extra van een product dat al in het pakket zit bovenop de pakketinhoud", () => {
+    const id = perPersonItem.productId;
+    const quote = buildQuote({ lines: [line(3, [{ productId: id, quantity: 4 }])] }, catalog);
+    expect(quote.lines[0].unitPriceCents).toBe(packagePriceCents(pkg, 3));
+    expect(quote.lines[0].components).toContainEqual({ productId: id, quantity: contentQty(3, id) });
+    expect(quote.lines[1]).toMatchObject({ lineType: "product", refId: id, quantity: 4, totalCents: product(id).priceCents * 4 });
+    expect(quote.totalCents).toBe(packagePriceCents(pkg, 3) + product(id).priceCents * 4 + SHIPPING_CENTS);
+  });
+
+  it("de upsells uit package.json zijn allemaal als extra te bestellen", () => {
+    for (const u of pkg.upsells) {
+      expect(productById.has(u.productId)).toBe(true);
+      const quote = buildQuote({ lines: [line(1, [{ productId: u.productId, quantity: 1 }])] }, catalog);
+      expect(quote.lines[1]).toMatchObject({ refId: u.productId, totalCents: product(u.productId).priceCents });
+    }
+  });
 });
 
-describe("extra items: samenvoegen en weigeren", () => {
-  it("voegt dubbele productIds samen bij de validatie en in de prijsberekening", () => {
+describe("extra's: samenvoegen en weigeren", () => {
+  it("voegt dubbele productIds samen, bij de validatie én in de prijsberekening", () => {
     const parsed = parseCheckoutRequest({
-      lines: [bundleLine(basis, [{ productId: extra21.id, quantity: 2 }, { productId: extra21.id, quantity: 3 }])],
+      lines: [line(2, [{ productId: extra21.id, quantity: 2 }, { productId: extra21.id, quantity: 3 }])],
       customer: testCustomer,
     });
     expect(parsed.success).toBe(true);
     if (!parsed.success) return;
-    const line = parsed.data.lines[0];
-    expect(line.type === "bundle" && line.extraItems).toEqual([{ productId: extra21.id, quantity: 5 }]);
+    const l = parsed.data.lines[0];
+    expect(l.type === "package" && l.extraItems).toEqual([{ productId: extra21.id, quantity: 5 }]);
 
     // Ook zonder validatie (direct buildQuote) wordt samengevoegd.
-    const dup = buildQuote({ lines: [bundleLine(basis, [{ productId: extra21.id, quantity: 2 }, { productId: extra21.id, quantity: 3 }])] }, catalog);
-    const single = buildQuote({ lines: [bundleLine(basis, [{ productId: extra21.id, quantity: 5 }])] }, catalog);
+    const dup = buildQuote({ lines: [line(2, [{ productId: extra21.id, quantity: 2 }, { productId: extra21.id, quantity: 3 }])] }, catalog);
+    const single = buildQuote({ lines: [line(2, [{ productId: extra21.id, quantity: 5 }])] }, catalog);
     expect(dup.lines).toEqual(single.lines);
-    expect(dup.lines.filter((l) => l.lineType === "product")).toHaveLength(1);
+    expect(dup.lines.filter((x) => x.lineType === "product")).toHaveLength(1);
+  });
+
+  it("weigert de opbergtas als extra (validatie én prijsberekening)", () => {
+    expect(nonAddableProductIds.has("tas-noodpakket")).toBe(true);
+    for (const id of nonAddableProductIds) {
+      const res = parseCheckoutRequest({ lines: [line(2, [{ productId: id, quantity: 1 }])], customer: testCustomer });
+      expect(res).toMatchObject({ success: false, issues: [{ path: "lines.0.extraItems.0.productId", message: "Dit product kun je niet los toevoegen." }] });
+      expect(() => buildQuote({ lines: [line(2, [{ productId: id, quantity: 1 }])] }, catalog)).toThrowError(
+        expect.objectContaining({ code: "PRODUCT_NOT_ADDABLE" }),
+      );
+    }
+  });
+
+  it("weigert elk product met prijs 0 als extra", () => {
+    const free = { ...extra21, id: "gratis-test", priceCents: 0 };
+    const custom = buildCatalog({ products: [...products, free], pkg, plans: [] });
+    expect(() => buildQuote({ lines: [line(1, [{ productId: free.id, quantity: 1 }])] }, custom)).toThrowError(
+      expect.objectContaining({ code: "PRODUCT_NOT_ADDABLE" }),
+    );
   });
 
   it("weigert meer dan het maximum per product, ook als dat pas na samenvoegen blijkt", () => {
     const half = Math.ceil((MAX_EXTRA_ITEM_QUANTITY + 1) / 2);
     const res = parseCheckoutRequest({
-      lines: [bundleLine(basis, [{ productId: extra21.id, quantity: half }, { productId: extra21.id, quantity: half }])],
+      lines: [line(2, [{ productId: extra21.id, quantity: half }, { productId: extra21.id, quantity: half }])],
       customer: testCustomer,
     });
     expect(res.success).toBe(false);
     expect(!res.success && res.issues[0].path).toBe("lines.0.extraItems.0.quantity");
-    expect(() => buildQuote({ lines: [bundleLine(basis, [{ productId: extra21.id, quantity: MAX_EXTRA_ITEM_QUANTITY + 1 }])] }, catalog)).toThrowError(
+    expect(() => buildQuote({ lines: [line(2, [{ productId: extra21.id, quantity: MAX_EXTRA_ITEM_QUANTITY + 1 }])] }, catalog)).toThrowError(
       expect.objectContaining({ code: "INVALID_QUANTITY" }),
     );
   });
 
-  it("valideert aantallen, aantal regels en bestaande producten", () => {
-    const parse = (extraItems: unknown) => parseCheckoutRequest({ lines: [{ type: "bundle", slug: basis.slug, quantity: 1, excludeProductIds: [], extraItems }], customer: testCustomer });
+  it("valideert aantallen (1–50), aantal regels (max 30) en bestaande producten", () => {
+    const parse = (extraItems: unknown) => parseCheckoutRequest({ lines: [{ type: "package", persons: 2, extraItems }], customer: testCustomer });
+    expect(MAX_EXTRA_ITEM_QUANTITY).toBe(50);
+    expect(MAX_EXTRA_ITEM_LINES).toBe(30);
     expect(parse([{ productId: extra21.id, quantity: MAX_EXTRA_ITEM_QUANTITY }]).success).toBe(true);
     expect(parse([{ productId: extra21.id, quantity: 0 }]).success).toBe(false);
     expect(parse([{ productId: extra21.id, quantity: 1.5 }]).success).toBe(false);
     expect(parse([{ productId: extra21.id, quantity: MAX_EXTRA_ITEM_QUANTITY + 1 }]).success).toBe(false);
     expect(parse([{ productId: "bestaat-niet", quantity: 1 }])).toMatchObject({ success: false, issues: [{ path: "lines.0.extraItems.0.productId" }] });
     expect(parse(Array.from({ length: MAX_EXTRA_ITEM_LINES + 1 }, () => ({ productId: extra21.id, quantity: 1 }))).success).toBe(false);
-    // extraItems is optioneel; zonder veld wordt het een lege lijst.
-    const without = parseCheckoutRequest({ lines: [{ type: "bundle", slug: basis.slug, quantity: 1, excludeProductIds: [] }], customer: testCustomer });
-    expect(without.success && without.data.lines[0].type === "bundle" && without.data.lines[0].extraItems).toEqual([]);
-  });
-
-  it("weigert de opbergtas als extra (validatie én prijsberekening)", () => {
-    for (const id of nonAddableProductIds) {
-      const res = parseCheckoutRequest({ lines: [bundleLine(basis, [{ productId: id, quantity: 1 }])], customer: testCustomer });
-      expect(res).toMatchObject({ success: false, issues: [{ path: "lines.0.extraItems.0.productId" }] });
-      expect(() => buildQuote({ lines: [bundleLine(basis, [{ productId: id, quantity: 1 }])] }, catalog)).toThrowError(
-        expect.objectContaining({ code: "PRODUCT_NOT_ADDABLE" }),
-      );
-    }
-    expect(nonAddableProductIds.has("tas-noodpakket")).toBe(true);
-  });
-
-  it("weigert een product dat tegelijk is uitgevinkt en als extra is toegevoegd (400 via PricingError)", () => {
-    const id = optionalItems(basis)[0].productId;
-    expect(() => buildQuote({ lines: [bundleLine(basis, [{ productId: id, quantity: 1 }], [id])] }, catalog)).toThrowError(
-      expect.objectContaining({ code: "PRODUCT_EXCLUDED_AND_EXTRA" }),
-    );
-  });
-
-  it("weigert onbekende producten in de prijsberekening", () => {
-    expect(() => buildQuote({ lines: [bundleLine(basis, [{ productId: "bestaat-niet", quantity: 1 }])] }, catalog)).toThrowError(
+    expect(() => buildQuote({ lines: [line(2, [{ productId: "bestaat-niet", quantity: 1 }])] }, catalog)).toThrowError(
       expect.objectContaining({ code: "UNKNOWN_PRODUCT" }),
     );
+    // extraItems is optioneel; zonder veld wordt het een lege lijst.
+    const without = parseCheckoutRequest({ lines: [{ type: "package", persons: 2 }], customer: testCustomer });
+    expect(without.success && without.data.lines[0].type === "package" && without.data.lines[0].extraItems).toEqual([]);
   });
 
-  it("accepteert alleen de nieuwe niveau-slugs", () => {
-    for (const b of bundles) {
-      expect(parseCheckoutRequest({ lines: [bundleLine(b, [])], customer: testCustomer }).success).toBe(true);
-    }
-    for (const old of ["basis-72", "gezin-72", "zonder-stroom-gas", "thuisblijf-7-dagen"]) {
-      expect(parseCheckoutRequest({ lines: [{ type: "bundle", slug: old, quantity: 1, excludeProductIds: [] }], customer: testCustomer }).success).toBe(false);
-    }
+  it("weigert een bestelling met alleen extra's (zonder pakket)", () => {
+    const extras = [{ productId: extra21.id, quantity: 1 }];
+    // Een losse extra-regel bestaat niet in het contract.
+    expect(parseCheckoutRequest({ lines: [{ type: "product", productId: extra21.id, quantity: 1 }], customer: testCustomer }).success).toBe(false);
+    // Een pakketregel zonder (geldig) aantal personen, als "alleen extra's"-truc.
+    expect(parseCheckoutRequest({ lines: [{ type: "package", extraItems: extras }], customer: testCustomer })).toMatchObject({
+      success: false,
+      issues: [{ path: "lines.0.persons" }],
+    });
+    expect(parseCheckoutRequest({ lines: [{ type: "package", persons: 0, extraItems: extras }], customer: testCustomer }).success).toBe(false);
+    expect(() => buildQuote({ lines: [line(0, extras)] }, catalog)).toThrowError(expect.objectContaining({ code: "INVALID_PERSONS" }));
   });
 });
 
-describe("extra items: orderregels, voorraad en fulfilment", () => {
-  function checkoutDeps() {
+describe("orderregels, voorraad (FEFO) en fulfilment bij 3 personen", () => {
+  const persons = 3;
+  const extras = [
+    { productId: perPersonItem.productId, quantity: 2 },
+    { productId: dangerousExtra.id, quantity: 1 },
+    { productId: extra9.id, quantity: 2 },
+  ];
+  /** Verwachte afboeking: packageItems(pkg, 3) plus de extra's, opgeteld per product. */
+  function expectedComponents() {
+    const totals: Record<string, number> = {};
+    for (const c of [...packageItems(pkg, persons), ...extras]) totals[c.productId] = (totals[c.productId] ?? 0) + c.quantity;
+    return totals;
+  }
+
+  it("zet het pakket en elke extra als eigen orderregel in de order", async () => {
     const ctx = makeDeps();
     const deps: CheckoutDeps = {
       store: ctx.store,
@@ -228,77 +199,69 @@ describe("extra items: orderregels, voorraad en fulfilment", () => {
       siteName: "Testwinkel",
       lookupDiscount: vi.fn(async () => null),
     };
-    return { ...ctx, checkoutDeps: deps };
-  }
-
-  it("zet extra's als eigen orderregels in de order, met voorraadcomponent", async () => {
-    const ctx = checkoutDeps();
-    const parsed = parseCheckoutRequest({
-      lines: [bundleLine(top, [{ productId: extra9.id, quantity: 2 }, { productId: alreadyInBasis.productId, quantity: 1 }])],
-      customer: testCustomer,
-    });
+    const parsed = parseCheckoutRequest({ lines: [line(persons, extras)], customer: testCustomer });
     expect(parsed.success).toBe(true);
     if (!parsed.success) return;
-    const res = await createCheckout(parsed.data, ctx.checkoutDeps);
+    const res = await createCheckout(parsed.data, deps);
     const order = (await ctx.store.getOrder(res.orderId))!;
 
-    expect(order.items[0]).toMatchObject({ lineType: "bundle", refId: top.slug, name: `${top.name} (op maat)` });
-    const extras = order.items.filter((i) => i.lineType === "product");
-    expect(extras.map((i) => [i.refId, i.quantity])).toEqual(
-      expect.arrayContaining([
-        [extra9.id, 2],
-        [alreadyInBasis.productId, 1],
-      ]),
-    );
-    for (const e of extras) expect(e.components).toEqual([{ productId: e.refId, quantity: e.quantity }]);
-    expect(order.totalCents).toBe(buildQuote(parsed.data, catalog).totalCents);
-    expect(ctx.gateway.createPayment.mock.calls[0][0].amountCents).toBe(order.totalCents);
+    expect(order.items).toHaveLength(1 + extras.length);
+    expect(order.items[0]).toMatchObject({
+      lineType: "bundle",
+      refId: PACKAGE_REF_ID,
+      name: `${pkg.name} (3 personen)`,
+      quantity: 1,
+      unitPriceCents: packagePriceCents(pkg, persons),
+      totalCents: packagePriceCents(pkg, persons),
+      excludedProductIds: [],
+      components: packageItems(pkg, persons),
+    });
+    const extraRows = order.items.slice(1);
+    expect(extraRows.every((i) => i.lineType === "product")).toBe(true);
+    expect(extraRows.map((i) => [i.refId, i.quantity]).sort()).toEqual(extras.map((e) => [e.productId, e.quantity]).sort());
+    for (const e of extraRows) {
+      expect(e.components).toEqual([{ productId: e.refId, quantity: e.quantity }]);
+      expect(e.totalCents).toBe(product(e.refId).priceCents * e.quantity);
+    }
+    const expectedTotal = packagePriceCents(pkg, persons) + extras.reduce((s, e) => s + product(e.productId).priceCents * e.quantity, 0) + SHIPPING_CENTS;
+    expect(order.totalCents).toBe(expectedTotal);
+    expect(ctx.gateway.createPayment.mock.calls[0][0].amountCents).toBe(expectedTotal);
   });
 
-  it("boekt extra's af (FEFO-invoer) en stuurt ze met de gevaarlijke-goederenvlag naar fulfilment", async () => {
+  it("boekt pakketinhoud + extra's af (FEFO-invoer) en stuurt dezelfde aantallen naar fulfilment", async () => {
     const ctx = makeDeps();
-    const dg = dangerousExtra ?? extra21;
-    const extras = [
-      { productId: alreadyInBasis.productId, quantity: 2 },
-      { productId: dg.id, quantity: 1 },
-    ];
-    const { order, paymentId } = await createOpenOrder(ctx, [bundleLine(basis, extras)]);
+    const { order, paymentId } = await createOpenOrder(ctx, [line(persons, extras)]);
     ctx.gateway.setStatus(paymentId, { status: "paid" });
     await processMolliePayment(paymentId, ctx.deps);
 
-    // Voorraad: pakketinhoud + extra's opgeteld per product.
-    const deducted = ctx.store.deductedComponents.get(order.id)!;
-    expect(deducted[alreadyInBasis.productId]).toBe(alreadyInBasis.quantity + 2);
-    expect(deducted[dg.id]).toBe((basis.items.find((i) => i.productId === dg.id)?.quantity ?? 0) + 1);
+    const expected = expectedComponents();
+    // Product dat al in het pakket zit: inhoud bij 3 personen + 2 extra.
+    expect(expected[perPersonItem.productId]).toBe(perPersonItem.perHousehold + perPersonItem.perPerson * persons + 2);
+    expect(ctx.store.deductedComponents.get(order.id)).toEqual(expected);
 
-    // Fulfilment: zelfde aggregatie, met vlag voor gevaarlijke goederen.
     const shipment = ctx.fulfilment.createShipment.mock.calls[0][0];
-    expect(shipment.items.find((i) => i.productId === alreadyInBasis.productId)?.quantity).toBe(alreadyInBasis.quantity + 2);
-    const dgItem = shipment.items.find((i) => i.productId === dg.id)!;
-    expect(dgItem.isDangerousGoods).toBe(dg.id in dangerousGoods);
-    if (dangerousExtra) expect(shipment.containsDangerousGoods).toBe(true);
+    expect(Object.fromEntries(shipment.items.map((i) => [i.productId, i.quantity]))).toEqual(expected);
+    expect(shipment.items.find((i) => i.productId === dangerousExtra.id)?.isDangerousGoods).toBe(true);
+    expect(shipment.containsDangerousGoods).toBe(true);
     expect(shipment.notes).toEqual([]);
+  });
+
+  it("geeft de verzendnotitie van het gasstel mee als het als extra besteld wordt, zonder gevaarlijke-goederenvlag", async () => {
+    const ctx = makeDeps();
+    const { paymentId } = await createOpenOrder(ctx, [line(2, [{ productId: "kooktoestel-cartouche", quantity: 1 }])]);
+    ctx.gateway.setStatus(paymentId, { status: "paid" });
+    await processMolliePayment(paymentId, ctx.deps);
+    const shipment = ctx.fulfilment.createShipment.mock.calls[0][0];
+    expect(shipment.items.find((i) => i.productId === "kooktoestel-cartouche")?.isDangerousGoods).toBe(false);
+    expect(shipment.notes).toContain(`kooktoestel-cartouche: ${handlingNotes["kooktoestel-cartouche"]}`);
   });
 });
 
 describe("catalogus-koppelingen backend", () => {
-  it("add-on extra-persoon verbruikt water, noodrantsoenen en een nooddeken", () => {
-    expect(addOns.some((a) => a.id === "extra-persoon")).toBe(true);
-    expect(addOnComponents["extra-persoon"]).toEqual([
-      { productId: "water-pakje-500", quantity: 6 },
-      { productId: "noodrantsoen-3600", quantity: 2 },
-      { productId: "nooddeken", quantity: 1 },
-    ]);
-    const quote = buildQuote({ lines: [{ type: "addon", id: "extra-persoon", quantity: 2 }] }, catalog);
-    expect(quote.lines[0].components).toEqual(addOnComponents["extra-persoon"].map((c) => ({ ...c, quantity: c.quantity * 2 })));
-  });
-
-  it("verwijst alleen naar bestaande producten en add-ons", () => {
-    for (const [addOnId, comps] of Object.entries(addOnComponents)) {
-      expect(addOns.some((a) => a.id === addOnId)).toBe(true);
-      for (const c of comps) expect(productById.has(c.productId)).toBe(true);
-    }
+  it("verwijst alleen naar bestaande producten", () => {
+    for (const i of pkg.items) expect(productById.has(i.productId)).toBe(true);
     for (const id of Object.keys(dangerousGoods)) expect(productById.has(id)).toBe(true);
+    for (const id of Object.keys(handlingNotes)) expect(productById.has(id)).toBe(true);
     for (const id of nonAddableProductIds) expect(productById.has(id)).toBe(true);
   });
 
@@ -310,33 +273,10 @@ describe("catalogus-koppelingen backend", () => {
       "powerbank-10000",
       "powerbank-solar-20000",
     ]);
-    const safe = [
-      "led-lantaarn",
-      "brandblusdeken",
-      "jerrycan-10l",
-      "fleece-deken",
-      "batterijen-set",
-      "slaapzak",
-      "waterketel",
-      "thermosfles",
-      "kooktoestel-cartouche",
-    ];
-    for (const id of safe) {
+    for (const id of ["led-lantaarn", "brandblusdeken", "jerrycan-10l", "fleece-deken", "batterijen-set", "slaapzak", "waterketel", "thermosfles", "kooktoestel-cartouche"]) {
       expect(productById.has(id)).toBe(true);
       expect(id in dangerousGoods).toBe(false);
     }
     expect(handlingNotes["kooktoestel-cartouche"]).toMatch(/gascassettes niet meesturen/i);
-    for (const id of Object.keys(handlingNotes)) expect(productById.has(id)).toBe(true);
-  });
-
-  it("geeft de verzendnotitie van het gasstel mee aan fulfilment, zonder gevaarlijke-goederenvlag", async () => {
-    const ctx = makeDeps();
-    const withStove = bundles.find((b) => inBundle(b, "kooktoestel-cartouche"))!;
-    const { paymentId } = await createOpenOrder(ctx, [bundleLine(withStove, [])]);
-    ctx.gateway.setStatus(paymentId, { status: "paid" });
-    await processMolliePayment(paymentId, ctx.deps);
-    const shipment = ctx.fulfilment.createShipment.mock.calls[0][0];
-    expect(shipment.items.find((i) => i.productId === "kooktoestel-cartouche")?.isDangerousGoods).toBe(false);
-    expect(shipment.notes).toContain(`kooktoestel-cartouche: ${handlingNotes["kooktoestel-cartouche"]}`);
   });
 });

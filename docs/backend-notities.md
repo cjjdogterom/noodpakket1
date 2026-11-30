@@ -8,7 +8,7 @@ Deze stappen vullen `docs/setup.md` aan. Per stap staat wat je waar invult of co
 
 1. **Zet de database eerst op een testproject.**
    - Waar: Supabase, nieuw project (zie `docs/setup.md` stap 1).
-   - Wat: draai de migratie `web/supabase/migrations/20261130000001_schema.sql` en daarna de seed.
+   - Wat: draai de migraties `web/supabase/migrations/20261130000001_schema.sql` en `20261130000002_package.sql` (in die volgorde) en daarna de seed.
    - Waarom: de functies voor voorraad (FEFO) en de vervolgstappen zijn nog nooit op een echte database getest.
 2. **Controleer de vlag "gevaarlijke goederen" per product.**
    - Waar: in de admin, pagina `/admin/voorraad`.
@@ -62,8 +62,9 @@ Deze stappen vullen `docs/setup.md` aan. Per stap staat wat je waar invult of co
 | Pad | Wat staat erin |
 |---|---|
 | `web/supabase/migrations/20261130000001_schema.sql` | Het volledige databaseschema, de beveiliging (RLS) en de SQL-functies. |
-| `web/supabase/seed.ts` → `seed.sql` | Het script dat de seed maakt uit `src/data/catalog.ts` (via `npm run seed`). |
-| `web/src/lib/pricing/quote.ts` | De prijsberekening op de server: configurator, btw-splitsing en korting. |
+| `web/supabase/migrations/20261130000002_package.sql` | Kleine aanvulling voor het ene pakket: prijs per persoon en personenbereik in `bundles`, `per_person`/`per_household` in `bundle_items`. Alleen nieuwe kolommen. |
+| `web/supabase/seed.ts` → `seed.sql` | Het script dat de seed maakt uit `src/data/catalog.ts` en `src/data/package.json` (via `npm run seed`). |
+| `web/src/lib/pricing/quote.ts` | De prijsberekening op de server: pakket per aantal personen, extra's, btw-splitsing en korting. Rekent met `src/lib/package.ts`, net als de website. |
 | `web/src/lib/payments/` | Betalingen: `gateway.ts` (algemene betaalkoppeling), `mollie.ts` (Mollie-adapter), `process-payment.ts` (verwerkt de webhook), `post-payment.ts` (vervolgstappen na betaling). |
 | `web/src/lib/orders/` | Opslag van bestellingen: `store.ts` (algemene koppeling), `supabase-store.ts` (echte database), `memory-store.ts` (alleen voor tests). |
 | `web/src/lib/checkout/create-checkout.ts` | Regelt het afrekenen van begin tot eind. |
@@ -95,14 +96,10 @@ De gedeelde gegevenstypes zijn toegevoegd aan `src/lib/types.ts` zonder bestaand
 **In gewone taal:** de prijs die de klant ziet, is precies de prijs die hij betaalt. De server rekent alles opnieuw uit, zodat niemand met de prijs kan knoeien.
 
 - **Eén bron voor prijzen.** De prijzen komen uit `src/data/catalog.ts`. De voorkant van de site gebruikt dezelfde bron. Zo is de getoonde prijs altijd de afgerekende prijs. De database wordt hieruit gevuld voor voorraad en admin. Wil je prijzen ooit in de database beheren, dan moeten voorkant en backend tegelijk worden omgezet.
-- **Configurator ("Heb je al?").** Als de klant artikelen weglaat die hij al heeft, wordt de prijs:
-  - pakketprijs − (som van losse prijs × aantal in het pakket, voor alle weggelaten producten) × 0,85;
-  - met als ondergrens `ceil(0,4 × pakketprijs)`. Dat is 40% van de pakketprijs, naar boven afgerond.
-  - Een product met `optionalInConfigurator=false` mag niet weg. Probeert iemand dat toch, dan volgt een 400-fout (`PRODUCT_NOT_OPTIONAL`).
-  - Extra producten toevoegen ("zelf bouwen") komt bovenop deze prijs. Zie hoofdstuk 3a.
+- **Pakket en extra's.** Zie hoofdstuk 3a.
 - **Btw per regel.**
   - Een pakketprijs wordt verdeeld over 9% en 21% btw, naar verhouding van de losse prijzen van de inhoud. Dat gebeurt met de grootste-rest-methode, zodat er geen cent verloren gaat bij het afronden.
-  - Add-ons (extra modules) gebruiken hun eigen btw-tarief.
+  - Extra's (upsells) gebruiken het btw-tarief van het product zelf.
   - Het abonnement valt onder 21%.
   - Korting geldt alleen voor goederen en wordt naar verhouding over de btw-tarieven verdeeld.
   - Verzending: `SHIPPING_CENTS = 0`, dus gratis. Aanpassen gebeurt in `quote.ts`.
@@ -111,32 +108,33 @@ De gedeelde gegevenstypes zijn toegevoegd aan `src/lib/types.ts` zonder bestaand
   - De eerste termijn zit in de eerste betaling (`sequenceType: first` + een Mollie-klant).
   - Na de betaling maakt de webhook het Mollie-abonnement (subscription) aan, met als startdatum (`startDate`) de betaaldatum plus de looptijd van één termijn.
 
-## 3a. Niveaus en zelf bouwen
+## 3a. Eén pakket, personen en extra's
 
-**In gewone taal:** er zijn vier pakketten: Basis, Lite, Pro en Max. Elk pakket is voor 2 personen en 72 uur, en elk niveau bevat alles van het vorige. Een klant kan bij elk niveau dingen weghalen die hij al heeft, én losse producten toevoegen. Wat hij toevoegt, betaalt hij tegen de losse prijs. Op de bestelling, de factuur en de pakbon staat elk extra product als eigen regel, zodat de voorraad en de verzending kloppen.
+**In gewone taal:** er is nog maar één noodpakket. De klant kiest voor hoeveel personen (1 tot en met 10); de inhoud en de prijs groeien mee. Bij de kassa kan hij losse extra's toevoegen tegen de losse prijs. Op de bestelling, de factuur en de pakbon staat het pakket als één regel, bijv. "Noodpakket thuis (3 personen)", en elk extra product als eigen regel eronder.
 
-- **Niveaus.** De slugs zijn `basis`, `lite`, `pro` en `max`. De oude slugs (`basis-72`, `gezin-72`, `zonder-stroom-gas`, `thuisblijf-7-dagen`) worden geweigerd met een 400-fout.
-- **Meer personen.** Daarvoor is de add-on `extra-persoon` (€ 29,95, 9% btw). Voor voorraad en verzending bevat die 6 × water-pakje-500, 2 × noodrantsoen-3600 en 1 × nooddeken.
-- **Prijs van een samengesteld pakket:**
-  - pakketdeel = pakketprijs − (som van losse prijs × aantal van de weggelaten producten) × 0,85;
-  - het pakketdeel wordt nooit lager dan 40% van de pakketprijs;
-  - daar komt bij: losse prijs × aantal van elk extra product. De 40%-ondergrens geldt dus alleen voor het pakketdeel.
-- **Wat mag als extra?**
-  - Elk bestaand product, behalve de opbergtas (`tas-noodpakket`).
-  - Ook een product dat al in het pakket zit. Die stuks komen er dan bovenop.
-  - Niet een product dat de klant in hetzelfde pakket heeft weggehaald. Dat geeft een 400-fout.
-  - Maximaal 30 verschillende producten per pakketregel, en per product 1 t/m 50 stuks.
-  - Staat hetzelfde product twee keer in de lijst, dan telt de server de aantallen op.
-- **Aantallen gelden per pakket.** Bestelt iemand 2 × hetzelfde samengestelde pakket, dan krijgt hij ook de extra's twee keer.
-- **Btw.** Het pakketdeel wordt verdeeld zoals altijd (naar verhouding van de inhoud). Elk extra product krijgt het btw-tarief van het product zelf.
-- **Naam op de bestelling.** Is er iets weggehaald of toegevoegd, dan heet de pakketregel "{Niveau} (op maat)", bijv. "Pro (op maat)". Elk extra product staat er direct onder als eigen regel (`line_type = 'product'`), met de naam "{product} (extra bij {Niveau})".
-- **Voorraad en verzending.** De voorraadafboeking (FEFO) en de fulfilment-opdracht tellen per product alle regels bij elkaar op: pakketinhoud, add-ons en extra's. De vlag voor gevaarlijke goederen gaat dus ook mee voor extra's, bijv. een extra powerbank.
-- **Gevaarlijke goederen in het nieuwe assortiment.**
-  - Gevaarlijk: aansteker, powerbank 10.000, solar-powerbank 20.000, powerstation 300 Wh (vervoerder moet bevestigen), noodradio en CO-melder (controleren).
-  - Niet gevaarlijk: o.a. lantaarn, batterijen-set (alkaline), zonnepaneel, jerrycan, dekens, slaapzak, blusdeken, ketel en thermosfles.
-  - Het mobiele gasstel is zelf geen gevaarlijk goed, omdat het zonder gascassettes geleverd wordt. Het heeft de notitie "Gascassettes niet meesturen". Die staat in de database en komt als notitie op de fulfilment-opdracht.
-- **Vervallen producten en pakketten.** De seed zet producten, pakketten en add-ons die niet meer in de catalogus staan op `active = false`. Ze worden niet verwijderd, omdat oude bestellingen ernaar kunnen verwijzen. Een aparte migratie is daarvoor niet nodig.
-- **Foutmeldingen voor de website.** Bij een fout in de gegevens geeft `POST /api/checkout` een 400 met `{ error: "Controleer je gegevens.", details: [{ path, message }] }`, bijv. `path: "lines.0.extraItems.0.productId"`. Bij een fout in de prijsregels: 400 met `{ error: "<uitleg>", details: { code } }`. De codes voor zelf bouwen zijn `PRODUCT_EXCLUDED_AND_EXTRA`, `PRODUCT_NOT_ADDABLE`, `UNKNOWN_PRODUCT`, `INVALID_QUANTITY` en `TOO_MANY_EXTRAS`.
+- **Bron.** Samenstelling en prijzen staan in `src/data/package.json` (beheer: `/admin/pakket`). Backend en website rekenen allebei met `packageItems()` en `packagePriceCents()` uit `src/lib/package.ts`, dus getoonde prijs = afgerekende prijs.
+- **Bestelling (`POST /api/checkout`).** `lines` bevat precies één `{ type: "package", persons, extraItems? }` en hooguit één `{ type: "subscription", plan }`.
+  - Geen pakketregel (alleen extra's of alleen een abonnement) = 400. Twee pakketregels of twee abonnementen = 400.
+  - De oude regels `bundle` en `addon` bestaan niet meer en geven een 400.
+- **Prijs.**
+  - Pakket = basisprijs (1 persoon) + (personen − 1) × prijs per extra persoon.
+  - `persons` moet een heel getal van 1 tot en met `pkg.maxPersons` (10) zijn. De server rondt niet af en begrenst niet stil: 0, 11, 2,5 of "3" geven een 400.
+  - Btw: de pakketprijs wordt over 9% en 21% verdeeld naar verhouding van de losse prijzen van de inhoud bij dát aantal personen (grootste-rest-methode). Meer personen betekent dus een iets groter 9%-deel (water en eten zijn per persoon).
+- **Extra's.**
+  - Elk product mag, behalve de opbergtas (`tas-noodpakket`) en producten met prijs 0.
+  - 1 tot en met 50 stuks per product, maximaal 30 regels. Dubbele productIds worden samengevoegd (aantallen opgeteld; boven 50 samen = 400).
+  - Een extra van een product dat al in het pakket zit, komt er bovenop.
+  - Prijs = losse prijs × aantal, met het btw-tarief van het product. Korting geldt voor pakket én extra's, niet voor het abonnement.
+- **Orderregels.**
+  - Pakket: `line_type = 'bundle'`, `ref_id = 'noodpakket'`, aantal 1, naam "{pakketnaam} ({n} personen)" (bij 1: "1 persoon"). De waarde `bundle` is bewust gebleven, zodat het bestaande schema zonder migratie werkt.
+  - Extra: `line_type = 'product'`, `ref_id` = product-id, naam "{product} (extra bij {pakketnaam})".
+  - `excluded_product_ids` is bij nieuwe orders altijd leeg ("heb je al" bestaat niet meer).
+- **Voorraad en verzending.** De pakketregel krijgt als componenten `packageItems(pkg, personen)`, elke extra zichzelf. FEFO-afboeking en de fulfilment-opdracht tellen per product alle regels op, inclusief de vlag voor gevaarlijke goederen en de notitie "Gascassettes niet meesturen" als het gasstel als extra wordt besteld.
+- **Database.** Het pakket is één rij `noodpakket` in `bundles` (prijs voor 1 persoon in `price_cents`, plus `per_person_price_cents`, `min/max/default_persons`); de inhoud staat in `bundle_items` met `per_person` en `per_household`. Daarvoor is migratie `20261130000002_package.sql` nodig (alleen nieuwe kolommen). De seed zet de oude bundels (basis, lite, pro, max) en alle add-ons op `active = false`; er wordt niets verwijderd, omdat oude bestellingen ernaar verwijzen. De checkout zelf leest niets uit deze tabellen en werkt ook zonder de nieuwe migratie.
+- **Foutmeldingen voor de website.**
+  - Fout in de gegevens: 400 met `{ error: "Controleer je gegevens.", details: [{ path, message }] }`, bijv. `path: "lines.0.persons"` of `"lines.0.extraItems.0.productId"`.
+  - Fout in de samenstelling: 400 met `{ error: "<uitleg>", details: { code } }`. Codes: `PACKAGE_REQUIRED`, `MULTIPLE_PACKAGES`, `MULTIPLE_SUBSCRIPTIONS`, `INVALID_PERSONS`, `PRODUCT_NOT_ADDABLE`, `UNKNOWN_PRODUCT`, `INVALID_QUANTITY`, `TOO_MANY_EXTRAS`, `UNKNOWN_PLAN`, `UNKNOWN_LINE_TYPE`, `EMPTY_ORDER`.
+  - Deze 400's komen altijd vóór er iets in de database of bij Mollie gebeurt, ook als die nog niet zijn ingesteld.
 
 ## 4. Dubbele verwerking voorkomen (idempotentie)
 
@@ -171,10 +169,7 @@ De gedeelde gegevenstypes zijn toegevoegd aan `src/lib/types.ts` zonder bestaand
   - Bij elke fulfilment-opdracht gaat per artikel `isDangerousGoods` mee, en voor de hele zending `containsDangerousGoods`.
   - Nu gemarkeerd: aansteker, powerbank 10.000, solar-powerbank 20.000, powerstation 300 Wh, noodradio (Li-ion-accu) en CO-melder. **Controleer de CO-melder bij de leverancier en het powerstation bij de vervoerder.**
   - Verzendnotities voor producten die níet gevaarlijk zijn, staan in `handlingNotes` (nu alleen het gasstel: "Gascassettes niet meesturen"). De seed zet die tekst in `dangerous_goods_note`, met de vlag uit.
-- **Voorraad voor add-ons.**
-  - Vastgelegd in `addOnComponents` in `src/lib/catalog/index.ts`.
-  - `extra-persoon` gebruikt 6 × water-pakje-500, 2 × noodrantsoen-3600 en 1 × nooddeken.
-  - De modules huisdier, baby en medicijn hebben nog geen voorraadproduct. Ze komen als notitie op de fulfilment-opdracht.
+- **Voorraad voor het pakket.** De inhoud per aantal personen komt uit `package.json` via `packageItems()`; zie hoofdstuk 3a. Add-ons bestaan niet meer (`add_ons` en `add_on_items` blijven alleen voor oude bestellingen).
 
 ## 6. Automatische taken (cron-logica)
 
@@ -201,9 +196,9 @@ De gedeelde gegevenstypes zijn toegevoegd aan `src/lib/types.ts` zonder bestaand
 
 **In gewone taal:** er zijn automatische controles die nagaan of prijzen, afrekenen en betalingen goed werken. Daarvoor zijn geen echte sleutels of internet nodig.
 
-- De tests staan in `src/lib/__tests__/`: `pricing.test.ts`, `checkout.test.ts`, `webhook.test.ts`, `extra-items.test.ts` (zelf bouwen, gevaarlijke goederen, add-on extra persoon) en `dates.test.ts`.
+- De tests staan in `src/lib/__tests__/`: `pricing.test.ts` (prijs per aantal personen, btw-splitsing, korting), `extra-items.test.ts` (extra's, orderregels, FEFO en fulfilment bij 3 personen, gevaarlijke goederen), `checkout.test.ts`, `checkout-route.test.ts` (exacte 400-antwoorden van `POST /api/checkout`), `webhook.test.ts` en `dates.test.ts`. `supabase/seed.test.ts` controleert de seed.
 - Ze gebruiken een nagebootste Mollie (`fakes.ts`) en `MemoryOrderStore` (opslag in het geheugen in plaats van de database).
-- Verwachte bedragen worden altijd uit `catalog.ts` berekend en nooit vast in de test gezet. Een prijswijziging breekt de tests dus niet.
+- Verwachte bedragen worden altijd uit `catalog.ts` en `package.json` berekend en nooit vast in de test gezet. Een prijswijziging breekt de tests dus niet.
 
 ## 8. Nog te doen en bekende beperkingen
 

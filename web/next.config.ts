@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Er is één noodpakket (opzet 30-11-2026). Oude adressen van de niveaus en de configurator
+  // verwijzen door naar /pakket; een eventuele ?personen= gaat mee.
+  async redirects() {
+    return [
+      { source: "/pakketten", destination: "/pakket", permanent: true },
+      { source: "/pakketten/:slug*", destination: "/pakket", permanent: true },
+      { source: "/samenstellen", destination: "/pakket", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

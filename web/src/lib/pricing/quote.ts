@@ -1,14 +1,13 @@
 // Server-side prijsberekening. Vertrouw nooit prijzen uit de client: de client stuurt
-// alleen WAT er besteld wordt, deze module bepaalt WAT het kost (incl. btw-splitsing).
-import { nonAddableProductIds, type Catalog, type ProductComponent } from "@/lib/catalog";
+// alleen WAT er besteld wordt (aantal personen, extra's, abonnement), deze module bepaalt
+// WAT het kost (incl. btw-splitsing). Pakketprijs en -inhoud komen uit lib/package.ts,
+// precies zoals de frontend ze uitrekent.
+import { nonAddableProductIds, PACKAGE_REF_ID, type Catalog, type ProductComponent } from "@/lib/catalog";
 import { allocate, vatFromGross } from "@/lib/money";
-import type { Bundle, CheckoutRequest, ExtraItem, Product, VatRate } from "@/lib/types";
+import { packageItems, packagePriceCents } from "@/lib/package";
+import type { CheckoutRequest, ExtraItem, PackageDef, Product, VatRate } from "@/lib/types";
 
-/** Korting op de losse prijs van weggelaten producten (85% van de losse prijs gaat eraf). */
-export const EXCLUSION_CREDIT_FACTOR = 0.85;
-/** Een pakket wordt nooit goedkoper dan dit deel van de pakketprijs. */
-export const MIN_BUNDLE_PRICE_FACTOR = 0.4;
-/** Maximaal aantal verschillende extra producten per pakketregel ("zelf bouwen"). */
+/** Maximaal aantal verschillende extra producten per bestelling (na samenvoegen). */
 export const MAX_EXTRA_ITEM_LINES = 30;
 /** Maximaal aantal stuks per extra product (na samenvoegen van dubbele productIds). */
 export const MAX_EXTRA_ITEM_QUANTITY = 50;
@@ -18,22 +17,22 @@ export const SHIPPING_VAT_RATE: VatRate = 21;
 /** Btw-tarief voor het abonnement "Altijd vers" (dienst/vervanging). */
 export const SUBSCRIPTION_VAT_RATE: VatRate = 21;
 
+export type PricingErrorCode =
+  | "EMPTY_ORDER"
+  | "PACKAGE_REQUIRED"
+  | "MULTIPLE_PACKAGES"
+  | "INVALID_PERSONS"
+  | "UNKNOWN_PLAN"
+  | "UNKNOWN_PRODUCT"
+  | "PRODUCT_NOT_ADDABLE"
+  | "TOO_MANY_EXTRAS"
+  | "INVALID_QUANTITY"
+  | "MULTIPLE_SUBSCRIPTIONS"
+  | "UNKNOWN_LINE_TYPE";
+
 export class PricingError extends Error {
   constructor(
-    public readonly code:
-      | "EMPTY_ORDER"
-      | "UNKNOWN_BUNDLE"
-      | "UNKNOWN_ADDON"
-      | "UNKNOWN_PLAN"
-      | "UNKNOWN_PRODUCT"
-      | "PRODUCT_NOT_IN_BUNDLE"
-      | "PRODUCT_NOT_OPTIONAL"
-      | "PRODUCT_NOT_ADDABLE"
-      | "PRODUCT_EXCLUDED_AND_EXTRA"
-      | "TOO_MANY_EXTRAS"
-      | "MULTIPLE_SUBSCRIPTIONS"
-      | "SUBSCRIPTION_REQUIRES_BUNDLE"
-      | "INVALID_QUANTITY",
+    public readonly code: PricingErrorCode,
     message: string,
   ) {
     super(message);
@@ -48,8 +47,13 @@ export interface DiscountInput {
 }
 
 export interface QuoteLine {
-  /** "product" = extra los product bij een pakket (zelf bouwen), direct na de pakketregel. */
-  lineType: "bundle" | "addon" | "subscription" | "product";
+  /**
+   * "bundle"  = het noodpakket (refId = PACKAGE_REF_ID). De databasewaarde blijft 'bundle', zodat
+   *             het bestaande schema (check op order_items.line_type) ongewijzigd werkt.
+   * "product" = een extra los product (upsell), direct na de pakketregel.
+   * "subscription" = eerste termijn van Altijd vers.
+   */
+  lineType: "bundle" | "subscription" | "product";
   refId: string;
   name: string;
   quantity: number;
@@ -60,13 +64,14 @@ export interface QuoteLine {
   /** Deel van totalCents dat onder 21% btw valt. */
   gross21Cents: number;
   vatCents: number;
-  excludedProductIds: string[];
-  /** Voorraadcomponenten voor de hele regel (al vermenigvuldigd met quantity). */
+  /** Voorraadcomponenten voor de hele regel (FEFO en fulfilment tellen deze over alle regels op). */
   components: ProductComponent[];
 }
 
 export interface Quote {
   lines: QuoteLine[];
+  /** Aantal personen van het pakket in deze bestelling. */
+  persons: number;
   /** Som van alle regels (goederen + eerste abonnementstermijn). */
   subtotalCents: number;
   discountCents: number;
@@ -81,26 +86,21 @@ export interface Quote {
 
 export interface ConfiguredExtra {
   product: Product;
-  /** Aantal per pakket (dus nog niet vermenigvuldigd met het aantal pakketten). */
   quantity: number;
   /** Losse prijs × aantal, incl. btw. */
   totalCents: number;
 }
 
-export interface ConfiguredBundle {
-  /** Prijs van het pakketdeel (na weglaten, met ondergrens), ZONDER extra's. */
-  unitPriceCents: number;
-  /** Pakketdeel + extra's: wat één samengesteld pakket in totaal kost. */
-  totalUnitPriceCents: number;
-  excludedProductIds: string[];
-  /** Inhoud van één pakket na weglaten (zonder extra's). */
+export interface ConfiguredPackage {
+  persons: number;
+  /** packagePriceCents(pkg, persons), zonder extra's. */
+  priceCents: number;
+  /** packageItems(pkg, persons): de inhoud van het pakket voor dit aantal personen. */
   items: ProductComponent[];
   /** Bruto-aandeel per btw-tarief op basis van de losse prijzen van de inhoud. */
   weights: { 9: number; 21: number };
-  /** Extra losse producten per pakket, samengevoegd per productId en gesorteerd. */
+  /** Extra losse producten, samengevoegd per productId en gesorteerd. */
   extras: ConfiguredExtra[];
-  /** True als er iets is weggelaten of toegevoegd ("op maat"). */
-  customized: boolean;
 }
 
 /** Voegt dubbele productIds samen (aantallen opgeteld) en sorteert op productId. */
@@ -112,50 +112,46 @@ export function mergeExtraItems(extraItems: readonly ExtraItem[] | undefined): E
     .map(([productId, quantity]) => ({ productId, quantity }));
 }
 
+/** Mag dit product als losse extra besteld worden? (niet de tas, niet gratis producten) */
+export function isAddableProduct(product: Product): boolean {
+  return !nonAddableProductIds.has(product.id) && product.priceCents > 0;
+}
+
+/** Het aantal personen moet een geheel getal tussen pkg.minPersons en pkg.maxPersons zijn. Nooit stil afronden. */
+export function assertPersons(pkg: PackageDef, persons: unknown): asserts persons is number {
+  if (typeof persons !== "number" || !Number.isInteger(persons) || persons < pkg.minPersons || persons > pkg.maxPersons) {
+    throw new PricingError(
+      "INVALID_PERSONS",
+      `Het aantal personen moet een heel getal van ${pkg.minPersons} tot en met ${pkg.maxPersons} zijn.`,
+    );
+  }
+}
+
+export function packageLineName(pkg: PackageDef, persons: number): string {
+  return `${pkg.name} (${persons} ${persons === 1 ? "persoon" : "personen"})`;
+}
+
 /**
- * Configuratorregel:
- *   pakketdeel = pakketprijs − Σ(losse prijs × aantal van weggelaten producten) × 0,85
- *                met een minimum van 40% van de pakketprijs;
- *   extra's    = Σ(losse prijs × aantal van elk extra product), bovenop het pakketdeel.
- * Alleen producten met optionalInConfigurator=true mogen worden weggelaten. Extra's mogen
- * elk bestaand product zijn behalve nonAddableProductIds (de tas), ook producten die al in
- * het pakket zitten (die komen er dan bovenop), maar niet een product dat tegelijk is weggelaten.
+ * Het pakket voor `persons` personen plus de extra's:
+ *   pakket  = packagePriceCents(pkg, persons), btw naar rato van de losse prijzen van packageItems;
+ *   extra's = Σ(losse prijs × aantal), elk tegen het eigen btw-tarief, bovenop het pakket.
+ * Extra's mogen elk product zijn behalve nonAddableProductIds (de tas) en producten met prijs 0,
+ * ook als het product al in het pakket zit (dan komt het er bovenop).
  */
-export function configureBundle(
-  bundle: Bundle,
-  excludeProductIds: string[],
+export function configurePackage(
+  pkg: PackageDef,
+  persons: number,
   catalog: Catalog,
   extraItems: readonly ExtraItem[] = [],
-): ConfiguredBundle {
-  const excluded = [...new Set(excludeProductIds)];
-  let looseValueExcluded = 0;
-
-  for (const productId of excluded) {
-    const product = catalog.products.get(productId);
-    if (!product) {
-      throw new PricingError("UNKNOWN_PRODUCT", `Onbekend product: ${productId}`);
-    }
-    const item = bundle.items.find((i) => i.productId === productId);
-    if (!item) {
-      throw new PricingError("PRODUCT_NOT_IN_BUNDLE", `${product.name} zit niet in het pakket ${bundle.name}.`);
-    }
-    if (!product.optionalInConfigurator) {
-      throw new PricingError("PRODUCT_NOT_OPTIONAL", `${product.name} hoort altijd in het pakket en kan niet worden weggelaten.`);
-    }
-    looseValueExcluded += product.priceCents * item.quantity;
-  }
-
-  const deduction = Math.round(looseValueExcluded * EXCLUSION_CREDIT_FACTOR);
-  const minimum = Math.ceil(bundle.priceCents * MIN_BUNDLE_PRICE_FACTOR);
-  const unitPriceCents = Math.max(bundle.priceCents - deduction, minimum);
+): ConfiguredPackage {
+  assertPersons(pkg, persons);
 
   const items: ProductComponent[] = [];
   const weights = { 9: 0, 21: 0 };
-  for (const item of bundle.items) {
-    if (excluded.includes(item.productId)) continue;
+  for (const item of packageItems(pkg, persons)) {
     const product = catalog.products.get(item.productId);
     if (!product) {
-      throw new PricingError("UNKNOWN_PRODUCT", `Pakket ${bundle.slug} verwijst naar onbekend product ${item.productId}`);
+      throw new PricingError("UNKNOWN_PRODUCT", `Het pakket verwijst naar een onbekend product: ${item.productId}`);
     }
     items.push({ productId: item.productId, quantity: item.quantity });
     weights[product.vatRate] += product.priceCents * item.quantity;
@@ -169,14 +165,8 @@ export function configureBundle(
   for (const extra of merged) {
     const product = catalog.products.get(extra.productId);
     if (!product) throw new PricingError("UNKNOWN_PRODUCT", `Onbekend product: ${extra.productId}`);
-    if (nonAddableProductIds.has(product.id) || product.priceCents <= 0) {
+    if (!isAddableProduct(product)) {
       throw new PricingError("PRODUCT_NOT_ADDABLE", `${product.name} kun je niet los toevoegen.`);
-    }
-    if (excluded.includes(product.id)) {
-      throw new PricingError(
-        "PRODUCT_EXCLUDED_AND_EXTRA",
-        `${product.name} kan niet tegelijk weggelaten én extra toegevoegd worden.`,
-      );
     }
     if (!Number.isInteger(extra.quantity) || extra.quantity < 1 || extra.quantity > MAX_EXTRA_ITEM_QUANTITY) {
       throw new PricingError("INVALID_QUANTITY", `Aantal extra ${product.name} moet tussen 1 en ${MAX_EXTRA_ITEM_QUANTITY} liggen.`);
@@ -184,21 +174,7 @@ export function configureBundle(
     extras.push({ product, quantity: extra.quantity, totalCents: product.priceCents * extra.quantity });
   }
 
-  return {
-    unitPriceCents,
-    totalUnitPriceCents: unitPriceCents + extras.reduce((s, e) => s + e.totalCents, 0),
-    excludedProductIds: excluded.sort(),
-    items,
-    weights,
-    extras,
-    customized: excluded.length > 0 || extras.length > 0,
-  };
-}
-
-function assertQuantity(quantity: number) {
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 25) {
-    throw new PricingError("INVALID_QUANTITY", "Aantal moet tussen 1 en 25 liggen.");
-  }
+  return { persons, priceCents: packagePriceCents(pkg, persons), items, weights, extras };
 }
 
 function splitByRate(totalCents: number, weights: { 9: number; 21: number }) {
@@ -209,72 +185,46 @@ function splitByRate(totalCents: number, weights: { 9: number; 21: number }) {
 export function buildQuote(request: Pick<CheckoutRequest, "lines">, catalog: Catalog, discount?: DiscountInput | null): Quote {
   if (!request.lines.length) throw new PricingError("EMPTY_ORDER", "Je winkelwagen is leeg.");
 
+  const pkg = catalog.pkg;
   const lines: QuoteLine[] = [];
+  let persons: number | null = null;
   let subscription: Quote["subscription"] = null;
 
   for (const line of request.lines) {
-    if (line.type === "bundle") {
-      assertQuantity(line.quantity);
-      const bundle = catalog.bundles.get(line.slug);
-      if (!bundle) throw new PricingError("UNKNOWN_BUNDLE", `Onbekend pakket: ${line.slug}`);
-      const configured = configureBundle(bundle, line.excludeProductIds ?? [], catalog, line.extraItems ?? []);
-      const totalCents = configured.unitPriceCents * line.quantity;
-      const { gross9, gross21 } = splitByRate(totalCents, configured.weights);
+    if (line.type === "package") {
+      if (persons !== null) throw new PricingError("MULTIPLE_PACKAGES", "Je kunt maar één noodpakket per bestelling afrekenen.");
+      const configured = configurePackage(pkg, line.persons, catalog, line.extraItems ?? []);
+      persons = configured.persons;
+
+      const { gross9, gross21 } = splitByRate(configured.priceCents, configured.weights);
       lines.push({
         lineType: "bundle",
-        refId: bundle.slug,
-        name: configured.customized ? `${bundle.name} (op maat)` : bundle.name,
-        quantity: line.quantity,
-        unitPriceCents: configured.unitPriceCents,
-        totalCents,
+        refId: PACKAGE_REF_ID,
+        name: packageLineName(pkg, configured.persons),
+        quantity: 1,
+        unitPriceCents: configured.priceCents,
+        totalCents: configured.priceCents,
         gross9Cents: gross9,
         gross21Cents: gross21,
         vatCents: vatFromGross(gross9, 9) + vatFromGross(gross21, 21),
-        excludedProductIds: configured.excludedProductIds,
-        components: configured.items.map((i) => ({ productId: i.productId, quantity: i.quantity * line.quantity })),
+        components: configured.items,
       });
       // Extra's als eigen regels direct na het pakket: eigen btw-tarief, eigen voorraadcomponent.
-      // Aantallen gelden per pakket, dus × het aantal pakketten op deze regel.
       for (const extra of configured.extras) {
-        const quantity = extra.quantity * line.quantity;
-        const extraTotal = extra.product.priceCents * quantity;
+        const { product, quantity, totalCents } = extra;
         lines.push({
           lineType: "product",
-          refId: extra.product.id,
-          name: `${extra.product.name} (extra bij ${bundle.name})`,
+          refId: product.id,
+          name: `${product.name} (extra bij ${pkg.name})`,
           quantity,
-          unitPriceCents: extra.product.priceCents,
-          totalCents: extraTotal,
-          gross9Cents: extra.product.vatRate === 9 ? extraTotal : 0,
-          gross21Cents: extra.product.vatRate === 21 ? extraTotal : 0,
-          vatCents: vatFromGross(extraTotal, extra.product.vatRate),
-          excludedProductIds: [],
-          components: [{ productId: extra.product.id, quantity }],
+          unitPriceCents: product.priceCents,
+          totalCents,
+          gross9Cents: product.vatRate === 9 ? totalCents : 0,
+          gross21Cents: product.vatRate === 21 ? totalCents : 0,
+          vatCents: vatFromGross(totalCents, product.vatRate),
+          components: [{ productId: product.id, quantity }],
         });
       }
-    } else if (line.type === "addon") {
-      assertQuantity(line.quantity);
-      const addOn = catalog.addOns.get(line.id);
-      if (!addOn) throw new PricingError("UNKNOWN_ADDON", `Onbekende toevoeging: ${line.id}`);
-      const totalCents = addOn.priceCents * line.quantity;
-      const gross9 = addOn.vatRate === 9 ? totalCents : 0;
-      const gross21 = addOn.vatRate === 21 ? totalCents : 0;
-      lines.push({
-        lineType: "addon",
-        refId: addOn.id,
-        name: addOn.name,
-        quantity: line.quantity,
-        unitPriceCents: addOn.priceCents,
-        totalCents,
-        gross9Cents: gross9,
-        gross21Cents: gross21,
-        vatCents: vatFromGross(totalCents, addOn.vatRate),
-        excludedProductIds: [],
-        components: (catalog.addOnComponents[addOn.id] ?? []).map((c) => ({
-          productId: c.productId,
-          quantity: c.quantity * line.quantity,
-        })),
-      });
     } else if (line.type === "subscription") {
       if (subscription) {
         throw new PricingError("MULTIPLE_SUBSCRIPTIONS", "Je kunt maar één abonnement per bestelling afsluiten.");
@@ -292,20 +242,23 @@ export function buildQuote(request: Pick<CheckoutRequest, "lines">, catalog: Cat
         gross9Cents: SUBSCRIPTION_VAT_RATE === 9 ? plan.priceCents : 0,
         gross21Cents: SUBSCRIPTION_VAT_RATE === 21 ? plan.priceCents : 0,
         vatCents: vatFromGross(plan.priceCents, SUBSCRIPTION_VAT_RATE),
-        excludedProductIds: [],
         components: [],
       });
+    } else {
+      // Alleen bereikbaar zonder validatie (bijv. een oude winkelwagen met bundle-/addon-regels).
+      throw new PricingError("UNKNOWN_LINE_TYPE", "Deze bestelregel wordt niet (meer) ondersteund. Stel je pakket opnieuw samen.");
     }
   }
 
-  if (subscription && !lines.some((l) => l.lineType === "bundle")) {
+  // Elke bestelling bevat het pakket: alleen extra's of alleen een abonnement kan niet.
+  if (persons === null) {
     throw new PricingError(
-      "SUBSCRIPTION_REQUIRES_BUNDLE",
-      "Het abonnement Altijd vers kun je alleen samen met een pakket afsluiten.",
+      "PACKAGE_REQUIRED",
+      "Een bestelling bevat altijd het noodpakket. Extra's en het abonnement Altijd vers kun je alleen samen met het pakket bestellen.",
     );
   }
 
-  // Korting geldt alleen voor goederen (pakketten en toevoegingen), niet voor het abonnement.
+  // Korting geldt alleen voor goederen (pakket en extra's), niet voor het abonnement.
   const goods = lines.filter((l) => l.lineType !== "subscription");
   const goods9 = goods.reduce((s, l) => s + l.gross9Cents, 0);
   const goods21 = goods.reduce((s, l) => s + l.gross21Cents, 0);
@@ -333,6 +286,7 @@ export function buildQuote(request: Pick<CheckoutRequest, "lines">, catalog: Cat
 
   return {
     lines,
+    persons,
     subtotalCents,
     discountCents,
     discountCode: discount && discountCents > 0 ? discount.code : null,

@@ -104,7 +104,7 @@ export async function createOpenOrder(
     mollieCustomerId,
     subscriptionPlanId: quote.subscription?.planId ?? null,
     subscriptionId: null,
-    items: quote.lines.map((l) => ({ ...l })),
+    items: quote.lines.map((l) => ({ ...l, excludedProductIds: [] })),
   });
   const payment = await ctx.gateway.createPayment({
     amountCents: order.totalCents,

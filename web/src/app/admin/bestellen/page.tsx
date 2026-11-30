@@ -1,4 +1,4 @@
-import { bundles, products } from "@/data/catalog";
+import { pkg, products } from "@/data/catalog";
 import { sourcing, sourcingStatus, sourcingUpdatedAt, suppliers } from "@/data/admin/sourcing";
 import { categoryMeta } from "@/components/catalog/categories";
 import { OrderOverview, type OverviewProduct } from "@/components/admin/OrderOverview";
@@ -8,17 +8,21 @@ export const metadata = { title: "Bestellen" };
 
 export default function AdminBestellen() {
   const list: OverviewProduct[] = products
-    .filter((p) => bundles.some((b) => b.items.some((i) => i.productId === p.id)) || p.priceCents > 0)
-    .map((p) => ({
-      id: p.id,
-      name: p.name,
-      category: categoryMeta[p.category].label,
-      categoryOrder: categoryMeta[p.category].order,
-      inBundles: bundles.flatMap((b) => {
-        const item = b.items.find((i) => i.productId === p.id);
-        return item ? [{ name: b.name, quantity: item.quantity }] : [];
-      }),
-    }))
+    .filter((p) => pkg.items.some((i) => i.productId === p.id) || pkg.upsells.some((u) => u.productId === p.id) || p.priceCents > 0)
+    .map((p) => {
+      const item = pkg.items.find((i) => i.productId === p.id);
+      const tags: Array<{ name: string; quantity: number }> = [];
+      if (item?.perPerson) tags.push({ name: "per persoon", quantity: item.perPerson });
+      if (item?.perHousehold) tags.push({ name: "per huishouden", quantity: item.perHousehold });
+      if (pkg.upsells.some((u) => u.productId === p.id)) tags.push({ name: "extra bij kassa", quantity: 1 });
+      return {
+        id: p.id,
+        name: p.name,
+        category: categoryMeta[p.category].label,
+        categoryOrder: categoryMeta[p.category].order,
+        inBundles: tags,
+      };
+    })
     .sort((a, b) => a.categoryOrder - b.categoryOrder);
 
   return (

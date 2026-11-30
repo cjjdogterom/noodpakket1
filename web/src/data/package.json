@@ -1,0 +1,142 @@
+{
+  "updatedAt": "2026-11-30T20:18:56.862225Z",
+  "updatedBy": "code",
+  "package": {
+    "name": "Noodpakket thuis",
+    "subtitle": "Alles om 72 uur thuis te blijven zonder stroom, gas en kraanwater: water, eten, licht, radio, warmte, EHBO en de dingen die je vergeet.",
+    "minPersons": 1,
+    "maxPersons": 10,
+    "defaultPersons": 2,
+    "basePriceCents": 16495,
+    "perPersonPriceCents": 6000,
+    "items": [
+      {
+        "productId": "water-pakje-500",
+        "perPerson": 6,
+        "perHousehold": 0
+      },
+      {
+        "productId": "jerrycan-10l",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "waterzuivering-tabletten",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "noodrantsoen-3600",
+        "perPerson": 3,
+        "perHousehold": 0
+      },
+      {
+        "productId": "noodradio-slinger",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "powerbank-10000",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "led-lantaarn",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "hoofdlamp-led",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "kaarsen-aansteker",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "batterijen-set",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "nooddeken",
+        "perPerson": 1,
+        "perHousehold": 0
+      },
+      {
+        "productId": "fleece-deken",
+        "perPerson": 1,
+        "perHousehold": 0
+      },
+      {
+        "productId": "ehbo-compact",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "noodtoilet-zakken",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "hygiene-set",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "documentenmap",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "tas-noodpakket",
+        "perPerson": 0,
+        "perHousehold": 1
+      }
+    ],
+    "upsells": [
+      {
+        "productId": "kooktoestel-cartouche",
+        "pitch": "Warm eten en heet water als je fornuis het niet doet."
+      },
+      {
+        "productId": "co-melder",
+        "pitch": "Veilig binnen koken of kaarsen branden: waarschuwt voor koolmonoxide."
+      },
+      {
+        "productId": "maaltijd-gevriesdroogd",
+        "pitch": "Een warme maaltijd: alleen heet water toevoegen."
+      },
+      {
+        "productId": "waterketel",
+        "pitch": "Heet water op het gasstel, voor eten en thee."
+      },
+      {
+        "productId": "powerbank-solar-20000",
+        "pitch": "Telefoon opladen met zonlicht als de storing langer duurt."
+      },
+      {
+        "productId": "thermosfles",
+        "pitch": "Eén keer water koken voor de hele dag: dat spaart gas."
+      },
+      {
+        "productId": "slaapzak",
+        "pitch": "Warm slapen in je eigen bed zonder verwarming."
+      },
+      {
+        "productId": "handwarmers",
+        "pitch": "Snel warme handen, zonder vuur of stroom."
+      },
+      {
+        "productId": "brandblusdeken",
+        "pitch": "Dooft een kleine brand in de keuken."
+      },
+      {
+        "productId": "multitool-ducttape",
+        "pitch": "Voor noodreparaties: raam afplakken, lek dichten."
+      }
+    ]
+  }
+}

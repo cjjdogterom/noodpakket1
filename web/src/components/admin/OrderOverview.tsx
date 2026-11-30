@@ -170,11 +170,15 @@ export function OrderOverview({
                       <div className="font-semibold">{p.name}</div>
                       {o && o.component !== p.name ? <div className="text-xs text-muted">onderdeel: {o.perProduct > 1 ? `${o.perProduct}× ` : ""}{o.component}</div> : null}
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {p.inBundles.map((b) => (
-                          <span key={b.name} className="rounded bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted">
-                            {b.quantity}× {b.name}
-                          </span>
-                        ))}
+                        {p.inBundles.length ? (
+                          p.inBundles.map((b) => (
+                            <span key={b.name} className="rounded bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                              {b.name === "extra bij kassa" ? b.name : `${b.quantity}× ${b.name}`}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[10px] text-muted">niet in gebruik</span>
+                        )}
                       </div>
                     </td>
                     <td className="px-3 py-2">

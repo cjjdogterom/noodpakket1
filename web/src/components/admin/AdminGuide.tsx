@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bot, Boxes, FileText, PackageOpen, ShoppingBasket, CalendarClock, ClipboardList, PackageSearch, ShoppingCart, Truck } from "lucide-react";
 
 const sections = [
-  { href: "/admin/pakketten", icon: PackageOpen, title: "Pakketten samenstellen", text: "Kies per niveau (Basis, Lite, Pro, Max) welke producten erin zitten en hoeveel, met naam, omschrijving en prijs. Inkoop en marge rekenen live mee.", needsDb: false },
+  { href: "/admin/pakket", icon: PackageOpen, title: "Pakket samenstellen", text: "Kies per product hoeveel er per persoon en per huishouden in zit, welke extra's bij de kassa komen, en de prijzen. Inkoop en marge rekenen live mee.", needsDb: false },
   { href: "/admin/bestellen", icon: ShoppingBasket, title: "Bestellen", text: "Alle producten op een rij met leverancier, prijs, MOQ, levertijd en een knop naar de bestelpagina.", needsDb: false },
   { href: "/admin/inkoop", icon: ClipboardList, title: "Inkoop / bestellijst", text: "Vul in hoeveel pakketten je wilt maken en zie per leverancier wat je moet bestellen. Downloadbaar als CSV.", needsDb: false },
   { href: "/admin/leveranciers", icon: Truck, title: "Leveranciers", text: "Alle leveranciers met voorwaarden, artikelen, prijzen en minimale afname (MOQ).", needsDb: false },

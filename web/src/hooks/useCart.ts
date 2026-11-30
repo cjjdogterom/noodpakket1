@@ -10,101 +10,94 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { findAddOn, findBundle, findPlan, isBundleSlug, type SubscriptionPlanId } from "@/components/catalog/lookup";
-import { excludableIds, sanitizeExtras, withoutConflicts } from "@/components/configurator/price";
-import type { BundleSlug, CheckoutRequest, ExtraItem } from "@/lib/types";
+import { findPlan, findUpsell, pkg, type SubscriptionPlanId } from "@/components/catalog/lookup";
+import { clampPersons } from "@/lib/package";
+import type { CheckoutRequest, ExtraItem } from "@/lib/types";
 
+/**
+ * De winkelwagen kent één pakketregel (met het aantal personen en de extra's van de kassa)
+ * en eventueel het abonnement Altijd vers.
+ */
 export type CartLine =
-  | {
-      key: string;
-      type: "bundle";
-      slug: BundleSlug;
-      quantity: number;
-      /** Weggevinkt ("heb ik al"). */
-      excludeProductIds: string[];
-      /** Zelf toegevoegde producten per pakket, tegen de losse prijs. */
-      extraItems: ExtraItem[];
-    }
-  | { key: string; type: "addon"; id: string; quantity: number }
-  | { key: string; type: "subscription"; plan: SubscriptionPlanId };
+  | { key: "package"; type: "package"; persons: number; extraItems: ExtraItem[] }
+  | { key: "subscription"; type: "subscription"; plan: SubscriptionPlanId };
 
-export type NewCartLine =
-  | { type: "bundle"; slug: BundleSlug; quantity?: number; excludeProductIds?: string[]; extraItems?: ExtraItem[] }
-  | { type: "addon"; id: string; quantity?: number }
-  | { type: "subscription"; plan: SubscriptionPlanId };
+export type NewCartLine = { type: "package"; persons: number } | { type: "subscription"; plan: SubscriptionPlanId };
 
 interface CartContextValue {
   lines: CartLine[];
-  /** Aantal stuks (pakketten + add-ons), abonnement telt als 1. */
+  /** De pakketregel, als die er is. */
+  packageLine: Extract<CartLine, { type: "package" }> | undefined;
+  /** Aantal stuks voor het icoontje: pakket 1, extra's per stuk, abonnement 1. */
   count: number;
   /** false tot de winkelwagen uit localStorage is geladen. */
   ready: boolean;
   add: (line: NewCartLine) => void;
-  setQuantity: (key: string, quantity: number) => void;
-  remove: (key: string) => void;
+  setPersons: (persons: number) => void;
+  /** Zet het aantal van een extra; 0 haalt het weg. */
+  setExtra: (productId: string, quantity: number) => void;
+  remove: (key: CartLine["key"]) => void;
   clear: () => void;
   /** De regels in het formaat van CheckoutRequest["lines"]. */
   toCheckoutLines: () => CheckoutRequest["lines"];
 }
 
-const STORAGE_KEY = "np-cart-v1";
-const MAX_QTY = 20;
+const STORAGE_KEY = "np-cart-v2";
+/** Winkelwagens van vóór de opzet met één pakket (bundles, add-ons): weggooien. */
+const LEGACY_KEYS = ["np-cart-v1"];
+export const MAX_EXTRA_QTY = 50;
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-/** Opgeschoonde inhoud van een pakketregel: geldige extra's, geen conflicten, gesorteerd. */
-function normalizeBundle(slug: BundleSlug, excludeProductIds: readonly string[] = [], extraItems: readonly ExtraItem[] = []) {
-  const bundle = findBundle(slug);
-  const allowed = new Set(bundle ? excludableIds(bundle) : []);
-  const extras = sanitizeExtras(extraItems).sort((a, b) => a.productId.localeCompare(b.productId));
-  const excl = withoutConflicts(excludeProductIds, extras)
-    .filter((id) => allowed.has(id))
-    .sort();
-  return { excludeProductIds: excl, extraItems: extras };
+function clampExtra(n: number) {
+  return Math.max(0, Math.min(MAX_EXTRA_QTY, Math.round(Number(n) || 0)));
 }
 
-function keyFor(line: NewCartLine): string {
-  if (line.type === "bundle") {
-    const { excludeProductIds, extraItems } = normalizeBundle(line.slug, line.excludeProductIds, line.extraItems);
-    const extra = extraItems.map((e) => `${e.productId}:${e.quantity}`).join(",");
-    return `bundle:${line.slug}:${excludeProductIds.join(",")}:${extra}`;
+/** Alleen extra's die de eigenaar als upsell aanbiedt, 1–50 stuks, in de volgorde van de admin. */
+function cleanExtras(raw: unknown): ExtraItem[] {
+  if (!Array.isArray(raw)) return [];
+  const qty = new Map<string, number>();
+  for (const r of raw) {
+    if (!r || typeof r !== "object") continue;
+    const { productId, quantity } = r as Record<string, unknown>;
+    if (typeof productId !== "string" || !findUpsell(productId)) continue;
+    qty.set(productId, clampExtra((qty.get(productId) ?? 0) + Number(quantity)));
   }
-  if (line.type === "addon") return `addon:${line.id}`;
-  return "subscription";
-}
-
-function clampQty(n: number) {
-  return Math.max(1, Math.min(MAX_QTY, Math.round(n)));
+  return pkg.upsells.flatMap((u) => {
+    const q = qty.get(u.productId) ?? 0;
+    return q > 0 ? [{ productId: u.productId, quantity: q }] : [];
+  });
 }
 
 /**
- * Alleen regels die nog bij de catalogus passen overleven het laden. Staat er een pakket
- * met een onbekende slug in (uit een eerder assortiment), dan is de hele
- * winkelwagen verouderd en beginnen we leeg: halve bestellingen zijn verwarrender dan geen.
+ * Laadt een opgeslagen winkelwagen. Klopt er iets niet aan het formaat (bijvoorbeeld een
+ * oude regel met een "bundle"), dan beginnen we leeg: halve bestellingen zijn verwarrender dan geen.
  */
 function sanitize(raw: unknown): CartLine[] {
   if (!Array.isArray(raw)) return [];
   const out: CartLine[] = [];
   for (const r of raw) {
-    if (!r || typeof r !== "object") continue;
+    if (!r || typeof r !== "object") return [];
     const line = r as Record<string, unknown>;
-    if (line.type === "bundle") {
-      if (typeof line.slug !== "string" || !isBundleSlug(line.slug)) return [];
-      const excl = Array.isArray(line.excludeProductIds)
-        ? line.excludeProductIds.filter((x): x is string => typeof x === "string")
-        : [];
-      const extras = Array.isArray(line.extraItems)
-        ? line.extraItems.filter((x): x is ExtraItem => !!x && typeof x === "object")
-        : [];
-      const next = { type: "bundle" as const, slug: line.slug, ...normalizeBundle(line.slug, excl, extras) };
-      out.push({ ...next, key: keyFor(next), quantity: clampQty(Number(line.quantity) || 1) });
-    } else if (line.type === "addon" && typeof line.id === "string" && findAddOn(line.id)) {
-      out.push({ type: "addon", id: line.id, key: keyFor({ type: "addon", id: line.id }), quantity: clampQty(Number(line.quantity) || 1) });
+    if (line.type === "package" && typeof line.persons === "number" && !out.some((l) => l.type === "package")) {
+      out.push({ key: "package", type: "package", persons: clampPersons(pkg, line.persons), extraItems: cleanExtras(line.extraItems) });
     } else if (line.type === "subscription" && typeof line.plan === "string" && findPlan(line.plan)) {
-      out.push({ type: "subscription", plan: line.plan as SubscriptionPlanId, key: "subscription" });
+      if (!out.some((l) => l.type === "subscription")) {
+        out.push({ key: "subscription", type: "subscription", plan: line.plan as SubscriptionPlanId });
+      }
+    } else {
+      return [];
     }
   }
   return out;
+}
+
+function removeKey(key: string) {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // verwijderen lukt niet (privévenster): niets aan te doen
+  }
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
@@ -112,20 +105,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    LEGACY_KEYS.forEach(removeKey);
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const clean = sanitize(JSON.parse(stored));
         setLines(clean);
-        if (clean.length === 0) window.localStorage.removeItem(STORAGE_KEY);
+        if (clean.length === 0) removeKey(STORAGE_KEY);
       }
     } catch {
       // localStorage niet beschikbaar of corrupte data: begin met een lege winkelwagen.
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // ook verwijderen lukt niet: dan alleen in het geheugen leeg
-      }
+      removeKey(STORAGE_KEY);
     }
     setReady(true);
   }, []);
@@ -141,29 +131,32 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const add = useCallback((line: NewCartLine) => {
     setLines((prev) => {
-      const key = keyFor(line);
       if (line.type === "subscription") {
-        return [...prev.filter((l) => l.type !== "subscription"), { type: "subscription", plan: line.plan, key }];
+        return [...prev.filter((l) => l.type !== "subscription"), { key: "subscription", type: "subscription", plan: line.plan }];
       }
-      const qty = clampQty(line.quantity ?? 1);
-      const existing = prev.find((l) => l.key === key);
-      if (existing && existing.type !== "subscription") {
-        return prev.map((l) => (l.key === key && l.type !== "subscription" ? { ...l, quantity: clampQty(l.quantity + qty) } : l));
-      }
-      if (line.type === "bundle") {
-        return [...prev, { type: "bundle", slug: line.slug, ...normalizeBundle(line.slug, line.excludeProductIds, line.extraItems), quantity: qty, key }];
-      }
-      return [...prev, { type: "addon", id: line.id, quantity: qty, key }];
+      const persons = clampPersons(pkg, line.persons);
+      const existing = prev.find((l) => l.type === "package");
+      if (existing) return prev.map((l) => (l.type === "package" ? { ...l, persons } : l));
+      return [{ key: "package", type: "package", persons, extraItems: [] }, ...prev];
     });
   }, []);
 
-  const setQuantity = useCallback((key: string, quantity: number) => {
+  const setPersons = useCallback((persons: number) => {
+    setLines((prev) => prev.map((l) => (l.type === "package" ? { ...l, persons: clampPersons(pkg, persons) } : l)));
+  }, []);
+
+  const setExtra = useCallback((productId: string, quantity: number) => {
     setLines((prev) =>
-      prev.map((l) => (l.key === key && l.type !== "subscription" ? { ...l, quantity: clampQty(quantity) } : l)),
+      prev.map((l) => {
+        if (l.type !== "package") return l;
+        const others = l.extraItems.filter((e) => e.productId !== productId);
+        const q = clampExtra(quantity);
+        return { ...l, extraItems: cleanExtras(q > 0 ? [...others, { productId, quantity: q }] : others) };
+      }),
     );
   }, []);
 
-  const remove = useCallback((key: string) => {
+  const remove = useCallback((key: CartLine["key"]) => {
     setLines((prev) => prev.filter((l) => l.key !== key));
   }, []);
 
@@ -171,28 +164,33 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const toCheckoutLines = useCallback((): CheckoutRequest["lines"] => {
     return lines.map((l) => {
-      if (l.type === "bundle") {
+      if (l.type === "package") {
         return {
-          type: "bundle",
-          slug: l.slug,
-          quantity: l.quantity,
-          excludeProductIds: l.excludeProductIds,
-          ...(l.extraItems.length > 0 ? { extraItems: l.extraItems } : {}),
+          type: "package",
+          persons: l.persons,
+          ...(l.extraItems.length > 0 ? { extraItems: l.extraItems.map((e) => ({ ...e })) } : {}),
         };
       }
-      if (l.type === "addon") return { type: "addon", id: l.id, quantity: l.quantity };
       return { type: "subscription", plan: l.plan };
     });
   }, [lines]);
 
+  const packageLine = useMemo(() => lines.find((l) => l.type === "package"), [lines]) as
+    | Extract<CartLine, { type: "package" }>
+    | undefined;
+
   const count = useMemo(
-    () => lines.reduce((sum, l) => sum + (l.type === "subscription" ? 1 : l.quantity), 0),
+    () =>
+      lines.reduce(
+        (sum, l) => sum + 1 + (l.type === "package" ? l.extraItems.reduce((s, e) => s + e.quantity, 0) : 0),
+        0,
+      ),
     [lines],
   );
 
   const value = useMemo<CartContextValue>(
-    () => ({ lines, count, ready, add, setQuantity, remove, clear, toCheckoutLines }),
-    [lines, count, ready, add, setQuantity, remove, clear, toCheckoutLines],
+    () => ({ lines, packageLine, count, ready, add, setPersons, setExtra, remove, clear, toCheckoutLines }),
+    [lines, packageLine, count, ready, add, setPersons, setExtra, remove, clear, toCheckoutLines],
   );
 
   return createElement(CartContext.Provider, { value }, children);

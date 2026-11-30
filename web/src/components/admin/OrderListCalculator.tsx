@@ -1,26 +1,30 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Bundle, Product } from "@/lib/types";
+import { Plus, Trash2 } from "lucide-react";
+import type { PackageDef, Product } from "@/lib/types";
 import type { SourcingOption, Supplier } from "@/data/admin/sourcing";
-import { buildOrderList, orderListToCsv } from "@/data/admin/order-list";
+import { buildOrderList, orderListToCsv, type PlanRow } from "@/data/admin/order-list";
 
 const euro = (cents: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(cents / 100);
 
 export function OrderListCalculator({
-  bundles,
+  pkg,
   products,
   sourcing,
   suppliers,
 }: {
-  bundles: Bundle[];
+  pkg: PackageDef;
   products: Product[];
   sourcing: SourcingOption[];
   suppliers: Supplier[];
 }) {
-  const [qty, setQty] = useState<Record<string, number>>(() => Object.fromEntries(bundles.map((b) => [b.slug, b.slug === "basis" ? 25 : 0])));
-  const result = useMemo(() => buildOrderList(bundles, qty, sourcing, suppliers), [bundles, qty, sourcing, suppliers]);
-  const totalPacks = Object.values(qty).reduce((a, n) => a + (n || 0), 0);
+  const [plan, setPlan] = useState<PlanRow[]>([{ persons: pkg.defaultPersons, count: 25 }]);
+  const [extras, setExtras] = useState<Record<string, number>>({});
+  const result = useMemo(() => buildOrderList(pkg, plan, extras, sourcing, suppliers), [pkg, plan, extras, sourcing, suppliers]);
+  const totalPacks = plan.reduce((a, r) => a + (r.count || 0), 0);
+  const clamp = (v: string, max: number) => Math.max(0, Math.min(max, Math.floor(Number(v)) || 0));
+  const setRow = (i: number, patch: Partial<PlanRow>) => setPlan((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
   const name = (id: string) => products.find((p) => p.id === id)?.name ?? id;
 
   function downloadCsv() {
@@ -34,22 +38,43 @@ export function OrderListCalculator({
 
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {bundles.map((b) => (
-          <label key={b.slug} className="flex flex-col gap-1 rounded-lg border border-line p-3 text-sm">
-            <span className="font-semibold">{b.name}</span>
-            <input
-              type="number"
-              min={0}
-              max={10000}
-              inputMode="numeric"
-              value={qty[b.slug] ?? 0}
-              onChange={(e) => setQty((q) => ({ ...q, [b.slug]: Math.max(0, Number(e.target.value) || 0) }))}
-              className="rounded-md border border-line bg-white px-2 py-1.5 font-mono"
-            />
-          </label>
+      <div className="space-y-2">
+        {plan.map((r, i) => (
+          <div key={i} className="flex flex-wrap items-end gap-3 rounded-lg border border-line p-3 text-sm">
+            <label className="flex flex-col gap-1">
+              Aantal pakketten
+              <input type="number" min={0} max={10000} value={r.count} onChange={(e) => setRow(i, { count: clamp(e.target.value, 10000) })} className="w-28 rounded-md border border-line bg-white px-2 py-1.5 font-mono" />
+            </label>
+            <span className="pb-2 text-muted">×</span>
+            <label className="flex flex-col gap-1">
+              Personen per pakket
+              <input type="number" min={1} max={pkg.maxPersons} value={r.persons} onChange={(e) => setRow(i, { persons: Math.max(1, clamp(e.target.value, pkg.maxPersons)) })} className="w-28 rounded-md border border-line bg-white px-2 py-1.5 font-mono" />
+            </label>
+            {plan.length > 1 ? (
+              <button type="button" onClick={() => setPlan((rows) => rows.filter((_, j) => j !== i))} className="mb-1 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-co">
+                <Trash2 className="size-3.5" aria-hidden /> Weg
+              </button>
+            ) : null}
+          </div>
         ))}
+        <button type="button" onClick={() => setPlan((rows) => [...rows, { persons: 4, count: 10 }])} className="inline-flex items-center gap-1 text-sm font-semibold text-pine hover:underline">
+          <Plus className="size-4" aria-hidden /> Regel toevoegen (bijv. 10 pakketten voor 4 personen)
+        </button>
       </div>
+
+      {pkg.upsells.length ? (
+        <details className="mt-4 rounded-lg border border-line p-3 text-sm">
+          <summary className="cursor-pointer font-semibold">Verwachte extra&apos;s bij de kassa (optioneel)</summary>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {pkg.upsells.map((u) => (
+              <label key={u.productId} className="flex items-center justify-between gap-2">
+                <span>{name(u.productId)}</span>
+                <input type="number" min={0} max={10000} value={extras[u.productId] ?? 0} onChange={(e) => setExtras((x) => ({ ...x, [u.productId]: clamp(e.target.value, 10000) }))} className="w-20 rounded-md border border-line bg-white px-2 py-1 font-mono" />
+              </label>
+            ))}
+          </div>
+        </details>
+      ) : null}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-paper p-4">
         <div>

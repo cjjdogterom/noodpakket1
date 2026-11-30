@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CircleAlert, ExternalLink, Store } from "lucide-react";
-import { bundles, products } from "@/data/catalog";
+import { pkg, products } from "@/data/catalog";
+import { packageItems, packagePriceCents } from "@/lib/package";
 import { openGaps, sourcing, sourcingStatus, sourcingUpdatedAt, suppliers, type Confidence, type SourcingOption } from "@/data/admin/sourcing";
 import { formatEuro } from "@/lib/money";
 import { Badge, card, PageTitle, td, th } from "../_components/ui";
@@ -13,13 +14,12 @@ const confTone = (c: Confidence) => (c === "gezien" ? "good" : c === "snippet" ?
 const confLabel: Record<Confidence, string> = { gezien: "prijs gezien", snippet: "uit zoekresultaat", schatting: "schatting" };
 const unitCost = (o: SourcingOption) => Math.round(o.packPriceCents / o.packSize);
 
-/** Inkoop per pakket bij gekozen bronnen (excl. btw), plus aantal leveranciers. */
-function bundleCost(slug: string) {
-  const b = bundles.find((x) => x.slug === slug)!;
+/** Inkoop van het pakket voor N personen bij gekozen bronnen (excl. btw), plus aantal leveranciers. */
+function packageCost(persons: number) {
   let cents = 0;
   const used = new Set<string>();
   let missing = 0;
-  for (const it of b.items) {
+  for (const it of packageItems(pkg, persons)) {
     const opts = sourcing.filter((o) => o.chosen && o.productId === it.productId);
     if (!opts.length) missing++;
     for (const o of opts) {
@@ -27,7 +27,7 @@ function bundleCost(slug: string) {
       used.add(o.supplierId);
     }
   }
-  return { name: b.name, cents: Math.round(cents), suppliers: used.size, missing };
+  return { name: `${persons} ${persons === 1 ? "persoon" : "personen"}`, cents: Math.round(cents), price: packagePriceCents(pkg, persons), suppliers: used.size, missing };
 }
 
 export default function AdminLeveranciers() {
@@ -68,8 +68,8 @@ export default function AdminLeveranciers() {
           <div className="text-xs text-muted">artikelen met MOQ ≤ 100 nog zoeken</div>
         </div>
         <div className={card}>
-          <div className="text-sm text-muted">Inkoop Basis</div>
-          <div className="font-display text-3xl font-bold">{formatEuro(bundleCost("basis").cents)}</div>
+          <div className="text-sm text-muted">Inkoop pakket ({pkg.defaultPersons} pers.)</div>
+          <div className="font-display text-3xl font-bold">{formatEuro(packageCost(pkg.defaultPersons).cents)}</div>
           <div className="text-xs text-muted">bij gekozen bronnen, zonder ontbrekende artikelen</div>
         </div>
       </div>
@@ -79,18 +79,20 @@ export default function AdminLeveranciers() {
         <table className="w-full min-w-[560px]">
           <thead>
             <tr>
-              <th className={th}>Pakket</th>
-              <th className={th}>Inkoop per pakket</th>
+              <th className={th}>Pakket voor</th>
+              <th className={th}>Verkoopprijs</th>
+              <th className={th}>Inkoop</th>
               <th className={th}>Aantal leveranciers</th>
               <th className={th}>Artikelen zonder bron</th>
             </tr>
           </thead>
           <tbody>
-            {bundles.map((b) => {
-              const c = bundleCost(b.slug);
+            {[1, 2, 4].map((n) => {
+              const c = packageCost(n);
               return (
-                <tr key={b.slug}>
+                <tr key={n}>
                   <td className={`${td} font-semibold`}>{c.name}</td>
+                  <td className={`${td} font-mono`}>{formatEuro(c.price)}</td>
                   <td className={`${td} font-mono`}>{formatEuro(c.cents)}</td>
                   <td className={td}>{c.suppliers}</td>
                   <td className={td}>{c.missing ? <Badge tone="bad">{c.missing}</Badge> : <Badge tone="good">0</Badge>}</td>

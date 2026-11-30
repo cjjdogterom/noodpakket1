@@ -6,6 +6,7 @@ import { Lock, LoaderCircle, TriangleAlert } from "lucide-react";
 import { site } from "@/config/site";
 import { formatEuro } from "@/components/catalog/lookup";
 import { priceCart } from "@/components/cart/pricing";
+import { UpsellCompact } from "@/components/cart/Upsells";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass, inputClass } from "@/components/ui/styles";
 import type { CheckoutRequest, CheckoutResponse } from "@/lib/types";
@@ -55,7 +56,7 @@ function serverIssuesToErrors(issues: unknown): FieldErrors {
 }
 
 export function CheckoutForm() {
-  const { lines, ready, toCheckoutLines } = useCart();
+  const { lines, ready, packageLine, toCheckoutLines } = useCart();
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [discountCode, setDiscountCode] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -67,8 +68,8 @@ export function CheckoutForm() {
     return (
       <div className="mt-10 rounded-2xl border-2 border-dashed border-line p-10 text-center">
         <p className="font-display text-2xl font-extrabold">Er staat nog niets in je winkelwagen</p>
-        <Link href="/pakketten" className={buttonClass("primary", "mt-6")}>
-          Bekijk de pakketten
+        <Link href="/pakket" className={buttonClass("primary", "mt-6")}>
+          Naar het noodpakket
         </Link>
       </div>
     );
@@ -84,6 +85,10 @@ export function CheckoutForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!packageLine) {
+      setErrors({ form: "Het abonnement Altijd vers hoort bij het noodpakket. Voeg eerst het pakket toe in je winkelwagen." });
+      return;
+    }
     const found = validate(customer);
     setErrors(found);
     if (Object.keys(found).length > 0) {
@@ -218,17 +223,37 @@ export function CheckoutForm() {
         </div>
       </div>
 
-      <aside aria-label="Bestelling" className="rounded-2xl border-2 border-ink bg-surface p-6 lg:sticky lg:top-24">
-        <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted">Je bestelling</h2>
+      <aside aria-label="Bestelling" className="rounded-2xl border-2 border-ink bg-surface p-6">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-muted">Je bestelling</h2>
+          <Link href="/winkelwagen" className="text-sm font-bold text-pine underline underline-offset-4">
+            Wijzigen
+          </Link>
+        </div>
         <ul className="mt-4 space-y-3 text-[15px]">
           {priced.map((p) => (
-            <li key={p.line.key} className="flex justify-between gap-3">
-              <span>
-                {p.line.type !== "subscription" && <span className="font-mono text-[13px] text-muted">{p.line.quantity}× </span>}
-                {p.title}
-                {p.detail && p.line.type === "bundle" && <span className="block text-xs text-muted">{p.detail}</span>}
-              </span>
-              <span className="shrink-0 font-mono text-[13px]">{formatEuro(p.totalCents)}</span>
+            <li key={p.line.key}>
+              <div className="flex justify-between gap-3">
+                <span>
+                  {p.title}
+                  {p.line.type === "package" && <span className="block text-xs text-muted">{p.detail}</span>}
+                  {p.recurringLabel && <span className="block text-xs text-muted">{p.recurringLabel}</span>}
+                </span>
+                <span className="shrink-0 font-mono text-[13px]">{formatEuro(p.baseCents)}</span>
+              </div>
+              {p.extras.length > 0 && (
+                <ul className="mt-1.5 space-y-1 border-l-2 border-line pl-3 text-[14px]">
+                  {p.extras.map((e) => (
+                    <li key={e.productId} className="flex justify-between gap-3">
+                      <span>
+                        <span className="font-mono text-[12px] text-muted">{e.quantity}× </span>
+                        {e.name}
+                      </span>
+                      <span className="shrink-0 font-mono text-[12px]">{formatEuro(e.totalCents)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>
@@ -239,6 +264,8 @@ export function CheckoutForm() {
         <p className="mt-1 text-xs leading-relaxed text-muted">
           Indicatie incl. btw. Het exacte bedrag, inclusief eventuele verzendkosten en korting, zie je op de betaalpagina.
         </p>
+
+        <UpsellCompact className="mt-5" />
 
         {errors.form && (
           <p role="alert" className="mt-4 flex gap-2 rounded-lg border-2 border-co bg-co-soft p-3 text-sm leading-relaxed">

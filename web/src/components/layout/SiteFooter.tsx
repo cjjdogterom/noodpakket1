@@ -2,16 +2,16 @@ import { Lock } from "lucide-react";
 import Link from "next/link";
 import clsx from "clsx";
 import { site } from "@/config/site";
-import { bundles } from "@/data/catalog";
 import { container } from "@/components/ui/styles";
 import { Logo } from "./Logo";
 
 const columns = [
   {
-    title: "Pakketten",
+    title: "Winkel",
     links: [
-      ...bundles.map((b) => ({ href: `/pakketten/${b.slug}`, label: b.name })),
-      { href: "/samenstellen", label: "Bouw je eigen pakket" },
+      { href: "/pakket", label: "Het noodpakket" },
+      { href: "/spullen", label: "Alle spullen" },
+      { href: "/winkelwagen", label: "Winkelwagen" },
     ],
   },
   {
@@ -41,7 +41,7 @@ export function SiteFooter() {
           <div className="inline-flex rounded-lg bg-paper px-3 py-2">
             <Logo />
           </div>
-          <p className="mt-4 text-[15px] leading-relaxed text-sage/90">{site.tagline} Betaal alleen voor wat je nog mist.</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-sage/90">{site.tagline} Eén pakket, afgestemd op het aantal mensen in je huis.</p>
           <p className="mt-4 text-sm leading-relaxed text-sage/70">
             De inhoud volgt het advies van de Rijksoverheid voor de eerste 72 uur. {site.name} is een zelfstandige
             winkel en geen onderdeel van de overheid.

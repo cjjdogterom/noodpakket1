@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "Noodpakketten volgens het 72-uursadvies van de Rijksoverheid. Per item uitgelegd waarom het erin zit, en je betaalt alleen voor wat je nog niet in huis hebt.",
+    "Eén noodpakket volgens het 72-uursadvies van de Rijksoverheid, voor thuis zonder stroom, gas en kraanwater. Kies voor hoeveel personen; inhoud en prijs rekenen mee. Per item uitgelegd waarom het erin zit.",
   openGraph: {
     type: "website",
     locale: "nl_NL",

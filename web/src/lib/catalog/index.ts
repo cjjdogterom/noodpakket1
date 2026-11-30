@@ -1,8 +1,8 @@
-// Server-side toegang tot de catalogus. Prijzen komen bewust uit src/data/catalog.ts:
-// dat is ook wat de frontend toont, dus getoonde prijs = afgerekende prijs.
-// (De Supabase-tabellen worden hieruit geseed voor voorraad en admin.)
-import { addOns, bundles, products, subscriptionPlans } from "@/data/catalog";
-import type { AddOn, Bundle, Product } from "@/lib/types";
+// Server-side toegang tot de catalogus. Prijzen komen bewust uit src/data/catalog.ts
+// (en het pakket uit src/data/package.json): dat is ook wat de frontend toont, dus
+// getoonde prijs = afgerekende prijs. De Supabase-tabellen worden hieruit geseed voor voorraad en admin.
+import { pkg, products, subscriptionPlans } from "@/data/catalog";
+import type { PackageDef, Product } from "@/lib/types";
 
 export interface SubscriptionPlan {
   id: string;
@@ -18,52 +18,36 @@ export interface ProductComponent {
 }
 
 /**
- * Welke voorraadproducten een add-on verbruikt. Add-ons zonder entry worden
- * (nog) niet via de eigen voorraad beheerd, bijv. omdat ze dropship zijn.
+ * Sleutel van het ene noodpakket: `order_items.ref_id` van de pakketregel en de rij in
+ * `public.bundles` die de seed aanmaakt. Oude bundel-slugs (basis/lite/pro/max) staan daar op active=false.
  */
-export const addOnComponents: Record<string, ProductComponent[]> = {
-  // Water (3 L), 2 noodrantsoenen en een nooddeken voor nog één persoon.
-  "extra-persoon": [
-    { productId: "water-pakje-500", quantity: 6 },
-    { productId: "noodrantsoen-3600", quantity: 2 },
-    { productId: "nooddeken", quantity: 1 },
-  ],
-};
+export const PACKAGE_REF_ID = "noodpakket";
 
 /**
- * Producten die de klant niet als los extraatje bij een pakket kan bestellen ("zelf bouwen").
- * De opbergtas hoort bij elk pakket en heeft geen losse prijs.
+ * Producten die de klant niet als los extraatje kan bestellen.
+ * De opbergtas hoort bij het pakket en heeft geen losse prijs. (Producten met prijs 0 worden
+ * daarnaast altijd geweigerd, zie lib/pricing/quote.ts.)
  */
 export const nonAddableProductIds: ReadonlySet<string> = new Set(["tas-noodpakket"]);
 
 export interface Catalog {
   products: Map<string, Product>;
-  bundles: Map<string, Bundle>;
-  addOns: Map<string, AddOn>;
+  pkg: PackageDef;
   plans: Map<string, SubscriptionPlan>;
-  addOnComponents: Record<string, ProductComponent[]>;
 }
 
-export function buildCatalog(input: {
-  products: Product[];
-  bundles: Bundle[];
-  addOns: AddOn[];
-  plans: readonly SubscriptionPlan[];
-  addOnComponents?: Record<string, ProductComponent[]>;
-}): Catalog {
+export function buildCatalog(input: { products: Product[]; pkg: PackageDef; plans: readonly SubscriptionPlan[] }): Catalog {
   return {
     products: new Map(input.products.map((p) => [p.id, p])),
-    bundles: new Map(input.bundles.map((b) => [b.slug, b])),
-    addOns: new Map(input.addOns.map((a) => [a.id, a])),
+    pkg: input.pkg,
     plans: new Map(input.plans.map((p) => [p.id, { ...p }])),
-    addOnComponents: input.addOnComponents ?? {},
   };
 }
 
 let cached: Catalog | null = null;
 
 export function getCatalog(): Catalog {
-  cached ??= buildCatalog({ products, bundles, addOns, plans: subscriptionPlans, addOnComponents });
+  cached ??= buildCatalog({ products, pkg, plans: subscriptionPlans });
   return cached;
 }
 

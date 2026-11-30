@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { bundles, products, subscriptionPlans } from "@/data/catalog";
+import { pkg, products, subscriptionPlans } from "@/data/catalog";
 import { getCatalog } from "@/lib/catalog";
 import { CheckoutError, createCheckout, type CheckoutDeps } from "@/lib/checkout/create-checkout";
+import { packagePriceCents } from "@/lib/package";
 import { buildQuote } from "@/lib/pricing/quote";
 import { parseCheckoutRequest } from "@/lib/validation/checkout";
 import { makeDeps, testCustomer } from "./fakes";
@@ -22,10 +23,9 @@ function checkoutDeps(siteUrl = "https://shop.example.nl") {
 describe("checkout", () => {
   it("berekent de prijs op de server, negeert client-velden en maakt een Mollie-betaling", async () => {
     const ctx = checkoutDeps();
-    const bundle = bundles[0];
-    const excluded = bundle.items.find((i) => products.find((p) => p.id === i.productId)!.optionalInConfigurator)!.productId;
+    const extra = products.find((p) => p.priceCents > 0 && p.id !== "tas-noodpakket")!;
     const body = {
-      lines: [{ type: "bundle", slug: bundle.slug, quantity: 1, excludeProductIds: [excluded], priceCents: 1 }],
+      lines: [{ type: "package", persons: 4, extraItems: [{ productId: extra.id, quantity: 1, priceCents: 1 }], priceCents: 1 }],
       customer: testCustomer,
       totalCents: 1,
     };
@@ -39,7 +39,7 @@ describe("checkout", () => {
 
     expect(res.checkoutUrl).toMatch(/^https:\/\/www\.mollie\.com\//);
     expect(order.totalCents).toBe(expected.totalCents);
-    expect(order.totalCents).toBeGreaterThan(1);
+    expect(order.totalCents).toBe(packagePriceCents(pkg, 4) + extra.priceCents);
     expect(order.molliePaymentId).toBeTruthy();
     expect(ctx.gateway.createPayment.mock.calls[0][0]).toMatchObject({
       amountCents: expected.totalCents,
@@ -55,7 +55,7 @@ describe("checkout", () => {
     const res = await createCheckout(
       {
         lines: [
-          { type: "bundle", slug: bundles[0].slug, quantity: 1, excludeProductIds: [] },
+          { type: "package", persons: 2 },
           { type: "subscription", plan: subscriptionPlans[0].id },
         ],
         customer: testCustomer,
@@ -70,16 +70,16 @@ describe("checkout", () => {
 
   it("laat de webhook-URL weg op localhost (Mollie kan die niet bereiken)", async () => {
     const ctx = checkoutDeps("http://localhost:3000");
-    await createCheckout({ lines: [{ type: "bundle", slug: bundles[0].slug, quantity: 1, excludeProductIds: [] }], customer: testCustomer }, ctx.checkoutDeps);
+    await createCheckout({ lines: [{ type: "package", persons: 2 }], customer: testCustomer }, ctx.checkoutDeps);
     expect(ctx.gateway.createPayment.mock.calls[0][0].webhookUrl).toBeUndefined();
   });
 
   it("past een geldige kortingscode toe en weigert een ongeldige", async () => {
     const ctx = checkoutDeps();
-    const lines = [{ type: "bundle" as const, slug: bundles[0].slug, quantity: 1, excludeProductIds: [] }];
+    const lines = [{ type: "package" as const, persons: 2 }];
     const res = await createCheckout({ lines, customer: testCustomer, discountCode: "WELKOM10" }, ctx.checkoutDeps);
     const order = (await ctx.store.getOrder(res.orderId))!;
-    expect(order.discountCents).toBe(Math.round(bundles[0].priceCents * 0.1));
+    expect(order.discountCents).toBe(Math.round(packagePriceCents(pkg, 2) * 0.1));
     await expect(createCheckout({ lines, customer: testCustomer, discountCode: "FOUT" }, ctx.checkoutDeps)).rejects.toBeInstanceOf(CheckoutError);
   });
 
@@ -87,7 +87,7 @@ describe("checkout", () => {
     const ctx = checkoutDeps();
     ctx.gateway.createPayment.mockRejectedValueOnce(new Error("timeout"));
     await expect(
-      createCheckout({ lines: [{ type: "bundle", slug: bundles[0].slug, quantity: 1, excludeProductIds: [] }], customer: testCustomer }, ctx.checkoutDeps),
+      createCheckout({ lines: [{ type: "package", persons: 2 }], customer: testCustomer }, ctx.checkoutDeps),
     ).rejects.toMatchObject({ status: 502 });
     expect([...ctx.store.orders.values()][0].paymentStatus).toBe("failed");
   });
@@ -96,7 +96,7 @@ describe("checkout", () => {
 describe("validatie", () => {
   it("normaliseert postcode en kortingscode, en weigert ongeldige postcodes", () => {
     const ok = parseCheckoutRequest({
-      lines: [{ type: "addon", id: "x", quantity: 1 }],
+      lines: [{ type: "package", persons: 2 }],
       customer: { ...testCustomer, postalCode: "1234ab", email: " Test@Example.NL " },
       discountCode: "welkom10",
     });
@@ -104,15 +104,32 @@ describe("validatie", () => {
     expect(ok.success && ok.data.customer.email).toBe("test@example.nl");
     expect(ok.success && ok.data.discountCode).toBe("WELKOM10");
 
-    const be = parseCheckoutRequest({ lines: [{ type: "addon", id: "x", quantity: 1 }], customer: { ...testCustomer, country: "BE", postalCode: "1000" } });
+    const be = parseCheckoutRequest({ lines: [{ type: "package", persons: 2 }], customer: { ...testCustomer, country: "BE", postalCode: "1000" } });
     expect(be.success).toBe(true);
 
-    const bad = parseCheckoutRequest({ lines: [{ type: "addon", id: "x", quantity: 1 }], customer: { ...testCustomer, postalCode: "0123 AB" } });
+    const bad = parseCheckoutRequest({ lines: [{ type: "package", persons: 2 }], customer: { ...testCustomer, postalCode: "0123 AB" } });
     expect(bad.success).toBe(false);
   });
 
-  it("weigert onbekende pakketten en te grote aantallen al bij de validatie", () => {
-    expect(parseCheckoutRequest({ lines: [{ type: "bundle", slug: "nep", quantity: 1, excludeProductIds: [] }], customer: testCustomer }).success).toBe(false);
-    expect(parseCheckoutRequest({ lines: [{ type: "addon", id: "x", quantity: 999 }], customer: testCustomer }).success).toBe(false);
+  it("weigert oude regeltypes (bundle/addon) en ongeldige aantallen personen al bij de validatie", () => {
+    const parse = (lines: unknown) => parseCheckoutRequest({ lines, customer: testCustomer });
+    expect(parse([{ type: "bundle", slug: "basis", quantity: 1, excludeProductIds: [] }]).success).toBe(false);
+    expect(parse([{ type: "addon", id: "extra-persoon", quantity: 1 }]).success).toBe(false);
+    for (const persons of [0, pkg.maxPersons + 1, 2.5, "3", null]) {
+      expect(parse([{ type: "package", persons }])).toMatchObject({ success: false, issues: [{ path: "lines.0.persons" }] });
+    }
+    for (const persons of [1, 2, pkg.maxPersons]) expect(parse([{ type: "package", persons }]).success).toBe(true);
+  });
+
+  it("geeft bij een ongeldige bestelling een PricingError vóór er een order of betaling wordt aangemaakt", async () => {
+    const ctx = checkoutDeps();
+    const sub = { type: "subscription" as const, plan: subscriptionPlans[0].id };
+    await expect(createCheckout({ lines: [sub], customer: testCustomer }, ctx.checkoutDeps)).rejects.toMatchObject({ code: "PACKAGE_REQUIRED" });
+    await expect(
+      createCheckout({ lines: [{ type: "package", persons: 1 }, { type: "package", persons: 2 }], customer: testCustomer, discountCode: "WELKOM10" }, ctx.checkoutDeps),
+    ).rejects.toMatchObject({ code: "MULTIPLE_PACKAGES" });
+    expect(ctx.checkoutDeps.lookupDiscount).not.toHaveBeenCalled();
+    expect(ctx.store.orders.size).toBe(0);
+    expect(ctx.gateway.createPayment).not.toHaveBeenCalled();
   });
 });

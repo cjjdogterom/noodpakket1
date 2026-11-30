@@ -1,11 +1,7 @@
 import { z } from "zod";
-import { getCatalog, nonAddableProductIds } from "@/lib/catalog";
-import { MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, mergeExtraItems } from "@/lib/pricing/quote";
-import type { BundleSlug, CheckoutRequest } from "@/lib/types";
-
-const quantity = z.number().int().min(1).max(25);
-
-const BUNDLE_SLUGS = ["basis", "lite", "pro", "max"] as const satisfies readonly BundleSlug[];
+import { getCatalog } from "@/lib/catalog";
+import { isAddableProduct, MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, mergeExtraItems } from "@/lib/pricing/quote";
+import type { CheckoutRequest } from "@/lib/types";
 
 const extraItem = z.object({
   productId: z
@@ -13,11 +9,17 @@ const extraItem = z.object({
     .min(1)
     .max(80)
     .refine((id) => getCatalog().products.has(id), { message: "Onbekend product." })
-    .refine((id) => !nonAddableProductIds.has(id), { message: "Dit product kun je niet los toevoegen." }),
+    .refine(
+      (id) => {
+        const product = getCatalog().products.get(id);
+        return !product || isAddableProduct(product);
+      },
+      { message: "Dit product kun je niet los toevoegen." },
+    ),
   quantity: z.number().int().min(1).max(MAX_EXTRA_ITEM_QUANTITY),
 });
 
-/** Extra losse producten bij een pakket. Dubbele productIds worden samengevoegd (aantallen opgeteld). */
+/** Extra losse producten (upsells) bij het pakket. Dubbele productIds worden samengevoegd (aantallen opgeteld). */
 const extraItems = z
   .array(extraItem)
   .max(MAX_EXTRA_ITEM_LINES)
@@ -35,18 +37,19 @@ const extraItems = z
   })
   .transform((items) => mergeExtraItems(items));
 
-const bundleLine = z.object({
-  type: z.literal("bundle"),
-  slug: z.enum(BUNDLE_SLUGS),
-  quantity,
-  excludeProductIds: z.array(z.string().max(80)).max(50).default([]),
-  extraItems,
-});
+/** Personen: geheel getal van pkg.minPersons (1) t/m pkg.maxPersons. Wordt NIET afgerond of begrensd. */
+const { minPersons, maxPersons } = getCatalog().pkg;
+const personsMessage = `Kies een aantal personen van ${minPersons} tot en met ${maxPersons}.`;
+const persons = z
+  .number({ message: personsMessage })
+  .int({ message: personsMessage })
+  .min(minPersons, { message: personsMessage })
+  .max(maxPersons, { message: personsMessage });
 
-const addonLine = z.object({
-  type: z.literal("addon"),
-  id: z.string().min(1).max(80),
-  quantity,
+const packageLine = z.object({
+  type: z.literal("package"),
+  persons,
+  extraItems,
 });
 
 const subscriptionLine = z.object({
@@ -58,7 +61,7 @@ const trimmed = (max: number) => z.string().trim().min(1).max(max);
 
 export const checkoutRequestSchema = z
   .object({
-    lines: z.array(z.discriminatedUnion("type", [bundleLine, addonLine, subscriptionLine])).min(1).max(30),
+    lines: z.array(z.discriminatedUnion("type", [packageLine, subscriptionLine])).min(1).max(10),
     customer: z.object({
       email: z.string().trim().toLowerCase().pipe(z.email()),
       firstName: trimmed(80),

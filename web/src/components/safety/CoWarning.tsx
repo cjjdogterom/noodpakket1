@@ -1,9 +1,10 @@
 import clsx from "clsx";
 import { TriangleAlert } from "lucide-react";
-import { stoveLevelNames } from "@/components/catalog/lookup";
+import { CO_ALARM_ID, availability } from "@/components/catalog/lookup";
 
 /** Prominente koolmonoxide-waarschuwing bij alles met een gasstel. */
 export function CoWarning({ className, compact = false }: { className?: string; compact?: boolean }) {
+  const coAlarm = availability(CO_ALARM_ID);
   return (
     <aside
       role="note"
@@ -26,10 +27,11 @@ export function CoWarning({ className, compact = false }: { className?: string; 
             <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed">
               <li>Hoofdpijn, duizelig of misselijk? Zet het toestel uit, ga naar buiten en bel bij twijfel 112.</li>
               <li>
-                Een CO-melder geeft een alarm voordat je klachten krijgt. Hang hem op in de ruimte waar je kookt. Die zit in{" "}
-                {stoveLevelNames()}, net als het gasstel.
+                Een CO-melder geeft een alarm voordat je klachten krijgt. Hang hem op in de ruimte waar je kookt.
+                {coAlarm === "pakket" && " Die zit in het pakket."}
+                {coAlarm === "extra" && " Die kun je bij de kassa als extra toevoegen."}
               </li>
-              <li>In elk pakket met een gasstel zit een veiligheidskaart met deze regels.</li>
+              <li>Bij het gasstel zit een veiligheidskaart met deze regels.</li>
             </ul>
           )}
         </div>

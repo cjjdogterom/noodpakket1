@@ -75,7 +75,7 @@ Dit moet je zelf regelen. Geen agent kan het voor je doen.
    | `service_role` | `SUPABASE_SERVICE_ROLE_KEY` | **Ja, strikt geheim.** Hiermee kun je alles in de database lezen en wijzigen. |
 
 5. **Maak de tabellen aan (het schema).** Kies één van de twee manieren:
-   - **Makkelijk:** open in Supabase de **SQL Editor**. Plak de inhoud van het bestand `web/supabase/migrations/20261130000001_schema.sql` en klik op **Run**.
+   - **Makkelijk:** open in Supabase de **SQL Editor**. Plak de inhoud van het bestand `web/supabase/migrations/20261130000001_schema.sql` en klik op **Run**. Doe daarna hetzelfde met `20261130000002_package.sql` (kolommen voor het ene pakket; nodig voor de seed).
    - **Met de opdrachtregel (CLI):** voer `npm i -g supabase` uit. Daarna in de map `web/`: `supabase init` (alleen de eerste keer), `supabase link --project-ref <ref>` en `supabase db push`. `<ref>` is de code van je project uit de Supabase-URL.
 6. **Vul de catalogus (de seed).**
    - Voer in de map `web/` uit: `npm run seed`. Dit maakt het bestand `web/supabase/seed.sql` aan, op basis van de productlijst in `src/data/catalog.ts`.
@@ -190,9 +190,9 @@ Ga in Vercel naar het project **web** → **Settings** → **Environment Variabl
 
 **Na het invullen: redeploy.** Een gewijzigde variabele werkt pas na een nieuwe publicatie. Ga in het project naar **Deployments**, open het menu (…) bij de bovenste publicatie en kies **Redeploy**.
 
-### 7b. Pakketten aanpassen vanuit de admin (live)
+### 7b. Het pakket aanpassen vanuit de admin (live)
 
-In de admin onder **Pakketten** stel je per niveau samen welke producten erin zitten, hoeveel, en voor welke prijs. Lokaal slaat de admin dat direct op. Op de live site werkt opslaan via GitHub: de admin zet de wijziging in de repository, en Vercel zet de nieuwe versie binnen 1 à 2 minuten online. Daarvoor heeft de site een sleutel (token) nodig, die je één keer zelf aanmaakt:
+In de admin onder **Pakket** stel je het noodpakket samen: per product hoeveel er **per persoon** en **per huishouden** in zit, welke producten **extra bij de kassa** worden aangeboden, en de **prijs voor 1 persoon** en **per extra persoon**. Lokaal slaat de admin dat direct op. Op de live site werkt opslaan via GitHub: de admin zet de wijziging in de repository, en Vercel zet de nieuwe versie binnen 1 à 2 minuten online. Daarvoor heeft de site een sleutel (token) nodig, die je één keer zelf aanmaakt:
 
 1. Ga op GitHub naar **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
 2. Kies bij **Repository access** alleen de repository **noodpakket1**.
