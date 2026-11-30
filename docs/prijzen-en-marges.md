@@ -8,10 +8,25 @@ De pakketsamenstelling en de pakketprijzen beheer je voortaan zelf in de admin o
 
 | Niveau | Prijs | Inkoop (huidige bronnen) | Bruto ca. |
 |---|---|---|---|
-| Basis | **€ 129,95** | € 82,40 | 25% |
-| Lite | **€ 329,95** | € 209,24 | 25% |
-| Pro | **€ 479,95** | € 307,93 | 25% |
-| Max | **€ 789,95** | € 504,95 | 25% |
+| Basis | **€ 129,95** | € 95,91 (was € 82,40) | 13% |
+| Lite | **€ 329,95** | € 229,42 (was € 209,24) | 18% |
+| Pro | **€ 479,95** | € 332,52 (was € 307,93) | 19% |
+| Max | **€ 789,95** | € 553,72 (was € 504,95) | 18% |
+
+### Inkoop na herbronning volgens de nieuwe regels (30-11-2026)
+
+Gerekend met dezelfde aannames als hierboven (bronnen uit `sourcing.ts`, excl. btw; omzet excl. btw naar rato van de losse prijzen met 9% voor water en voedsel, 21% voor de rest; verzending en fulfilment niet meegenomen). Regels: levertijd ≤ 4 werkdagen, geen import, MOQ ≤ 100 of MOQ × prijs ≤ € 300. Controle: met de oude bronnen komt dezelfde rekenmethode precies op € 82,40 / 209,24 / 307,93 / 504,96 uit.
+
+| Niveau | Prijs | Omzet excl. btw | Inkoop oud | Inkoop nieuw | Bruto nieuw |
+|---|---|---|---|---|---|
+| Basis | € 129,95 | € 110,76 | € 82,40 | **€ 95,91** | € 14,85 (13%) |
+| Lite | € 329,95 | € 281,42 | € 209,24 | **€ 229,42** | € 52,00 (18%) |
+| Pro | € 479,95 | € 411,84 | € 307,93 | **€ 332,52** | € 79,33 (19%) |
+| Max | € 789,95 | € 676,93 | € 504,96 | **€ 553,72** | € 123,21 (18%) |
+
+**Wat de inkoop omhoog duwt (per stuk):** water Nootica € 2,74 (was € 1,90 schatting Viking Life; Max heeft 24 stuks: + € 20), noodrantsoen Gearpoint € 5,95 (was € 5,14), nooddeken 123inkt € 1,91 (was € 0,85), blusdeken ANWB Mexxo € 18,14 (was Chinese € 1,89; alleen Max: + € 16), waxinelichtjes 100 in plaats van 10 (eigenaar, + € 2,08 per pakket; Action 100 st. € 2,31), EHBO Action € 3,30 (was Hidalgo € 2,05), tabletten Shotline24 € 1,65 (was € 1,24). Lantaarn Gamma is € 0,67 goedkoper dan Decathlon. Grotere zakken waxinelichtjes bij een NL-groothandel mogen binnen de € 300-regel, maar zijn niet gevonden.
+
+**Let op:** de bronnen van water, tabletten, gasstel, blusdeken en waterketel hebben een geschatte levertijd (niet gezien); water tegen € 2,74 inkoop tegenover € 2,71 verkoop excl. is verliesgevend per stuk. Brutomarges liggen ver onder de 25-30% die je wilde; de vorige 25% kwam mede door Chinese blusdeken en goedkoop water. Verzending, fulfilment en Variant B (zakelijke voedselprijzen) zijn niet herberekend.
 
 Losse prijzen die zijn aangepast:
 

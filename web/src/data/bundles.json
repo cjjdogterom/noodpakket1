@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T19:55:56.805Z",
+  "updatedAt": "2026-11-30T20:10:19.156Z",
   "updatedBy": "code",
   "bundles": [
     {
@@ -7,7 +7,7 @@
       "name": "Basis",
       "subtitle": "Het overheidsadvies voor thuis zonder stroom: water, eten, licht, radio, een powerbank en de dingen die je vergeet.",
       "persons": "2 personen · 72 uur",
-      "priceCents": 12995,
+      "priceCents": 14995,
       "highlight": false,
       "items": [
         {
@@ -69,7 +69,7 @@
       "name": "Lite",
       "subtitle": "Basis plus koken zonder gas: een mobiel gasstel, warme maaltijden, een CO-melder, hoofdlampen en reservebatterijen.",
       "persons": "2 personen · 72 uur",
-      "priceCents": 32995,
+      "priceCents": 35995,
       "highlight": false,
       "items": [
         {
@@ -167,7 +167,7 @@
       "name": "Pro",
       "subtitle": "Lite plus langer volhouden: een solar-powerbank, meer warme maaltijden, een thermosfles en extra warmte en licht.",
       "persons": "2 personen · 72 uur",
-      "priceCents": 47995,
+      "priceCents": 51495,
       "highlight": true,
       "items": [
         {
@@ -277,7 +277,7 @@
       "name": "Max",
       "subtitle": "Pro plus ruim voorbereid: slaapzakken, een tweede solar-powerbank, meer eten en water, en een blusdeken.",
       "persons": "2 personen · 72 uur",
-      "priceCents": 78995,
+      "priceCents": 85995,
       "highlight": false,
       "items": [
         {

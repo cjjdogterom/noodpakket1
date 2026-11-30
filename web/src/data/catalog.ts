@@ -10,12 +10,12 @@ import bundleData from "./bundles.json";
 
 export const products: Product[] = [
   // Water
-  { id: "water-pakje-500", name: "Houdbaar drinkwater 0,5 L (5 jaar)", category: "water", description: "Steriel verpakt drinkwater, 5 jaar houdbaar.", why: "Als de stroom uitvalt, kan na een tijd ook de kraan droogvallen. Dit water ligt altijd klaar.", priceCents: 295, vatRate: 9, shelfLifeMonths: 60, optionalInConfigurator: true },
+  { id: "water-pakje-500", name: "Houdbaar drinkwater 0,5 L (5 jaar)", category: "water", description: "Steriel verpakt drinkwater, 5 jaar houdbaar.", why: "Als de stroom uitvalt, kan na een tijd ook de kraan droogvallen. Dit water ligt altijd klaar.", priceCents: 495, vatRate: 9, shelfLifeMonths: 60, optionalInConfigurator: true },
   { id: "jerrycan-10l", name: "Opvouwbare jerrycan 10 L met kraantje", category: "water", description: "Plat op te bergen, met tapkraantje. Vul hem met kraanwater zodra een storing dreigt.", why: "Het advies is 3 liter per persoon per dag. Kraanwater opslaan is gratis en verreweg de goedkoopste manier om daaraan te komen.", priceCents: 1295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "waterzuivering-tabletten", name: "Waterzuiveringstabletten (10 st.)", category: "water", description: "Maakt helder water veilig om te drinken; 1 tablet per liter.", why: "Na een lange storing kan kraanwater vervuild raken. Hiermee maak je opgeslagen water weer veilig.", priceCents: 395, vatRate: 21, shelfLifeMonths: 60, optionalInConfigurator: true },
 
   // Eten
-  { id: "noodrantsoen-3600", name: "Noodrantsoen 500 g (2.430 kcal)", category: "voedsel", description: "9 compacte repen, 5 jaar houdbaar, zonder koken te eten.", why: "Eten dat niet gekookt of gekoeld hoeft te worden. Vul aan met houdbaar eten uit je eigen voorraadkast.", priceCents: 795, vatRate: 9, shelfLifeMonths: 60, optionalInConfigurator: true },
+  { id: "noodrantsoen-3600", name: "Noodrantsoen 500 g (2.430 kcal)", category: "voedsel", description: "9 compacte repen, 5 jaar houdbaar, zonder koken te eten.", why: "Eten dat niet gekookt of gekoeld hoeft te worden. Vul aan met houdbaar eten uit je eigen voorraadkast.", priceCents: 995, vatRate: 9, shelfLifeMonths: 60, optionalInConfigurator: true },
   { id: "maaltijd-gevriesdroogd", name: "Gevriesdroogde maaltijd", category: "voedsel", description: "Warme maaltijd: alleen heet water toevoegen. 7 jaar houdbaar.", why: "Een warme maaltijd doet veel voor de moraal, zeker in een koud huis.", priceCents: 1695, vatRate: 9, shelfLifeMonths: 84, optionalInConfigurator: true },
 
   // Licht
@@ -31,9 +31,9 @@ export const products: Product[] = [
 
 
   // Warmte
-  { id: "nooddeken", name: "Nooddeken (thermisch)", category: "warmte", description: "Houdt tot 90% van je lichaamswarmte vast.", why: "Zonder gas en stroom koelt een huis binnen 1 à 2 dagen sterk af.", priceCents: 295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
+  { id: "nooddeken", name: "Nooddeken (thermisch)", category: "warmte", description: "Houdt tot 90% van je lichaamswarmte vast.", why: "Zonder gas en stroom koelt een huis binnen 1 à 2 dagen sterk af.", priceCents: 395, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
   { id: "fleece-deken", name: "Fleecedeken", category: "warmte", description: "Warme, lichte deken (130 × 170 cm).", why: "Samen met de nooddeken houd je het op de bank of in bed warm als de verwarming uitvalt.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "slaapzak", name: "Slaapzak (comfort 0 °C)", category: "warmte", description: "Warme dekenslaapzak, ook te gebruiken als dekbed.", why: "Zonder verwarming is de nacht het koudst. In een goede slaapzak blijf je warm in je eigen bed.", priceCents: 6995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "slaapzak", name: "Slaapzak (comfort 0 °C)", category: "warmte", description: "Warme dekenslaapzak, ook te gebruiken als dekbed.", why: "Zonder verwarming is de nacht het koudst. In een goede slaapzak blijf je warm in je eigen bed.", priceCents: 8395, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "handwarmers", name: "Handwarmers (5 paar)", category: "warmte", description: "Tot 8 uur warmte per paar.", why: "Snel warm zonder vuur of stroom.", priceCents: 695, vatRate: 21, shelfLifeMonths: 36, optionalInConfigurator: true },
 
   // Koken & veiligheid in huis
@@ -41,7 +41,7 @@ export const products: Product[] = [
   { id: "waterketel", name: "Fluitketel 1,5 L (ook voor gasstel)", category: "koken", description: "RVS-ketel, past op het gasstel en op elk fornuis.", why: "Heet water voor de gevriesdroogde maaltijden, thee en een warme kruik.", priceCents: 2095, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "thermosfles", name: "Thermosfles 1 L", category: "koken", description: "Houdt water 12 uur heet.", why: "Kook één keer water en gebruik het de hele dag: dat spaart gas.", priceCents: 1495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "co-melder", name: "Koolmonoxidemelder", category: "koken", description: "Waarschuwt bij gevaarlijke CO-waarden. Op batterijen.", why: "Onmisbaar als je binnen een brander, kaarsen of een kachel gebruikt.", priceCents: 1995, vatRate: 21, shelfLifeMonths: 120, optionalInConfigurator: true },
-  { id: "brandblusdeken", name: "Blusdeken 120 × 120 cm", category: "koken", description: "Dooft een kleine brand in de keuken of een pan met vet.", why: "Met kaarsen en een brander in huis neemt de kans op brand toe, terwijl de brandweer misschien moeilijk bereikbaar is.", priceCents: 1495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "brandblusdeken", name: "Blusdeken 120 × 120 cm", category: "koken", description: "Dooft een kleine brand in de keuken of een pan met vet.", why: "Met kaarsen en een brander in huis neemt de kans op brand toe, terwijl de brandweer misschien moeilijk bereikbaar is.", priceCents: 3095, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
   // EHBO & hygiëne
   { id: "ehbo-compact", name: "EHBO-set", category: "ehbo", description: "Pleisters, verband, gaasjes, schaar, handschoenen.", why: "Huisartsen en de 112-lijnen zijn in een crisis overbelast.", priceCents: 995, vatRate: 21, shelfLifeMonths: 60, optionalInConfigurator: true },

@@ -1,5 +1,49 @@
 # Leveranciersonderzoek noodpakketten (72 uur, 1 persoon)
 
+## Nieuwe regels 30-11
+
+**Regels:** levertijd ≤ 4 werkdagen (Action = 0, ophalen), geen import uit China; MOQ ≤ 100, of MOQ × prijs (excl. btw) ≤ € 300; Action eerst; zo weinig mogelijk leveranciers. Bron: `web/src/data/admin/sourcing.ts` (veld `leadTimeWorkdays`). Alle Chinese opties zijn afgevallen (`chosen: false`, bewaard als "later, bij meer volume"). Eigenaar 30-11: waxinelichtjes nu 100 per pakket.
+
+**Label levertijd:** *gezien* = op de pagina; *schatting* = niet gezien, eigen inschatting (staat ook in `note`). Actie: 0 = ophalen in de winkel. Prijzen excl. btw.
+
+| Product | Gekozen bron | Prijs per stuk | MOQ | Min. bestelwaarde | Levertijd (werkdagen) |
+|---|---|---|---|---|---|
+| water-pakje-500 | Nootica (FR) 4Water 4×125 ml | € 2,74 | 1 | € 2,74 | 4 (schatting) |
+| jerrycan-10l | Gamma | € 7,02 | 1 | € 7,02 | 2 (schatting) |
+| waterzuivering-tabletten | Shotline24 (DE), strip van 10 uit 50-pack | € 1,65 | 1 pak (50) | € 8,26 | 3 (schatting, **open gat**) |
+| noodrantsoen-3600 | Gearpoint | € 5,95 | 1 | € 5,95 | 2 (schatting) |
+| maaltijd-gevriesdroogd | Urban Survival | € 10,55 | 1 | € 10,55 | 2 (schatting) |
+| led-lantaarn | Gamma Penta + Action AA | € 7,60 + 3× € 0,12 | 1 | € 7,60 | 2 (schatting) |
+| hoofdlamp-led | Action | € 2,44 + 6× AAA | 1 | € 2,44 | 0 |
+| kaarsen-aansteker | Action theelichten 100 st. + aansteker | € 2,31 + € 0,68 | 1 pak | € 2,99 | 0 |
+| noodradio-slinger | Action | € 8,22 | 1 | € 8,22 | 0 |
+| powerbank-10000 | Action | € 8,22 | 1 | € 8,22 | 0 |
+| batterijen-set | Action | € 2,97 per set | 1 | € 2,97 | 0 |
+| powerbank-solar-20000 | Action | € 19,78 | 1 | € 19,78 | 0 |
+| nooddeken | 123inkt FixFirst 160×210 (3 st.) | € 1,91 | 3 | € 5,74 | 1 (gezien: morgen in huis) |
+| fleece-deken | Action | € 1,48 | 1 | € 1,48 | 0 |
+| slaapzak | Decathlon Arpenaz 0° | € 49,58 | 1 | € 49,58 | 2 (schatting) |
+| handwarmers | Action | € 2,45 | 1 | € 2,45 | 0 |
+| kooktoestel-cartouche | ANWB (partner PimXL) | € 41,28 | 1 | € 41,28 | 3 (schatting) |
+| waterketel | Kruidvat (marktplaats) | € 12,39 | 1 | € 12,39 | 3 (schatting) |
+| thermosfles | Action | € 5,74 | 1 | € 5,74 | 0 |
+| co-melder | Action | € 10,55 | 1 | € 10,55 | 0 |
+| brandblusdeken | ANWB Mexxo 120×120 (Veiligheid Centraal) | € 18,14 | 1 | € 18,14 | 3 (schatting) |
+| ehbo-compact | Action auto-EHBO-tas | € 3,30 | 1 | € 3,30 | 0 |
+| noodtoilet-zakken | De Online Drogist (Carebag) | € 5,11 per 5 | 1 pak (12) | € 12,26 | 1 (schatting) |
+| hygiene-set | Action | € 2,71 | 1 | € 2,71 | 0 |
+| multitool-ducttape | Action | € 1,21 | 1 | € 1,21 | 0 |
+| documentenmap | 123inkt Durable (5 st.) | € 4,88 | 1 | € 4,88 (pak: € 24,38) | 1 (schatting) |
+| tas-noodpakket | Action | € 2,47 | 1 | € 2,47 | 0 |
+
+**Leveranciers:** 11 (Action, Gamma, ANWB, 123inkt, Gearpoint, Urban Survival, Decathlon, De Online Drogist, Kruidvat-marktplaats, Nootica, Shotline24). Alle minimale bestelwaarden liggen ruim onder € 300.
+
+**Wat veranderd is:** vervangen zijn Viking Life (water), Rodastjärnan (tabletten, SE), Birlin-Mühle (rantsoen, levertijd onbekend), Decathlon (lantaarn), Shop Apotheke (nooddeken, 4-6 dagen en geen NL), Inry (blusdeken, China), Hidalgo (EHBO, levertijd niet vermeld). **Geen NL-groothandel gevonden** die zonder login prijs en voorraad toont; kandidaten zonder opties: Van Os/Fosco (B2B, dealeraanvraag), DMJ Outdoor (2-4 dagen volgens snippet), military.eu (PL, login). Noodrantsoen.nl belooft "morgen in huis" en heeft een zakelijke pagina maar toont geen losse prijzen. Bronnen: gezien op 30-11-2026 op de pagina van Shop Apotheke, 123inkt, Nootica, Gearpoint, Milshed, ANWB (Mexxo, Rothenberger), Freezedried&Co.
+
+**Open gaten:** waterzuivering (geen bevestigde levertijd), water (Nootica levertijd/houdbaarheid), blusdeken en nooddeken duurder dan voorheen, zie `sourcing.ts` > `openGaps`.
+
+---
+
 > **In het kort:** Dit document vergelijkt per artikel van het noodpakket waar je het het goedkoopst en betrouwbaarst kunt inkopen, met prijzen, minimale afnames en links. De conclusie: koop apparaten (radio, nooddeken, fluitje, multitool, rugzak) in China, gewone verbruiksartikelen (batterijen, kaarsen, vuilniszakken) bij Action of een Nederlandse groothandel, en voedsel, water, EHBO en waterzuiveringstabletten bij Europese merken. Een basispakket voor 1 persoon kost dan naar schatting ongeveer € 53 inkoop met een bedrukte doos, of ongeveer € 59 met een rugzak met logo. Een Nederlandse leverancier die complete noodpakketten voor je verstuurt, is niet gevonden. Alle prijzen zijn nog onderzoek of schatting: jij moet proefexemplaren en offertes aanvragen voordat je echt inkoopt.
 
 *Onderzoeksdatum: 30 november 2026. Alleen openbaar onderzoek: er is geen contact opgenomen met leveranciers, er zijn geen accounts aangemaakt en er zijn geen formulieren ingevuld.*
