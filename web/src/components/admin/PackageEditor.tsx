@@ -89,6 +89,22 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
   };
   const table = SHOW_PERSONS.filter((n) => n <= meta.maxPersons).map(statsFor);
 
+  // Wat kost één extra persoon? (alleen de producten met een aantal "per persoon")
+  const perPersonLines = draft.items
+    .filter((i) => i.perPerson > 0)
+    .map((i) => {
+      const p = byId.get(i.productId)!;
+      return { id: i.productId, name: p?.name ?? i.productId, qty: i.perPerson, cost: (p?.costCents ?? 0) * i.perPerson, loose: (p?.priceCents ?? 0) * i.perPerson, looseEx: ((p?.priceCents ?? 0) / (1 + (p?.vatRate ?? 21) / 100)) * i.perPerson, noSource: !p?.costCents };
+    });
+  const extra = perPersonLines.reduce(
+    (a, l) => ({ cost: a.cost + l.cost, loose: a.loose + l.loose, looseEx: a.looseEx + l.looseEx }),
+    { cost: 0, loose: 0, looseEx: 0 },
+  );
+  const extraRevenueEx = extra.loose ? meta.perPersonPriceCents / (extra.loose / extra.looseEx) : meta.perPersonPriceCents / 1.09;
+  const extraGross = extraRevenueEx - extra.cost;
+  const extraPct = extraRevenueEx ? Math.round((extraGross / extraRevenueEx) * 100) : 0;
+  const one = statsFor(1);
+
   // Voorstel ±30% bruto: prijs voor 1 persoon en per extra persoon uit de inkoop.
   const suggest = () => {
     const one = statsFor(1), two = statsFor(2);
@@ -145,6 +161,42 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
           <button type="button" onClick={suggest} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-pine hover:underline">
             <Sparkles className="size-3.5" aria-hidden /> Zet prijzen op ±30% marge
           </button>
+
+          {/* Kosten per extra persoon */}
+          <div className="mt-4 rounded-lg border border-line bg-paper p-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-sm font-semibold">Per extra persoon</h3>
+              <span className={`font-mono text-sm font-semibold ${extraGross < 0 ? "text-co" : extraPct < 20 ? "text-[#a36a00]" : "text-pine"}`}>
+                marge {euro(Math.round(extraGross))} ({extraPct}%)
+              </span>
+            </div>
+            <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5 text-sm">
+              <dt className="text-muted">Verkoopprijs (incl. btw)</dt>
+              <dd className="text-right font-mono">{euro(meta.perPersonPriceCents)}</dd>
+              <dt className="text-muted">Omzet excl. btw</dt>
+              <dd className="text-right font-mono">{euro(Math.round(extraRevenueEx))}</dd>
+              <dt className="font-semibold">Inkoop per extra persoon</dt>
+              <dd className="text-right font-mono font-semibold">{euro(Math.round(extra.cost))}</dd>
+            </dl>
+            {perPersonLines.length ? (
+              <ul className="mt-2 space-y-0.5 border-t border-line pt-2 text-xs text-muted">
+                {perPersonLines.map((l) => (
+                  <li key={l.id} className="flex justify-between gap-2">
+                    <span>
+                      {l.qty}× {l.name}
+                    </span>
+                    <span className={`font-mono ${l.noSource ? "text-co" : ""}`}>{l.noSource ? "geen bron" : euro(Math.round(l.cost))}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-xs text-muted">Nog geen producten met een aantal per persoon.</p>
+            )}
+            <p className="mt-2 border-t border-line pt-2 text-xs text-muted">
+              Eerste persoon (inclusief alles per huishouden): prijs {euro(meta.basePriceCents)}, inkoop {euro(Math.round(one.cost))}, marge{" "}
+              {euro(Math.round(one.gross))} ({one.pct}%).
+            </p>
+          </div>
         </section>
 
         {/* Marge per aantal personen */}
