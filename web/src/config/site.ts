@@ -10,8 +10,6 @@ export const site = {
       : "http://localhost:3000"),
   email: "info@example.com",
   currency: "EUR",
-  /** Link naar de admin onderin de site. Op de losse shop-site (SITE_MODE=shop) is dat de aparte admin-site. */
-  adminUrl:
-    process.env.NEXT_PUBLIC_ADMIN_URL ??
-    (process.env.SITE_MODE === "shop" ? "https://noodpakket-admin-chris356.vercel.app/admin" : "/admin"),
+  /** Link naar de admin onderin de site (zelfde site: /admin). */
+  adminUrl: process.env.NEXT_PUBLIC_ADMIN_URL ?? "/admin",
 } as const;

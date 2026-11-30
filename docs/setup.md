@@ -8,7 +8,7 @@
 2. Maak een Supabase-project aan en zet de database klaar (stap 1).
 3. Maak een Mollie-account aan en vul de testsleutel in (stap 2).
 4. Maak een Resend-account aan voor e-mail en verifieer je domein (stap 3).
-5. Vul de sleutels in bij het Vercel-project "noodpakket-shop" (stap 6).
+5. Vul de sleutels in bij het Vercel-project "web" (stap 6).
 6. Stel zelf het admin-wachtwoord in bij datzelfde project (stap 7).
 7. Loop de checklist onderaan af. Zet pas daarna de live-sleutel van Mollie aan.
 8. Moneybird (boekhouding) en de fulfilmentkoppeling komen later (stap 4 en 5).
@@ -149,11 +149,11 @@ De webshop en de admin zijn **één site** op Vercel. Klanten zien de webshop; j
 | Wat | Waar |
 |---|---|
 | Website | <https://vercel.com> |
-| Vercel-project | **"noodpakket-shop"** |
-| Adres | <https://noodpakket-shop-chris356.vercel.app> (admin: `/admin`) |
+| Vercel-project | **"web"** |
+| Adres | <https://web-six-lac-74.vercel.app> (admin: `/admin`, of de link "Beheer" onderin) |
 | Je vult in | Alle variabelen uit `.env.example` |
 
-> **Al gedaan (30-11-2026):** het project "noodpakket-shop" bestaat, is gekoppeld aan de GitHub-repo cjjdogterom/noodpakket1 met Root Directory `web`, en elke push naar `main` zet automatisch een nieuwe versie online. Ingesteld zijn: `SITE_MODE=all` (webshop en admin samen) en `NEXT_PUBLIC_ADMIN_URL=/admin`. (`ADMIN_USER` staat er ook nog, maar wordt niet meer gebruikt; die mag je verwijderen.)
+> **Al gedaan (30-11-2026):** het Vercel-project **"web"** bestaat, is gekoppeld aan de GitHub-repo cjjdogterom/noodpakket1 met Root Directory `web`, en elke push naar `main` zet automatisch een nieuwe versie online. `SITE_MODE` is niet ingesteld, en dat betekent: webshop en admin samen op één site. `ADMIN_PASSWORD` en `GITHUB_TOKEN` heb je zelf ingesteld (Production). De eerdere projecten "noodpakket-shop" en "noodpakket-admin" zijn op 30-11-2026 verwijderd.
 >
 > De site is nog **afgeschermd met Vercel Authentication**: alleen wie met jouw Vercel-account is ingelogd kan hem zien. Die afscherming zet je pas uit (Settings → Deployment Protection) als betalen en de voorwaarden klaar zijn.
 
@@ -174,11 +174,10 @@ De webshop en de admin zijn **één site** op Vercel. Klanten zien de webshop; j
 4. Koppel je eigen domein onder **Settings → Domains**.
 5. De server staat in regio `fra1` (Frankfurt), dicht bij de Supabase-database in de EU. Dat is al ingesteld.
 
-> **Oud project "noodpakket-admin":** eerder stond de admin op een aparte site. Dat is niet meer nodig. Dat project kun je verwijderen in Vercel (project → Settings → onderaan **Delete Project**). Tot die tijd bouwt het bij elke push mee, maar het doet verder niets.
 
 ## Stap 7. De admin-login instellen
 
-Ga in Vercel naar het project **noodpakket-shop** → **Settings** → **Environment Variables** en vul in:
+Ga in Vercel naar het project **web** → **Settings** → **Environment Variables** en vul in:
 
 | Variabele | Wat vul je in |
 |---|---|
@@ -199,7 +198,7 @@ In de admin onder **Pakketten** stel je per niveau samen welke producten erin zi
 2. Kies bij **Repository access** alleen de repository **noodpakket1**.
 3. Kies bij **Permissions → Repository permissions → Contents** de optie **Read and write**. Verder niets.
 4. Kopieer de token. Je ziet hem maar één keer.
-5. Ga in Vercel naar het project **noodpakket-shop** → **Settings** → **Environment Variables** en voeg toe: `GITHUB_TOKEN` = de token, voor Production.
+5. Ga in Vercel naar het project **web** → **Settings** → **Environment Variables** en voeg toe: `GITHUB_TOKEN` = de token, voor Production.
 6. Kies **Redeploy**.
 
 Zonder `GITHUB_TOKEN` toont de admin bij opslaan een melding en verandert er niets. Zet de token nooit in een document of in de code.
@@ -250,8 +249,7 @@ npm test                     # unit-tests (geen sleutels nodig)
 - [ ] Minimumvoorraad en inkoopprijzen ingevuld in de admin, eerste batches ingeboekt
 - [ ] Mollie geverifieerd, iDEAL, Bancontact en SEPA-incasso actief, testbestelling in testmodus gelukt
 - [ ] Resend-domein geverifieerd, testmail ontvangen
-- [ ] Vercel "noodpakket-shop": alle variabelen gezet, `SITE_MODE=all`, sterke `CRON_SECRET`
-- [ ] Admin: sterk `ADMIN_PASSWORD` zelf ingesteld in "noodpakket-shop", redeploy gedaan, inloggen via "Beheer" gelukt
-- [ ] Oud project "noodpakket-admin" verwijderd
+- [ ] Vercel "web": alle variabelen gezet, `SITE_MODE` leeg (of `all`), sterke `CRON_SECRET`
+- [ ] Admin: sterk `ADMIN_PASSWORD` zelf ingesteld in "web", redeploy gedaan, inloggen via "Beheer" gelukt
 - [ ] Vervoerder akkoord over gevaarlijke goederen (aansteker, lithium)
 - [ ] Pas als laatste: live-sleutel van Mollie plus `MOLLIE_ALLOW_LIVE=true` in Production (shop, en admin als je daar wilt terugbetalen)

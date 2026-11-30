@@ -41,4 +41,4 @@
 
 ## Technische opmerking
 
-De webshop en de admin zijn sinds 30-11-2026 **één site** (Vercel-project "noodpakket-shop"). Het oude project "noodpakket-admin" bouwt nog mee bij elke push, maar wordt niet meer gebruikt. Verwijder het in Vercel zodra het je uitkomt (zie setup.md, stap 6).
+De webshop en de admin zijn sinds 30-11-2026 **één site**: Vercel-project **"web"** (web-six-lac-74.vercel.app). De eerdere projecten "noodpakket-shop" en "noodpakket-admin" zijn verwijderd.
