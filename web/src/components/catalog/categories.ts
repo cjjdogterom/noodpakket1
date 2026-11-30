@@ -1,5 +1,4 @@
 import {
-  Dices,
   BatteryCharging,
   BriefcaseMedical,
   CookingPot,
@@ -29,5 +28,4 @@ export const categoryMeta: Record<ProductCategory, { label: string; icon: Lucide
   gereedschap: { label: "Gereedschap", icon: Wrench, order: 10 },
   documenten: { label: "Papieren & geld", icon: FileText, order: 11 },
   verpakking: { label: "Verpakking", icon: Package, order: 12 },
-  vermaak: { label: "Vermaak & gezelligheid", icon: Dices, order: 3 },
 };

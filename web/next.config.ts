@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
       { source: "/pakketten/:slug*", destination: "/pakket", permanent: true },
       { source: "/samenstellen", destination: "/pakket", permanent: true },
       { source: "/spullen", destination: "/pakket", permanent: true },
+      { source: "/abonnement", destination: "/pakket", permanent: true },
     ];
   },
 };

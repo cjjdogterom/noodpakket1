@@ -27,7 +27,7 @@ export function CoWarning({ className, compact = false }: { className?: string; 
             <ul className="mt-3 list-disc space-y-1 pl-5 text-[15px] leading-relaxed">
               <li>Hoofdpijn, duizelig of misselijk? Zet het toestel uit, ga naar buiten en bel bij twijfel 112.</li>
               <li>
-                Een CO-melder geeft een alarm voordat je klachten krijgt. Hang hem op in de ruimte waar je kookt.
+                Hoofdpijn, duizelig of misselijk? Zet het gasstel uit en ga naar buiten.
                 {coAlarm === "pakket" && " Die zit in het pakket."}
                 {coAlarm === "extra" && " Die kun je bij de kassa als extra toevoegen."}
               </li>

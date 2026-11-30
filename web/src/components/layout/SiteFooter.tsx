@@ -9,7 +9,6 @@ const links = [
   { href: "/privacy", label: "Privacy" },
   { href: "/retour", label: "Retour" },
   { href: "/contact", label: "Contact" },
-  { href: "/abonnement", label: "Altijd vers" },
 ];
 
 export function SiteFooter() {

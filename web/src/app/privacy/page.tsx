@@ -15,7 +15,6 @@ export default function PrivacyPage() {
       <ul>
         <li>Naam, adres, e-mailadres en (optioneel) telefoonnummer: om je bestelling te leveren.</li>
         <li>Wat je bestelt en welke items je hebt weggelaten: om je pakket goed samen te stellen.</li>
-        <li>Bij het abonnement: de houdbaarheidsdatums van je producten, om je op tijd te kunnen waarschuwen.</li>
         <li>Bij een zakelijke aanvraag: de gegevens die je in het formulier invult.</li>
       </ul>
       <h2>Met wie we gegevens delen</h2>

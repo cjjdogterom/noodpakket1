@@ -40,12 +40,7 @@ export default function VoorwaardenPage() {
         Je hebt 14 dagen bedenktijd. Zie <Link href="/retour" className="text-pine underline">Retourneren</Link> voor de
         voorwaarden en uitzonderingen.
       </p>
-      <h2>6. Abonnement Altijd vers</h2>
-      <p>
-        [Nog in te vullen: looptijd, opzegtermijn, welke producten worden vervangen, verzendkosten van vervangingen,
-        prijswijzigingen.]
-      </p>
-      <h2>7. Veilig gebruik</h2>
+      <h2>6. Veilig gebruik</h2>
       <p>
         Gebruik een gasstel nooit binnen in een dichte ruimte: er is gevaar op koolmonoxidevergiftiging. Volg altijd de
         gebruiksaanwijzing en de meegeleverde veiligheidskaart.

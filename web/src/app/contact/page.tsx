@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Contact" };
 export default function ContactPage() {
   return (
     <LegalPage title="Contact" concept={false}>
-      <p>Vragen over een pakket, je bestelling of het abonnement? We helpen je graag.</p>
+      <p>Vragen over een pakket, of je bestelling? We helpen je graag.</p>
       <p>
         <a
           href={`mailto:${site.email}`}

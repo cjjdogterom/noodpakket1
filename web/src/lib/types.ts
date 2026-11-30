@@ -18,8 +18,7 @@ export type ProductCategory =
   | "hygiene"
   | "gereedschap"
   | "documenten"
-  | "verpakking"
-  | "vermaak";
+  | "verpakking";
 
 export interface Product {
   id: string; // slug, bijv. "noodradio-slinger"

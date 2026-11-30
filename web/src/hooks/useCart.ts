@@ -82,7 +82,7 @@ function sanitize(raw: unknown): CartLine[] {
       out.push({ key: "package", type: "package", extraItems: cleanExtras(line.extraItems) });
     } else if (line.type === "subscription" && typeof line.plan === "string" && findPlan(line.plan)) {
       if (!out.some((l) => l.type === "subscription")) {
-        out.push({ key: "subscription", type: "subscription", plan: line.plan as SubscriptionPlanId });
+        // Altijd vers is van de site gehaald: oude abonnementsregels negeren.
       }
     } else {
       return [];

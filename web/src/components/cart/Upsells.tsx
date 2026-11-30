@@ -93,7 +93,7 @@ export function UpsellCards({ className }: { className?: string }) {
         Maak je pakket compleet
       </h2>
       <p className="mt-2 max-w-2xl text-[16px] leading-relaxed text-ink/80">
-        Eten en water zitten niet in het pakket; die kun je hier toevoegen, net als een CO-melder of andere handige
+        Eten en water zitten niet in het pakket; die kun je hier toevoegen en andere handige
         spullen. Je betaalt de gewone losse prijs per stuk. Sla gerust over wat je al hebt.
       </p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

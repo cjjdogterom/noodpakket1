@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T21:01:05.728297Z",
+  "updatedAt": "2026-11-30T21:07:33.087508Z",
   "updatedBy": "code",
   "package": {
     "name": "Noodpakket thuis",
@@ -96,10 +96,6 @@
       {
         "productId": "thermosfles",
         "pitch": "Eén keer water koken voor de hele dag: dat spaart gas."
-      },
-      {
-        "productId": "co-melder",
-        "pitch": "Veilig binnen koken of kaarsen branden: waarschuwt voor koolmonoxide."
       },
       {
         "productId": "brandblusdeken",
