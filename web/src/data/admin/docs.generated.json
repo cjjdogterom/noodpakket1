@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T22:16:16.833Z",
+  "generatedAt": "2026-11-30T22:22:56.114Z",
   "docs": [
     {
       "slug": "leveranciers",
@@ -74,12 +74,12 @@
     {
       "slug": "foto-bronnen",
       "file": "docs/foto-bronnen.md",
-      "title": "Productbeelden: bestandsnamen",
-      "summary": "De webshop haalt elk productbeeld op aan de hand van een vaste bestandsnaam. Zet je een eigen PNG met de juiste naam in de map, dan gebruikt de site die automatisch in plaats van de tijdelijke illustratie. Je hoeft geen code te wijzigen; na het toevoegen is wel een nieuwe build (deploy) nodig.",
+      "title": "Productfoto's: bronnen",
+      "summary": "Tijdelijk gebruiken we productfoto's van de pagina's van onze leveranciers. De eigenaar heeft daarvoor gekozen en het risico geaccepteerd (30-11-2026), totdat er eigen foto's van de echte producten zijn. Vervang ze zo snel mogelijk door eigen foto's.",
       "category": "Overig",
       "order": 99,
-      "updatedAt": "2026-11-30T22:02:10.919Z",
-      "content": "# Productbeelden: bestandsnamen\n\n> **In het kort:** De webshop haalt elk productbeeld op aan de hand van een vaste bestandsnaam. Zet je een eigen PNG met de juiste naam in de map, dan gebruikt de site die automatisch in plaats van de tijdelijke illustratie. Je hoeft geen code te wijzigen; na het toevoegen is wel een nieuwe build (deploy) nodig.\n\n## Waar staan de beelden?\n\n| Wat | Bestand | Tijdelijke versie (fallback) |\n|---|---|---|\n| Een product | `web/public/products/<product-id>.png` | `web/public/products/<product-id>.svg` |\n| Het hele pakket (hero) | `web/public/hero/pakket.png` | `web/public/hero/pakket.svg` |\n\n- De site kiest per product eerst de `.png`; als die er niet is, de `.svg`.\n- Is er geen van beide, dan toont de site een rustige tegel met een icoon van de categorie.\n- Het `<product-id>` is het id uit `web/src/data/catalog.ts`, bijvoorbeeld `kooktoestel-cartouche` of `led-lantaarn`.\n\n## Eisen aan een eigen PNG\n\n- **Formaat:** 1024 × 1024 pixels (vierkant). Voor de hero mag het ook liggend zijn, bijvoorbeeld 4:3.\n- **Achtergrond:** transparant. De site legt het beeld zelf op een licht getinte tegel (`#E7EAE5`).\n- **Kadrering:** het product ongeveer 75 tot 80% van de breedte of hoogte, gecentreerd, met een zachte schaduw eronder.\n- **Stijl:** alle beelden in dezelfde stijl en lichtrichting (licht van linksboven), zodat de set als één geheel oogt.\n\n## Welke beelden zijn er nu (tijdelijke illustraties)?\n\nIn het pakket: `jerrycan-10l`, `waterzuivering-tabletten`, `kooktoestel-cartouche`, `gascassettes-3`, `noodradio-slinger`, `powerbank-10000`, `batterijen-set`, `led-lantaarn`, `hoofdlamp-led`, `kaarsen-aansteker`, `fleece-deken`, `nooddeken`.\n\nExtra's bij de kassa: `maaltijd-gevriesdroogd`, `powerbank-solar-20000`, `slaapzak`, `handwarmers`, `thermosfles`, `brandblusdeken`, `ehbo-compact`, `noodtoilet-zakken`, `multitool-ducttape`, `water-pakje-500`, `noodrantsoen-3600`.\n\nOok al klaar (nu niet in het pakket of bij de extra's): `co-melder`.\n\nEr zijn geen foto's van Unsplash, Pexels of webwinkels gebruikt.\n"
+      "updatedAt": "2026-11-30T22:22:54.918Z",
+      "content": "# Productfoto's: bronnen\n\n> **In het kort:** Tijdelijk gebruiken we productfoto's van de pagina's van onze leveranciers. De eigenaar heeft daarvoor gekozen en het risico geaccepteerd (30-11-2026), totdat er eigen foto's van de echte producten zijn. Vervang ze zo snel mogelijk door eigen foto's.\n\n## Wat moet jij doen?\n1. Maak eigen foto's zodra de producten binnen zijn (liefst op een witte achtergrond).\n2. Sla ze op als `web/public/products/<product-id>.jpg` (of `.png`/`.webp`) met dezelfde naam als hieronder; ze vervangen de huidige automatisch na een nieuwe build.\n\n## Huidige foto's (bron)\n| Bestand | Bron |\n|---|---|\n| gascassettes-3.png, noodradio-slinger.png, powerbank-10000.png, batterijen-set.png, hoofdlamp-led.png, kaarsen-aansteker.png, fleece-deken.png, powerbank-solar-20000.png, handwarmers.png, thermosfles.png, ehbo-compact.png, multitool-ducttape.png | action.com (productpagina's in de leverancierslijst) |\n| led-lantaarn.jpg | amazon.nl (VARTA L10) |\n| kooktoestel-cartouche.jpg | bol.com (Hofftech/Borvat) |\n| jerrycan-10l.jpg | gamma.nl (klein, 200 px) |\n| noodrantsoen-3600.jpg | gearpoint.nl |\n| water-pakje-500.jpg | nootica.com |\n\n## Nog een illustratie (geen foto gevonden of geblokkeerd)\nwaterzuivering-tabletten, nooddeken, brandblusdeken, slaapzak, noodtoilet-zakken, maaltijd-gevriesdroogd. Het grote beeld bovenaan (hero) is ook nog een illustratie.\n"
     },
     {
       "slug": "offerte-aanvragen--gasstel-jerrycan",
