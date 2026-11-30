@@ -191,6 +191,19 @@ Ga in Vercel naar het project **noodpakket-shop** → **Settings** → **Environ
 
 **Na het invullen: redeploy.** Een gewijzigde variabele werkt pas na een nieuwe publicatie. Ga in het project naar **Deployments**, open het menu (…) bij de bovenste publicatie en kies **Redeploy**.
 
+### 7b. Pakketten aanpassen vanuit de admin (live)
+
+In de admin onder **Pakketten** stel je per niveau samen welke producten erin zitten, hoeveel, en voor welke prijs. Lokaal slaat de admin dat direct op. Op de live site werkt opslaan via GitHub: de admin zet de wijziging in de repository, en Vercel zet de nieuwe versie binnen 1 à 2 minuten online. Daarvoor heeft de site een sleutel (token) nodig, die je één keer zelf aanmaakt:
+
+1. Ga op GitHub naar **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Kies bij **Repository access** alleen de repository **noodpakket1**.
+3. Kies bij **Permissions → Repository permissions → Contents** de optie **Read and write**. Verder niets.
+4. Kopieer de token. Je ziet hem maar één keer.
+5. Ga in Vercel naar het project **noodpakket-shop** → **Settings** → **Environment Variables** en voeg toe: `GITHUB_TOKEN` = de token, voor Production.
+6. Kies **Redeploy**.
+
+Zonder `GITHUB_TOKEN` toont de admin bij opslaan een melding en verandert er niets. Zet de token nooit in een document of in de code.
+
 ### Technisch: de instelling SITE_MODE
 
 De code kan de admin en de webshop ook als twee losse sites draaien. Dat gebruiken we nu niet.

@@ -4,31 +4,23 @@
 
 ## Toegepaste prijzen (30-11-2026, in de webshop)
 
-De verkoopprijzen zijn in de webshop aangepast, zodat niets meer onder de inkoopprijs wordt verkocht. Dat geldt ook voor losse producten bij "zelf bouwen".
+De pakketsamenstelling en de pakketprijzen beheer je voortaan zelf in de admin onder **Pakketten**. Daar zie je ook live de inkoop en de marge. Dit is de stand na het weghalen van het powerstation en het 60W-zonnepaneel (die vond je te veel van het goede):
 
-| Niveau | Was | Nu | Inkoop (huidige bronnen) | Bruto ca. |
-|---|---|---|---|---|
-| Basis | € 99,95 | **€ 134,95** | € 85,26 | 25% |
-| Lite | € 189,95 | **€ 334,95** | € 212,10 | 25% |
-| Pro | € 299,95 | **€ 489,95** | € 313,65 | 25% |
-| Max | € 799,95 | **€ 1.249,95** | € 790,88 | 25% |
+| Niveau | Prijs | Inkoop (huidige bronnen) | Bruto ca. |
+|---|---|---|---|
+| Basis | **€ 129,95** | € 82,40 | 25% |
+| Lite | **€ 329,95** | € 209,24 | 25% |
+| Pro | **€ 479,95** | € 307,93 | 25% |
+| Max | **€ 789,95** | € 504,95 | 25% |
 
-Deze losse prijzen zijn verhoogd tot ongeveer 28% marge:
+Losse prijzen die zijn aangepast:
 
-| Product | Was | Nu |
+| Product | Prijs | Opmerking |
 |---|---|---|
-| Houdbaar water 0,5 L | € 2,49 | € 2,95 |
-| Jerrycan 10 L | € 5,95 | € 16,95 |
-| Gevriesdroogde maaltijd | € 10,95 | € 16,95 |
-| LED-lantaarn | € 9,95 | € 14,95 |
-| Zonnepaneel 60 W | € 99,95 | € 137,95 |
-| Powerstation | € 299,95 | € 394,95 |
-| Slaapzak | € 39,95 | € 69,95 |
-| Mobiel gasstel | € 24,95 | € 69,95 |
-| Fluitketel | € 12,95 | € 20,95 |
-| Documentenmap | € 6,95 | € 8,95 |
-
-**Let op:** een aantal van deze prijzen ligt duidelijk boven wat een klant elders betaalt. Een jerrycan kost in de winkel ongeveer € 7–10, een gasstel € 20–30 en een Jackery 300 ongeveer € 299. Dat komt doordat we die spullen nu zelf tegen winkelprijs inkopen. De echte oplossing is goedkopere inkoop: groothandel, offertes of andere merken (zie de tabel "Producten onder inkoop" hieronder). Daarna kunnen de prijzen weer omlaag.
+| Jerrycan 10 L | € 12,95 (was € 16,95) | Goedkopere bron: Gamma € 7,02 excl. |
+| Mobiel gasstel | € 54,95 (was € 69,95) | Dichter bij de markt; marge maar ±9% tot er een goedkopere gekeurde bron is (zie offerte-aanvragen/gasstel-jerrycan.md) |
+| Slaapzak | € 69,95 | Inkoop is gestegen naar ±€ 49,58; marge ±14% |
+| Overige | zie de vorige versie | water € 2,95, maaltijd € 16,95, lantaarn € 14,95, fluitketel € 20,95, documentenmap € 8,95 |
 
 ## Wat moet jij doen?
 
@@ -106,31 +98,23 @@ Berekening: inkoop ÷ 0,70 = omzet excl. btw; daarna het gemengde btw-tarief erb
 
 **Let op:** de aanbevolen prijzen voor Lite, Pro en Max liggen **boven de losse prijzen bij elkaar**. Dat kan niet werken: de klant betaalt dan meer voor het pakket dan voor de losse producten. Daarom is de echte oplossing de inkoop van de dure artikelen, niet alleen de prijs.
 
-### Producten onder of rond inkoop (catalogusprijs excl. btw tegenover inkoop)
+### Producten onder of rond inkoop (catalogusprijs excl. btw tegenover inkoop) - bijgewerkt 30-11-2026
 
-| Product | Verkoop excl. btw | Inkoop | Bruto | Mogelijke oplossing |
-|---|---|---|---|---|
-| Mobiel gasstel in koffer | € 20,62 | € 41,28 | −100% | Alibaba-OEM ~€ 19,50 (importrisico, EN 521 nodig) of prijs naar ~€ 71,95 (30% marge) |
-| Jerrycan 10 L | € 4,92 | € 9,88 | −101% | Gamma € 7,02 (prijs dan ≥ € 12,95); bij Decathlon ≥ € 17,95 |
-| Slaapzak 0 °C | € 33,02 | € 41,31 (schatting) | −25% | Prijs naar ~€ 71,95; of Action-slaapzak € 8,22 als die écht 0 °C haalt (onwaarschijnlijk) |
-| Fluitketel 1,5 L | € 10,70 | € 12,39 (schatting) | −16% | Goedkopere ketel zoeken |
-| Maaltijd gevriesdroogd | € 10,05 | € 10,55 | −5% | Zakelijke prijs ~€ 6,50 |
-| LED-lantaarn | € 8,22 | € 8,63 | −5% | Chinese lantaarn ~€ 3,50 landed incl. batterijen (MOQ 100) |
-| Zonnepaneel 60 W | € 82,60 | € 81,82 | 1% | Prijs naar ~€ 149,95 |
-| Powerstation 300 Wh | € 247,89 | € 234,70 | 5% | Zie hieronder |
-| Documentenmap | € 5,74 | € 4,88 | 15% | Goedkopere waterdichte map met MOQ ≤ 100 zoeken |
+Aanbevolen prijs = inkoop / 0,70 (30% marge) plus btw, afgerond op x,95. "Marktprijs" is wat de klant elders ongeveer betaalt (prijzen uit zoekresultaten, niet allemaal op de pagina gezien).
 
-### Powerstation apart (duur artikel)
+| Product | Verkoop nu excl. btw | Inkoop nu (bron) | Oude inkoop | Marktprijs incl. | Aanbevolen verkoopprijs incl. (30%) | Opmerking |
+|---|---|---|---|---|---|---|
+| Mobiel gasstel in koffer | € 57,81 (€ 69,95) | € 41,28 (ANWB Rothenberger, ongewijzigd) | € 41,28 | € 25-50 | **€ 71,95** (boven markt). Bij Skandika (€ 33,02): € 57,95. Bij Alibaba (± € 19,50): € 33,95 | Geen betrouwbare bron ≤ € 15 gevonden. Lidl Crivit € 19,99 (was € 14,99 in actie) is tijdelijk en DE-only. Doel pas haalbaar met EN 521-rapport + sample, zie offerte-aanvraag |
+| Jerrycan 10 L | € 14,01 (€ 16,95) | € 7,02 (Gamma, snippet) | € 9,88 (Decathlon) | € 8,49-18,50 | **€ 12,95**. Met Chinese waterzak (± € 2,03): € 3,95, marktconform dan € 7,95-8,95 | Doel ≤ € 4 alleen met Jinbang (sample + voedselcontact-rapport nodig, MOQ 100 of 200 onduidelijk) |
+| Slaapzak 0 °C | € 57,81 (€ 69,95) | € 49,58 (Decathlon Arpenaz 0°, € 59,99 incl. snippet) | € 41,31 (schatting) | ± € 60 | **€ 85,95** (ver boven markt). Op marktprijs € 59,99 is de marge 0% | Inkoop is hoger dan eerder geschat. Geen goedkopere 0 °C-bron gevonden |
+| Fluitketel 1,5 L | € 17,31 (€ 20,95) | € 12,39 (Kruidvat, schatting) | € 12,39 | ± € 15-20 | **€ 21,95** | Niets goedkopers gevonden |
+| Maaltijd gevriesdroogd | € 15,55 (€ 16,95) | € 10,55 (Urban Survival, winkelprijs) | € 10,55 | € 7-12 | **€ 16,95** (nu). Met Forclaz chili (€ 6,41 excl.): € 10,95 | Forclaz: THT niet vermeld, kleinere portie. Eerst checken |
+| LED-lantaarn | € 12,36 (€ 14,95) | € 8,63 (Decathlon + AA) | € 8,63 | € 9-10 | **€ 14,95** | Gamma Penta € 9,19 incl. is € 0,66 goedkoper |
+| Powerstation 300 Wh | - | - | - | - | vervallen (eigenaar, 30-11) | Opties blijven in sourcing.ts met chosen: false |
+| Zonnepaneel 60 W | - | - | - | - | vervallen (eigenaar, 30-11) | idem |
+| Documentenmap | € 7,40 (€ 8,95) | € 4,88 | € 4,88 | - | niet onderzocht | |
 
-| | Jackery 300 Plus (gekozen) | Anker 521 (alternatief) |
-|---|---|---|
-| Inkoop excl. btw | € 234,70 (€ 283,99 incl., Decathlon BE) [snippet] | € 197,52 (€ 239 incl., tijdelijke aanbieding) [snippet] |
-| Verkoopprijs excl. btw (€ 299,95 incl.) | € 247,89 | € 247,89 |
-| Bruto | **€ 13,19 (5,3%)** | € 50,37 (20%) |
-| Prijs voor 30% marge | **€ 405,95 incl.** | € 345,95 incl. |
-| Bij verzending (4 kg) en fulfilment | € 13,19 − € 6,95 − € 4,50 = **€ 1,74** | € 38,92 |
-
-Het powerstation is ruim 30% van de inkoop van Max, maar levert bijna niets op. Als losse verkoop blijft het dus alleen kostendekkend bij een hogere prijs of een goedkopere bron (Anker, of zakelijke prijs). Een Chinees powerstation met MOQ 100 vraagt ~€ 27.000 voorraad, UN38.3-papieren en een veiligheidsbeoordeling: niet doen voor de start.
+**Conclusie:** alleen de jerrycan (Gamma) is nu aantoonbaar goedkoper (-€ 2,86 per stuk). De doelen voor gasstel (≤ € 15) en jerrycan (≤ € 4) vragen een Chinese bron met sample en testrapport; dat is nog niet gedaan. Waarschuwing: de aanbevolen prijzen voor gasstel en slaapzak liggen ver boven de markt, dus kies bij deze producten eventueel voor een lagere marge tot de inkoop verbetert.
 
 ### Add-on "Extra persoon" (€ 29,95 incl., 9% btw)
 

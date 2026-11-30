@@ -75,14 +75,13 @@ export function getCatalog(): Catalog {
  * Controleer dit met de vervoerder vóór livegang.
  *
  * Bewust NIET gevaarlijk: led-lantaarn en hoofdlamp-led (alkaline), batterijen-set (alkaline),
- * zonnepaneel-60w (geen accu), brandblusdeken, jerrycan-10l, fleece-deken, slaapzak, waterketel,
+ * brandblusdeken, jerrycan-10l, fleece-deken, slaapzak, waterketel,
  * thermosfles, en kooktoestel-cartouche (het gasstel zelf; zonder gascassettes, zie handlingNotes).
  */
 export const dangerousGoods: Record<string, string> = {
   "kaarsen-aansteker": "Gasaansteker (UN1057). Alleen Limited Quantity / vervoerderscontract.",
   "powerbank-10000": "Li-ion-accu (UN3480). UN38.3-testrapport vereist.",
   "powerbank-solar-20000": "Li-ion-accu (UN3480/UN3481). UN38.3-testrapport vereist.",
-  "powerstation-300": "Grote Li-ion-accu (ca. 300 Wh, > 100 Wh): waarschijnlijk UN3480/UN3481 volledig gereguleerd (klasse 9). Vervoerder moet bevestigen of en hoe hij dit vervoert. UN38.3-testrapport en MSDS vereist.",
   "noodradio-slinger": "Ingebouwde Li-ion-accu (UN3481, in apparatuur). UN38.3-testrapport vereist.",
   "co-melder": "CONTROLEREN: vaak een ingebouwde lithiumbatterij (UN3091). Navragen bij leverancier; is het alkaline, dan de vlag uitzetten in /admin/voorraad.",
 };

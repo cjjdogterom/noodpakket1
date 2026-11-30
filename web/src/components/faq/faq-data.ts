@@ -14,8 +14,8 @@ const persons = first?.persons ?? "2 personen";
 const personAddOn = addOns.find((a) => a.id === "extra-persoon");
 const levelList = bundles.map((b) => `${b.name} (${levelTheme[b.slug].theme.toLowerCase()})`).join(", ");
 const levelLines = bundles.map((b) => `${b.name}: ${levelTheme[b.slug].question}`).join(" ");
-const powerstationLevel = bundles.find((b) => quantityIn(b, "powerstation-300") > 0);
 const coLevel = bundles.find((b) => quantityIn(b, "co-melder") > 0);
+const solarLevel = bundles.find((b) => quantityIn(b, "powerbank-solar-20000") > 0);
 
 export const faq: FaqItem[] = [
   {
@@ -45,8 +45,8 @@ export const faq: FaqItem[] = [
     a: `Alleen bij een wijd open raam, en met een werkende CO-melder in dezelfde ruimte. Een gasstel maakt koolmonoxide (CO): dat ruik en zie je niet, en het kan dodelijk zijn. Gebruik het nooit in een kleine dichte ruimte en nooit om de kamer te verwarmen. Daarom zit er ${coLevel ? `vanaf ${coLevel.name}` : "in elk pakket met een gasstel"} een CO-melder bij het gasstel. Hoofdpijn, duizelig of misselijk? Zet het gasstel uit, ga naar buiten en bel bij twijfel 112.`,
   },
   {
-    q: "Wat kan ik op het powerstation aansluiten?",
-    a: `Het powerstation${powerstationLevel ? ` (vanaf ${powerstationLevel.name})` : ""} heeft een 230V-stopcontact, USB en 12V, en bewaart 300 Wh. Reken met wat een apparaat per uur verbruikt. Ongeveer: een telefoon opladen kost 10 à 15 Wh, een laptop 50 à 60 Wh en een ledlamp van 10 watt 10 Wh per uur. Je laadt een telefoon dus zo'n 15 keer op, of houdt een ledlamp een dag of twee aan. Ook een klein medisch apparaat zoals een CPAP kan, kijk dan wel naar het verbruik op het typeplaatje. Apparaten die warmte maken, zoals een waterkoker, föhn, magnetron of elektrische kachel, vragen veel te veel. Met het zonnepaneel laad je het powerstation overdag weer bij, op een bewolkte dag langzamer.`,
+    q: "Hoe laad ik mijn telefoon op zonder stroom?",
+    a: `Met de powerbank uit het pakket: die laadt een telefoon 2 à 3 keer op. Vanaf ${solarLevel ? solarLevel.name : "Pro"} zit er ook een powerbank met zonnepaneel bij, die je overdag op de vensterbank of het balkon weer bijlaadt. De noodradio heeft een slinger en een USB-uitgang, als laatste reserve. Tip: zet je telefoon op energiebesparing en vliegtuigmodus als je hem niet nodig hebt.`,
   },
   {
     q: "Moet ik een noodpakket kopen van de overheid?",

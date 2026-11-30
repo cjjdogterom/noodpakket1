@@ -1,16 +1,17 @@
 // Catalogus: bron van waarheid totdat Supabase gevuld is (de backend seedt hieruit).
 // Opzet (30-11-2026): vier niveaus voor THUIS overleven ZONDER GAS EN STROOM (je blijft thuis; licht, warmte,
 //   koken, opladen en water moeten zonder net werken).
-//   Basis ⊂ Lite ⊂ Pro ⊂ Max: elk niveau bevat alles van het vorige, met meer stuks en extra's.
+//   Basis ⊂ Lite ⊂ Pro ⊂ Max: elk niveau bevat alles van het vorige, met meer stuks en extra's (zie bundles.json).
 //   Alle pakketten zijn voor 2 personen, 72 uur. Meer personen: add-on "Extra persoon".
 //   Tussenvormen bouwt de klant zelf in de configurator (start bij een niveau, haal weg of voeg toe).
 // Prijzen zijn VOORLOPIG; marges in docs/prijzen-en-marges.md, inkoop in de admin (Leveranciers / Inkoop).
 import type { AddOn, Bundle, Product } from "@/lib/types";
+import bundleData from "./bundles.json";
 
 export const products: Product[] = [
   // Water
   { id: "water-pakje-500", name: "Houdbaar drinkwater 0,5 L (5 jaar)", category: "water", description: "Steriel verpakt drinkwater, 5 jaar houdbaar.", why: "Als de stroom uitvalt, kan na een tijd ook de kraan droogvallen. Dit water ligt altijd klaar.", priceCents: 295, vatRate: 9, shelfLifeMonths: 60, optionalInConfigurator: true },
-  { id: "jerrycan-10l", name: "Opvouwbare jerrycan 10 L met kraantje", category: "water", description: "Plat op te bergen, met tapkraantje. Vul hem met kraanwater zodra een storing dreigt.", why: "Het advies is 3 liter per persoon per dag. Kraanwater opslaan is gratis en verreweg de goedkoopste manier om daaraan te komen.", priceCents: 1695, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "jerrycan-10l", name: "Opvouwbare jerrycan 10 L met kraantje", category: "water", description: "Plat op te bergen, met tapkraantje. Vul hem met kraanwater zodra een storing dreigt.", why: "Het advies is 3 liter per persoon per dag. Kraanwater opslaan is gratis en verreweg de goedkoopste manier om daaraan te komen.", priceCents: 1295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "waterzuivering-tabletten", name: "Waterzuiveringstabletten (10 st.)", category: "water", description: "Maakt helder water veilig om te drinken; 1 tablet per liter.", why: "Na een lange storing kan kraanwater vervuild raken. Hiermee maak je opgeslagen water weer veilig.", priceCents: 395, vatRate: 21, shelfLifeMonths: 60, optionalInConfigurator: true },
 
   // Eten
@@ -28,8 +29,6 @@ export const products: Product[] = [
   { id: "batterijen-set", name: "Batterijen-set (12× AA + 12× AAA)", category: "stroom", description: "Alkaline, minimaal 7 jaar houdbaar.", why: "Lantaarns, hoofdlampen en de CO-melder werken op batterijen. Reserve houdt alles aan.", priceCents: 1295, vatRate: 21, shelfLifeMonths: 84, optionalInConfigurator: true },
   { id: "powerbank-solar-20000", name: "Powerbank 20.000 mAh + zonnepaneel", category: "stroom", description: "Laadt een telefoon 4–5 keer op; het zonnepaneel laadt hem weer bij.", why: "Je telefoon blijft je lijn naar familie en hulpdiensten, ook als de storing langer duurt.", priceCents: 3495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
-  { id: "zonnepaneel-60w", name: "Opvouwbaar zonnepaneel 60 W", category: "stroom", description: "Laadt een powerstation of meerdere telefoons tegelijk op, ook bij bewolking (langzamer).", why: "Duurt de storing langer, dan wek je zelf stroom op vanaf je balkon of in de tuin.", priceCents: 13795, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "powerstation-300", name: "Powerstation 300 Wh met stopcontact", category: "stroom", description: "Draagbare accu met 230V-stopcontact, USB en 12V. Op te laden via het zonnepaneel.", why: "Houdt een lamp, telefoons, een laptop of een klein medisch apparaat (bijv. CPAP) dagenlang aan de gang.", priceCents: 39495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
   // Warmte
   { id: "nooddeken", name: "Nooddeken (thermisch)", category: "warmte", description: "Houdt tot 90% van je lichaamswarmte vast.", why: "Zonder gas en stroom koelt een huis binnen 1 à 2 dagen sterk af.", priceCents: 295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
@@ -38,7 +37,7 @@ export const products: Product[] = [
   { id: "handwarmers", name: "Handwarmers (5 paar)", category: "warmte", description: "Tot 8 uur warmte per paar.", why: "Snel warm zonder vuur of stroom.", priceCents: 695, vatRate: 21, shelfLifeMonths: 36, optionalInConfigurator: true },
 
   // Koken & veiligheid in huis
-  { id: "kooktoestel-cartouche", name: "Mobiel gasstel (1 pit) in koffer", category: "koken", description: "Tafelkookstel op butaan-gascassettes, met piëzo-ontsteking. Gascassettes niet meegeleverd vanwege verzendregels; ze zijn overal te koop (supermarkt, Action, bouwmarkt).", why: "Koken en water opwarmen als je gasfornuis of inductieplaat het niet doet. Let op het koolmonoxidegevaar: gebruik het alleen bij een open raam.", priceCents: 6995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "kooktoestel-cartouche", name: "Mobiel gasstel (1 pit) in koffer", category: "koken", description: "Tafelkookstel op butaan-gascassettes, met piëzo-ontsteking. Gascassettes niet meegeleverd vanwege verzendregels; ze zijn overal te koop (supermarkt, Action, bouwmarkt).", why: "Koken en water opwarmen als je gasfornuis of inductieplaat het niet doet. Let op het koolmonoxidegevaar: gebruik het alleen bij een open raam.", priceCents: 5495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "waterketel", name: "Fluitketel 1,5 L (ook voor gasstel)", category: "koken", description: "RVS-ketel, past op het gasstel en op elk fornuis.", why: "Heet water voor de gevriesdroogde maaltijden, thee en een warme kruik.", priceCents: 2095, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "thermosfles", name: "Thermosfles 1 L", category: "koken", description: "Houdt water 12 uur heet.", why: "Kook één keer water en gebruik het de hele dag: dat spaart gas.", priceCents: 1495, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "co-melder", name: "Koolmonoxidemelder", category: "koken", description: "Waarschuwt bij gevaarlijke CO-waarden. Op batterijen.", why: "Onmisbaar als je binnen een brander, kaarsen of een kachel gebruikt.", priceCents: 1995, vatRate: 21, shelfLifeMonths: 120, optionalInConfigurator: true },
@@ -55,79 +54,11 @@ export const products: Product[] = [
   { id: "tas-noodpakket", name: "Stevige opbergtas", category: "verpakking", description: "Alles bij elkaar, op één plek in huis.", why: "In het donker wil je niet zoeken: alles zit in één tas in de gangkast.", priceCents: 0, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: false },
 ];
 
-// Cumulatief: elk niveau bevat alles van het vorige niveau (zelfde producten, meer stuks + extra's).
-// Basis = het overheidsadvies voor thuis zonder stroom/gas; Lite = koken zonder gas; Pro = langer warm en opladen;
-// Max = eigen stroom (powerstation + zonnepaneel) en slapen zonder verwarming.
-const basisItems = [
-  { productId: "water-pakje-500", quantity: 6 },
-  { productId: "jerrycan-10l", quantity: 1 },
-  { productId: "waterzuivering-tabletten", quantity: 1 },
-  { productId: "noodrantsoen-3600", quantity: 4 },
-  { productId: "noodradio-slinger", quantity: 1 },
-  { productId: "powerbank-10000", quantity: 1 },
-  { productId: "led-lantaarn", quantity: 1 },
-  { productId: "kaarsen-aansteker", quantity: 1 },
-  { productId: "nooddeken", quantity: 2 },
-  { productId: "ehbo-compact", quantity: 1 },
-  { productId: "noodtoilet-zakken", quantity: 1 },
-  { productId: "documentenmap", quantity: 1 },
-  { productId: "tas-noodpakket", quantity: 1 },
-];
+// De samenstelling van de pakketten (welke producten, hoeveel, naam, omschrijving en prijs) staat in
+// bundles.json en wordt beheerd via de admin: /admin/pakketten. Niet hier met de hand aanpassen.
 
-function upgrade(base: Bundle["items"], changes: Record<string, number>): Bundle["items"] {
-  const items = base.map((i) => ({ ...i, quantity: changes[i.productId] ?? i.quantity }));
-  for (const [productId, quantity] of Object.entries(changes)) {
-    if (!items.some((i) => i.productId === productId)) items.push({ productId, quantity });
-  }
-  return items;
-}
-
-const liteItems = upgrade(basisItems, {
-  "water-pakje-500": 12,
-  "noodrantsoen-3600": 6,
-  "kooktoestel-cartouche": 1,
-  "waterketel": 1,
-  "co-melder": 1,
-  "maaltijd-gevriesdroogd": 2,
-  "hoofdlamp-led": 2,
-  "batterijen-set": 1,
-  "fleece-deken": 1,
-  "noodtoilet-zakken": 2,
-  "hygiene-set": 1,
-  "multitool-ducttape": 1,
-});
-
-const proItems = upgrade(liteItems, {
-  "water-pakje-500": 18,
-  "jerrycan-10l": 2,
-  "powerbank-solar-20000": 1,
-  "maaltijd-gevriesdroogd": 6,
-  "thermosfles": 1,
-  "led-lantaarn": 2,
-  "fleece-deken": 2,
-  "handwarmers": 1,
-});
-
-const maxItems = upgrade(proItems, {
-  "water-pakje-500": 24,
-  "noodrantsoen-3600": 8,
-  "maaltijd-gevriesdroogd": 10,
-  "powerstation-300": 1,
-  "zonnepaneel-60w": 1,
-  "slaapzak": 2,
-  "handwarmers": 2,
-  "ehbo-compact": 2,
-  "noodtoilet-zakken": 3,
-  "hygiene-set": 2,
-  "brandblusdeken": 1,
-});
-
-export const bundles: Bundle[] = [
-  { slug: "basis", name: "Basis", subtitle: "Het overheidsadvies voor thuis zonder stroom: water, eten, licht, radio, een powerbank en de dingen die je vergeet.", persons: "2 personen · 72 uur", priceCents: 13495, items: basisItems },
-  { slug: "lite", name: "Lite", subtitle: "Basis plus koken zonder gas: een mobiel gasstel, warme maaltijden, een CO-melder, hoofdlampen en reservebatterijen.", persons: "2 personen · 72 uur", priceCents: 33495, items: liteItems },
-  { slug: "pro", name: "Pro", subtitle: "Lite plus langer volhouden: een solar-powerbank, meer warme maaltijden, een thermosfles en extra warmte en licht.", persons: "2 personen · 72 uur", priceCents: 48995, items: proItems, highlight: true },
-  { slug: "max", name: "Max", subtitle: "Pro plus je eigen stroom: een powerstation met stopcontact en zonnepaneel, slaapzakken en een blusdeken.", persons: "2 personen · 72 uur", priceCents: 124995, items: maxItems },
-];
+export const bundles: Bundle[] = bundleData.bundles.map((b) => ({ ...b, slug: b.slug as Bundle["slug"] }));
+export const bundlesUpdatedAt: string = bundleData.updatedAt;
 
 export const addOns: AddOn[] = [
   { id: "extra-persoon", name: "Extra persoon", description: "Water (3 L), 2 noodrantsoenen en een nooddeken voor nog één persoon.", priceCents: 2995, vatRate: 9 },

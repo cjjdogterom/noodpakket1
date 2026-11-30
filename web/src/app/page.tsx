@@ -50,7 +50,7 @@ export default function HomePage() {
       icon: PlugZap,
       title: "De stroom valt uit",
       text: "Geen licht, geen internet, je telefoon raakt leeg. Ook een cv-ketel op gas stopt, want de pomp heeft stroom nodig.",
-      ours: `Lantaarn, noodradio en powerbank zitten al in ${from("powerbank-10000")}. Een eigen stopcontact met zonnepaneel: ${from("powerstation-300")}.`,
+      ours: `Lantaarn, noodradio en powerbank zitten al in ${from("powerbank-10000")}. Een powerbank die bijlaadt op zonlicht: ${from("powerbank-solar-20000")}.`,
     },
     {
       icon: Flame,

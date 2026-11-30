@@ -309,7 +309,6 @@ describe("catalogus-koppelingen backend", () => {
       "noodradio-slinger",
       "powerbank-10000",
       "powerbank-solar-20000",
-      "powerstation-300",
     ]);
     const safe = [
       "led-lantaarn",
@@ -317,7 +316,6 @@ describe("catalogus-koppelingen backend", () => {
       "jerrycan-10l",
       "fleece-deken",
       "batterijen-set",
-      "zonnepaneel-60w",
       "slaapzak",
       "waterketel",
       "thermosfles",

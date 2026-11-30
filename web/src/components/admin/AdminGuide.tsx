@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Bot, Boxes, FileText, CalendarClock, ClipboardList, PackageSearch, ShoppingCart, Truck } from "lucide-react";
+import { Bot, Boxes, FileText, PackageOpen, CalendarClock, ClipboardList, PackageSearch, ShoppingCart, Truck } from "lucide-react";
 
 const sections = [
+  { href: "/admin/pakketten", icon: PackageOpen, title: "Pakketten samenstellen", text: "Kies per niveau (Basis, Lite, Pro, Max) welke producten erin zitten en hoeveel, met naam, omschrijving en prijs. Inkoop en marge rekenen live mee.", needsDb: false },
   { href: "/admin/inkoop", icon: ClipboardList, title: "Inkoop / bestellijst", text: "Vul in hoeveel pakketten je wilt maken en zie per leverancier wat je moet bestellen. Downloadbaar als CSV.", needsDb: false },
   { href: "/admin/leveranciers", icon: Truck, title: "Leveranciers", text: "Alle leveranciers met voorwaarden, artikelen, prijzen en minimale afname (MOQ).", needsDb: false },
   { href: "/admin/documenten", icon: FileText, title: "Documenten", text: "Alle onderzoeken, plannen en handleidingen, leesbaar en per onderwerp ingedeeld.", needsDb: false },
