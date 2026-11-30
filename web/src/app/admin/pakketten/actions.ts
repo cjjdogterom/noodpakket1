@@ -56,7 +56,14 @@ async function commitToGitHub(content: string): Promise<string> {
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
 
   const current = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, { headers, cache: "no-store" });
-  if (!current.ok) throw new Error(`GitHub: bestand niet gevonden (${current.status}). Controleer GITHUB_REPO en de rechten van de token.`);
+  if (!current.ok) {
+    console.error("[pakketten] GitHub GET mislukt", current.status, repo, filePath, branch, (await current.text()).slice(0, 300));
+    throw new Error(
+      current.status === 401
+        ? "GitHub weigert de token (401): verlopen of verkeerd gekopieerd."
+        : `GitHub kan het bestand niet lezen (${current.status}). Heeft de token toegang tot ${repo}?`,
+    );
+  }
   const { sha } = (await current.json()) as { sha: string };
 
   const res = await fetch(url, {
@@ -69,7 +76,11 @@ async function commitToGitHub(content: string): Promise<string> {
       branch,
     }),
   });
-  if (!res.ok) throw new Error(`GitHub weigerde het opslaan (${res.status}). Heeft de token schrijfrechten (Contents: read & write)?`);
+  if (!res.ok) {
+    console.error("[pakketten] GitHub PUT mislukt", res.status, (await res.text()).slice(0, 300));
+    throw new Error(`GitHub weigerde het opslaan (${res.status}). Heeft de token schrijfrechten (Contents: Read and write) op ${repo}?`);
+  }
+  console.info("[pakketten] opgeslagen via GitHub", repo, branch);
   return "Opgeslagen in GitHub. Vercel zet de nieuwe pakketten binnen 1 à 2 minuten online.";
 }
 
@@ -91,12 +102,14 @@ export async function saveBundles(_prev: SaveBundlesState, formData: FormData): 
       revalidatePath("/", "layout");
       return { ok: true, message: "Lokaal opgeslagen in src/data/bundles.json. Herlaad de site om het te zien; commit en push om het live te zetten." };
     }
+    console.warn("[pakketten] geen GITHUB_TOKEN in deze omgeving");
     return {
       ok: false,
       message:
         "Opslaan op de live site kan pas als GITHUB_TOKEN is ingesteld in Vercel (zie Documenten → Setup, stap 7b). Er is niets gewijzigd.",
     };
   } catch (err) {
+    console.error("[pakketten] opslaan mislukt", err);
     return { ok: false, message: err instanceof Error ? err.message : "Opslaan mislukt." };
   }
 }
