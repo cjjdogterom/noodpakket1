@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
+import { ADMIN_COOKIE, isValidAdminSession } from "@/lib/admin-auth";
 
 export const metadata: Metadata = {
   title: "Admin",
@@ -18,7 +20,10 @@ const nav = [
   { href: "/admin/documenten", label: "Documenten" },
 ];
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  // Niet ingelogd (alleen de inlogpagina komt hier): geen menu tonen.
+  const loggedIn = await isValidAdminSession((await cookies()).get(ADMIN_COOKIE)?.value);
+  if (!loggedIn) return <div className="mx-auto max-w-7xl px-4">{children}</div>;
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
       <nav aria-label="Admin" className="mb-8 flex flex-wrap items-center gap-2 border-b border-line pb-4">
@@ -32,6 +37,11 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             {item.label}
           </Link>
         ))}
+        <form action="/admin/uitloggen" method="post" className="ml-auto">
+          <button type="submit" className="rounded-md px-3 py-1.5 text-sm font-semibold text-muted hover:bg-sage hover:text-ink">
+            Uitloggen
+          </button>
+        </form>
       </nav>
       {children}
     </div>

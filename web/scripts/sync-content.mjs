@@ -17,6 +17,7 @@ const docsOutFile = path.join(webDir, "src", "data", "admin", "docs.generated.js
 // Indeling van de documenten in de admin (onbekende bestanden komen onder "Overig").
 const CATEGORIES = {
   "README.md": ["Start", 0],
+  "open-punten.md": ["Start", 1],
   "onderzoek-en-pakketten.md": ["Strategie", 1],
   "prijzen-en-marges.md": ["Strategie", 2],
   "automatisering.md": ["Strategie", 3],

@@ -1,11 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { getOrderStore } from "@/lib/orders/supabase-store";
 import { getPaymentDeps } from "@/lib/payments/deps";
 import { runPostPaymentSteps } from "@/lib/payments/post-payment";
-import { isValidAdminAuth } from "@/lib/admin-auth";
+import { ADMIN_COOKIE, isValidAdminSession } from "@/lib/admin-auth";
 import { check, getServiceSupabase } from "@/lib/supabase/server";
 
 export interface ActionState {
@@ -15,11 +15,11 @@ export interface ActionState {
 
 /**
  * Server actions zijn via elke route aanroepbaar; de middleware alleen is dus niet genoeg.
- * Daarom hier opnieuw de Basic-Auth-header controleren.
+ * Daarom hier opnieuw de admin-sessie (cookie) controleren.
  */
 async function assertAdmin() {
-  const h = await headers();
-  if (!isValidAdminAuth(h.get("authorization"))) throw new Error("Niet geautoriseerd");
+  const jar = await cookies();
+  if (!(await isValidAdminSession(jar.get(ADMIN_COOKIE)?.value))) throw new Error("Niet geautoriseerd");
 }
 
 function parseCents(value: FormDataEntryValue | null): number | null {

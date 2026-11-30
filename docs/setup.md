@@ -1,96 +1,224 @@
 # Setup: van code naar draaiende webshop
 
-Deze handleiding is voor de eigenaar. De code staat klaar in `web/`, maar draait pas echt als je de onderstaande accounts zelf aanmaakt en de sleutels invult. De agents hebben **geen** accounts aangemaakt en **geen** echte betalingen gedaan.
+> **In het kort:** Deze handleiding legt stap voor stap uit hoe je de webshop live zet. De code is klaar, maar de site werkt pas echt als jij zelf de accounts aanmaakt (database, betalingen, e-mail, hosting) en de sleutels invult. De agents hebben **geen** accounts aangemaakt en **geen** echte betalingen gedaan. Alles draait als **één site** op Vercel: de webshop voor klanten, met op `/admin` een afgeschermde beheeromgeving voor jou (link "Beheer" onderin elke pagina). Werk de stappen in volgorde af en zet de echte betaalsleutel van Mollie pas als allerlaatste aan.
 
-Alle variabelen staan met uitleg in `web/.env.example`. Lokaal kopieer je dat naar `web/.env.local`. Op Vercel vul je ze in onder Project → Settings → Environment Variables.
+## Wat moet jij doen?
 
-> Zonder sleutels bouwt de site gewoon (`npm run build`). Routes die een dienst nodig hebben, geven dan een nette 503-melding. Mails komen dan alleen in de serverlog.
+1. Regel eerst de zakelijke basis: KvK, btw-nummer, zakelijke rekening, fulfilment en afspraken met je vervoerder (stap 0).
+2. Maak een Supabase-project aan en zet de database klaar (stap 1).
+3. Maak een Mollie-account aan en vul de testsleutel in (stap 2).
+4. Maak een Resend-account aan voor e-mail en verifieer je domein (stap 3).
+5. Vul de sleutels in bij het Vercel-project "noodpakket-shop" (stap 6).
+6. Stel zelf het admin-wachtwoord in bij datzelfde project (stap 7).
+7. Loop de checklist onderaan af. Zet pas daarna de live-sleutel van Mollie aan.
+8. Moneybird (boekhouding) en de fulfilmentkoppeling komen later (stap 4 en 5).
+
+## Begrippen in deze handleiding
+
+| Begrip | Uitleg |
+|---|---|
+| **Sleutel (API key)** | Een lange geheime code waarmee de webshop met een dienst (bijv. Mollie) mag praten. Behandel hem als een wachtwoord. |
+| **Omgevingsvariabele (environment variable)** | Een instelling met een naam en een waarde, bijv. `MOLLIE_API_KEY` = jouw sleutel. Zo krijgt de site zijn sleutels zonder dat ze in de code staan. |
+| **Vercel** | De dienst die de website host (online zet). Bij elke wijziging in de code bouwt Vercel de site opnieuw. |
+| **Redeploy** | De site op Vercel opnieuw laten bouwen en publiceren. Nodig na het wijzigen van een omgevingsvariabele. |
+| **Supabase** | De database: hier staan producten, voorraad, bestellingen en klanten. |
+| **RLS (Row Level Security)** | Een beveiliging in de database. Bezoekers kunnen alleen lezen wat publiek is (de catalogus), niet je inkoopprijzen of klantgegevens. |
+| **Migratie / schema** | Het bestand dat de tabellen in de database aanmaakt. |
+| **Seed** | Het vullen van de database met de beginproducten uit de catalogus. |
+| **Mollie** | De betaaldienst voor iDEAL, Bancontact en automatische incasso. |
+| **KYC** | *Know your customer*: de verificatie van jou als ondernemer door Mollie (KvK, bankrekening, identiteit). |
+| **Webhook** | Een automatisch bericht van een dienst aan de webshop, bijv. Mollie die meldt "deze bestelling is betaald". |
+| **Tunnel (bijv. ngrok)** | Een hulpmiddel om je eigen computer tijdelijk bereikbaar te maken vanaf internet, zodat Mollie je webhook kan bereiken tijdens het testen. |
+| **DNS-records (SPF, DKIM)** | Instellingen bij de partij waar je domeinnaam staat. Ze bewijzen dat mail van jouw domein echt van jou komt, zodat hij niet in de spam belandt. |
+| **Stub** | Een koppeling die al voorbereid is, maar nog niets echt verstuurt. |
+| **Cron-job** | Een taak die automatisch op een vast tijdstip draait, bijv. elke ochtend de voorraad controleren. |
+| **THT** | Ten minste houdbaar tot: de houdbaarheidsdatum. |
+| **FEFO** | *First expired, first out*: wat het eerst verloopt, gaat het eerst de deur uit. |
+| **Gevaarlijke goederen** | Artikelen met extra verzendregels, zoals aanstekers en lithiumbatterijen. |
+| **Admin-login** | Een eigen inlogpagina op `/admin/login` met **alleen een wachtwoord** (`ADMIN_PASSWORD`). Na inloggen onthoudt de browser je 7 dagen via een beveiligde cookie. |
+
+## Hoe je sleutels invult
+
+- Alle instellingen staan met uitleg in het bestand `web/.env.example`.
+- **Lokaal (op je eigen computer):** kopieer dat bestand naar `web/.env.local` en vul daar de waarden in.
+- **Op Vercel:** vul ze in bij Project → **Settings** → **Environment Variables**. Doe dat per project (shop én admin, zie stap 6 en 7).
+- Zet **nooit** een echte sleutel of een echt wachtwoord in `.env.example` of in een document. Dat bestand gaat mee in de code.
+
+> **Zonder sleutels werkt de site ook al een beetje.** De site bouwt gewoon (`npm run build`). Pagina's die een dienst nodig hebben, geven dan een nette melding "503" (dienst niet beschikbaar). Mails worden dan niet verstuurd, maar alleen in het serverlogboek gezet.
 
 ---
 
-## 0. Vooraf (kan niet worden geautomatiseerd)
+## Stap 0. Vooraf regelen (kan niet automatisch)
 
-- KvK-inschrijving, btw-nummer en een zakelijke rekening. Mollie vraagt hierom bij de verificatie (KYC).
-- Contract met een fulfilmentpartner, of de keuze om zelf te versturen.
-- Afspraken met je vervoerder over **gevaarlijke goederen** (aansteker, lithium in de powerbank en de radio): zie `docs/leveranciers.md` §5.
+Dit moet je zelf regelen. Geen agent kan het voor je doen.
 
-## 1. Supabase (database), EU-regio
+1. **KvK-inschrijving, btw-nummer en een zakelijke bankrekening.** Mollie vraagt hierom bij de verificatie van jou als ondernemer (KYC).
+2. **Fulfilment:** sluit een contract met een fulfilmentpartner (die opslaat en verstuurt), of kies ervoor om zelf te versturen.
+3. **Gevaarlijke goederen:** maak afspraken met je vervoerder over de aansteker en over lithium in de powerbank en de radio. In `docs/leveranciers.md` §5 staat waarom: aanstekers, brandstoftabletten, lucifers en lithiumbatterijen zijn gevaarlijke goederen. PostNL en DHL staan ze vaak niet toe, of alleen met een speciaal contract (*Limited Quantities*, beperkte hoeveelheden).
 
-1. Maak een account aan op <https://supabase.com> en maak een **nieuw project** aan. Kies als regio **Central EU (Frankfurt)** of **West EU (Ireland)**.
-2. Bewaar het databasewachtwoord in je wachtwoordmanager.
-3. Ga naar **Project Settings → API** en noteer:
-   - `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon public` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` (**geheim**) → `SUPABASE_SERVICE_ROLE_KEY`
-4. Maak het schema aan. Kies één van de twee manieren:
-   - **Makkelijk:** open in Supabase de **SQL Editor**, plak de inhoud van `web/supabase/migrations/20261130000001_schema.sql` en klik op Run.
-   - **Met de CLI:** `npm i -g supabase`, dan in `web/`: `supabase init` (alleen de eerste keer), `supabase link --project-ref <ref>` en `supabase db push`.
-5. Vul de catalogus:
-   - In `web/`: `npm run seed`. Dit maakt `web/supabase/seed.sql` aan vanuit `src/data/catalog.ts`.
-   - Plak `seed.sql` in de SQL Editor en klik op Run. Dit kun je na elke prijswijziging opnieuw doen: je minimumvoorraad, inkoopprijzen en leveranciers blijven staan.
-6. Controleer onder **Authentication → Policies** dat RLS overal aan staat. Dat regelt de migratie.
+## Stap 1. Supabase (de database), in de EU
 
-## 2. Mollie (betalingen)
+| Wat | Waar |
+|---|---|
+| Website | <https://supabase.com> |
+| Je vult in | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
 
-1. Maak een account aan op <https://www.mollie.com/nl> en doorloop de verificatie: KvK, bankrekening, identiteit.
-2. Activeer onder **Betaalmethoden** in elk geval **iDEAL** en **Bancontact**. Voor het abonnement Altijd vers ook **SEPA-incasso**, want terugkerende betalingen lopen via een mandaat.
-3. Kopieer onder **Developers → API keys** de **Test API key** (`test_...`) naar `MOLLIE_API_KEY`.
-4. Testen: in testmodus kies je op de Mollie-betaalpagina zelf de uitkomst (betaald, mislukt, verlopen).
-   - Lokaal kan Mollie je webhook niet bereiken. De site haalt de status daarom zelf op zodra de bedankpagina hem opvraagt (`GET /api/orders/[id]/status`).
-   - Gebruik een tunnel (bijv. `ngrok http 3000`) en zet `NEXT_PUBLIC_SITE_URL` op de tunnel-URL als je ook de webhook zelf wilt testen.
-5. **Livegang:** zet de **Live API key** (`live_...`) alleen in Vercel bij de Production-omgeving, en zet daar ook `MOLLIE_ALLOW_LIVE=true`. Zonder die vlag weigert de code een live-sleutel. Dat voorkomt per ongeluk echte betalingen vanaf je laptop.
+1. Maak een account aan op <https://supabase.com>.
+2. Maak een **nieuw project** aan. Kies als regio **Central EU (Frankfurt)** of **West EU (Ireland)**. Zo blijven klantgegevens in de EU.
+3. Supabase vraagt een databasewachtwoord. Bewaar dat in je wachtwoordmanager. Zet het nergens in een document.
+4. Ga naar **Project Settings → API** en neem drie waarden over:
 
-## 3. Resend (e-mail)
+   | In Supabase heet het | Vul het in bij | Geheim? |
+   |---|---|---|
+   | `Project URL` | `NEXT_PUBLIC_SUPABASE_URL` | Nee |
+   | `anon public` | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Nee (is bedoeld voor publiek gebruik) |
+   | `service_role` | `SUPABASE_SERVICE_ROLE_KEY` | **Ja, strikt geheim.** Hiermee kun je alles in de database lezen en wijzigen. |
+
+5. **Maak de tabellen aan (het schema).** Kies één van de twee manieren:
+   - **Makkelijk:** open in Supabase de **SQL Editor**. Plak de inhoud van het bestand `web/supabase/migrations/20261130000001_schema.sql` en klik op **Run**.
+   - **Met de opdrachtregel (CLI):** voer `npm i -g supabase` uit. Daarna in de map `web/`: `supabase init` (alleen de eerste keer), `supabase link --project-ref <ref>` en `supabase db push`. `<ref>` is de code van je project uit de Supabase-URL.
+6. **Vul de catalogus (de seed).**
+   - Voer in de map `web/` uit: `npm run seed`. Dit maakt het bestand `web/supabase/seed.sql` aan, op basis van de productlijst in `src/data/catalog.ts`.
+   - Plak de inhoud van `seed.sql` in de SQL Editor en klik op **Run**.
+   - Dit kun je na elke prijswijziging opnieuw doen. Je minimumvoorraad, inkoopprijzen en leveranciers die je in de admin hebt ingesteld, blijven gewoon staan.
+7. **Controleer de beveiliging.** Ga naar **Authentication → Policies** en kijk of RLS overal aan staat. De migratie uit stap 5 regelt dat al; dit is alleen een controle.
+
+## Stap 2. Mollie (betalingen)
+
+| Wat | Waar |
+|---|---|
+| Website | <https://www.mollie.com/nl> |
+| Je vult in | `MOLLIE_API_KEY` en later `MOLLIE_ALLOW_LIVE` |
+
+1. Maak een account aan op <https://www.mollie.com/nl>. Doorloop de verificatie: KvK, bankrekening en identiteit.
+2. Ga naar **Betaalmethoden** en zet in elk geval aan:
+   - **iDEAL**
+   - **Bancontact**
+   - **SEPA-incasso**, voor het abonnement "Altijd vers". Terugkerende betalingen lopen via een machtiging (mandaat) van de klant.
+3. Ga naar **Developers → API keys**. Kopieer de **Test API key** (begint met `test_...`) naar `MOLLIE_API_KEY`.
+4. **Testen.** In testmodus kies je op de betaalpagina van Mollie zelf de uitkomst: betaald, mislukt of verlopen.
+   - Op je eigen computer kan Mollie de webhook (het automatische betaalbericht) niet bereiken. Daarom vraagt de site de status zelf op bij Mollie zodra de bedankpagina hem nodig heeft (via `GET /api/orders/[id]/status`).
+   - Wil je de webhook zelf ook testen? Gebruik dan een tunnel (bijvoorbeeld `ngrok http 3000`) en zet `NEXT_PUBLIC_SITE_URL` op het adres van de tunnel.
+5. **Livegang (pas als allerlaatste).**
+   - Zet de **Live API key** (begint met `live_...`) alleen in Vercel bij de omgeving **Production**. Doe dat in het shopproject, en ook in het adminproject als je vanuit de admin echte betalingen wilt kunnen terugbetalen.
+   - Zet daar ook `MOLLIE_ALLOW_LIVE` op `true`.
+   - Zonder die instelling weigert de code een live-sleutel. Zo voorkom je dat er per ongeluk echte betalingen vanaf je laptop gebeuren.
+
+## Stap 3. Resend (e-mail)
+
+| Wat | Waar |
+|---|---|
+| Website | <https://resend.com> |
+| Je vult in | `RESEND_API_KEY`, `EMAIL_FROM`, `OWNER_EMAIL` |
 
 1. Maak een account aan op <https://resend.com>.
-2. Voeg onder **Domains** je domein toe en zet de DNS-records (SPF, DKIM) bij je domeinregistrar. Wacht tot het domein op *Verified* staat.
-3. Maak onder **API Keys** een sleutel aan met de rechten "Sending access" en vul die in bij `RESEND_API_KEY`.
-4. Vul `EMAIL_FROM` in (bijv. `Noodpakket72 <bestellingen@jouwdomein.nl>`) en `OWNER_EMAIL` (jouw eigen adres voor inkoopvoorstellen en zakelijke aanvragen).
+2. Ga naar **Domains** en voeg je domein toe. Resend geeft je DNS-records (SPF en DKIM). Zet die bij de partij waar je domeinnaam geregistreerd is. Wacht tot het domein in Resend op *Verified* (geverifieerd) staat.
+3. Ga naar **API Keys** en maak een sleutel aan met de rechten "Sending access" (mag versturen). Vul die in bij `RESEND_API_KEY`.
+4. Vul `EMAIL_FROM` in: de afzender die klanten zien, bijvoorbeeld `Noodpakket72 <bestellingen@jouwdomein.nl>`.
+5. Vul `OWNER_EMAIL` in: jouw eigen e-mailadres. Hier komen inkoopvoorstellen, voorraadmeldingen en zakelijke aanvragen binnen.
 
-Zonder Resend-sleutel worden alle mails alleen in de serverlog gezet. Handig om lokaal te testen.
+Zonder Resend-sleutel worden alle mails alleen in het serverlogboek gezet. Dat is handig om lokaal te testen.
 
-## 4. Moneybird (boekhouding), later
+## Stap 4. Moneybird (boekhouding), later
 
-De koppeling is nog een **stub**: de factuurregels per btw-tarief worden al opgebouwd, maar er gaat nog niets naar Moneybird. Tot die tijd staat `INVOICING_PROVIDER=console`.
+De koppeling met Moneybird is nog een **stub**: de factuurregels per btw-tarief worden al klaargezet, maar er gaat nog niets naar Moneybird. Tot die tijd staat `INVOICING_PROVIDER` op `console` (alleen in het logboek).
 
-1. Maak een account aan op <https://www.moneybird.nl> en richt je administratie in, met btw-tarieven 9% en 21%.
-2. Maak via **Instellingen → Ontwikkelaars** een API-token aan. Vul dat in bij `MONEYBIRD_API_TOKEN` en het administratie-ID (staat in de URL) bij `MONEYBIRD_ADMINISTRATION_ID`.
-3. Laat de backend-agent daarna `src/lib/invoicing/moneybird.ts` afmaken. Zet pas dan `INVOICING_PROVIDER=moneybird`.
+1. Maak een account aan op <https://www.moneybird.nl>. Richt je administratie in met de btw-tarieven 9% en 21%.
+2. Maak via **Instellingen → Ontwikkelaars** een API-token aan.
+   - Vul het token in bij `MONEYBIRD_API_TOKEN`.
+   - Vul het administratie-ID in bij `MONEYBIRD_ADMINISTRATION_ID`. Dat nummer staat in de adresbalk van je browser als je in Moneybird bent.
+3. Laat daarna de backend-agent het bestand `src/lib/invoicing/moneybird.ts` afmaken. Zet pas dan `INVOICING_PROVIDER` op `moneybird`.
 
-## 5. Fulfilment, later
+## Stap 5. Fulfilment, later
 
-Ook hier is de koppeling nog een **stub** (Monta). Met `FULFILMENT_PROVIDER=console` wordt elke betaalde order in de log gezet: wat er de deur uit moet, naar welk adres, en welke items gevaarlijke goederen zijn.
+Ook de fulfilmentkoppeling (met Monta) is nog een **stub**. Met `FULFILMENT_PROVIDER` op `console` wordt elke betaalde bestelling in het logboek gezet, met:
+- wat er de deur uit moet;
+- naar welk adres;
+- welke artikelen gevaarlijke goederen zijn.
 
-- Zodra je een contract hebt, laat je de adapter in `src/lib/fulfilment/` afmaken.
-- Statusberichten ("verzonden" of "geleverd") komen binnen op `POST /api/webhooks/fulfilment` met header `x-webhook-secret: <FULFILMENT_WEBHOOK_SECRET>`. Daarop gaat de track-and-trace-mail automatisch de deur uit, en 7 dagen na levering de review-uitnodiging (als `REVIEW_URL` is ingevuld).
+Zodra je een contract met een fulfilmentpartner hebt:
+1. Laat de koppeling in `src/lib/fulfilment/` afmaken.
+2. Vul `FULFILMENT_WEBHOOK_SECRET` in met een lange willekeurige code. Geef dezelfde code aan je fulfilmentpartner.
+3. De partner stuurt statusberichten ("verzonden" of "geleverd") naar `POST /api/webhooks/fulfilment`, met in de kop van het bericht `x-webhook-secret: <FULFILMENT_WEBHOOK_SECRET>`.
+4. Daarop gaat automatisch de track-and-trace-mail naar de klant. 7 dagen na levering volgt een uitnodiging voor een review, als `REVIEW_URL` is ingevuld.
 
-## 6. Vercel (hosting)
+## Stap 6. Vercel: de site (webshop + admin)
 
-1. Maak een account aan op <https://vercel.com>. Importeer de Git-repository en zet **Root Directory** op `web`.
-2. Vul alle variabelen uit `.env.example` in onder **Settings → Environment Variables**. Zet `NEXT_PUBLIC_SITE_URL` op je echte domein (`https://...`).
-3. Genereer `CRON_SECRET` (bijv. `openssl rand -hex 32`) en `ADMIN_PASSWORD` (bijv. `openssl rand -base64 24`).
-4. De cron-jobs staan in `web/vercel.json` en draaien dagelijks (UTC):
+De webshop en de admin zijn **één site** op Vercel. Klanten zien de webshop; jij beheert alles via `/admin` op hetzelfde adres. Onderin elke pagina staat een kleine link **"Beheer"** die daarheen gaat.
 
-   | Tijd | Route | Wat |
+| Wat | Waar |
+|---|---|
+| Website | <https://vercel.com> |
+| Vercel-project | **"noodpakket-shop"** |
+| Adres | <https://noodpakket-shop-chris356.vercel.app> (admin: `/admin`) |
+| Je vult in | Alle variabelen uit `.env.example` |
+
+> **Al gedaan (30-11-2026):** het project "noodpakket-shop" bestaat, is gekoppeld aan de GitHub-repo cjjdogterom/noodpakket1 met Root Directory `web`, en elke push naar `main` zet automatisch een nieuwe versie online. Ingesteld zijn: `SITE_MODE=all` (webshop en admin samen) en `NEXT_PUBLIC_ADMIN_URL=/admin`. (`ADMIN_USER` staat er ook nog, maar wordt niet meer gebruikt; die mag je verwijderen.)
+>
+> De site is nog **afgeschermd met Vercel Authentication**: alleen wie met jouw Vercel-account is ingelogd kan hem zien. Die afscherming zet je pas uit (Settings → Deployment Protection) als betalen en de voorwaarden klaar zijn.
+
+1. Ga naar **Settings → Environment Variables** en vul de overige variabelen uit `.env.example` in (Supabase, Mollie, Resend, enzovoort).
+   - `NEXT_PUBLIC_SITE_URL` vul je pas in als je een eigen domein hebt (`https://...`, zonder `/` aan het eind). Tot die tijd gebruikt de site vanzelf het Vercel-adres.
+2. Maak een sterke, willekeurige `CRON_SECRET` aan, bijvoorbeeld met de opdracht `openssl rand -hex 32` in de Terminal. Zonder `CRON_SECRET` doen de automatische taken niets.
+3. **Automatische taken (cron-jobs).** Ze staan in `web/vercel.json` en draaien elke dag. De tijden zijn in UTC (Nederlandse wintertijd is UTC + 1 uur, zomertijd UTC + 2 uur).
+
+   | Tijd (UTC) | Route | Wat gebeurt er |
    |---|---|---|
-   | 05:00 | `/api/cron/voorraad` | Inkoopvoorstel per mail als de voorraad onder het minimum komt. **Bestelt nooit zelf.** |
-   | 05:15 | `/api/cron/houdbaarheid` | Klant krijgt een herinnering 30 dagen vóór de THT (alleen klanten zonder abonnement). |
-   | 05:30 | `/api/cron/abonnementen` | Vervangorder elke 6 maanden voor Altijd vers-abonnees. |
-   | 05:45 | `/api/cron/mislukte-betalingen` | Abonnement pauzeren na 14 dagen achterstand. |
-   | 08:00 | `/api/cron/review-uitnodigingen` | Review-uitnodiging 7 dagen na levering. |
+   | 05:00 | `/api/cron/voorraad` | Je krijgt een inkoopvoorstel per mail als de voorraad onder het minimum komt. **De site bestelt nooit zelf.** |
+   | 05:15 | `/api/cron/houdbaarheid` | De klant krijgt 30 dagen vóór de houdbaarheidsdatum (THT) een herinnering. Alleen klanten zonder abonnement. |
+   | 05:30 | `/api/cron/abonnementen` | Elke 6 maanden een vervangbestelling voor abonnees van Altijd vers. |
+   | 05:45 | `/api/cron/mislukte-betalingen` | Het abonnement wordt gepauzeerd na 14 dagen betalingsachterstand. |
+   | 08:00 | `/api/cron/review-uitnodigingen` | Uitnodiging voor een review, 7 dagen na levering. |
 
    Vercel stuurt `CRON_SECRET` automatisch mee. Handmatig testen kan zo: `curl -H "Authorization: Bearer $CRON_SECRET" https://jouwdomein.nl/api/cron/voorraad`.
-5. Koppel je domein onder **Settings → Domains**.
-6. De serverregio staat op `fra1` (Frankfurt), vlak bij Supabase EU.
+4. Koppel je eigen domein onder **Settings → Domains**.
+5. De server staat in regio `fra1` (Frankfurt), dicht bij de Supabase-database in de EU. Dat is al ingesteld.
 
-## 7. Admin
+> **Oud project "noodpakket-admin":** eerder stond de admin op een aparte site. Dat is niet meer nodig. Dat project kun je verwijderen in Vercel (project → Settings → onderaan **Delete Project**). Tot die tijd bouwt het bij elke push mee, maar het doet verder niets.
 
-- Ga naar `https://jouwdomein.nl/admin` en log in met `ADMIN_USER` / `ADMIN_PASSWORD`.
-- **Voorraad:** stel per product de minimumvoorraad, bestelhoeveelheid, leverancier, inkoopprijs (excl. btw) en de vlag "gevaarlijke goederen" in. Inkoopprijzen en marges zijn alleen in de admin zichtbaar, nooit in de publieke API.
-- **Batches:** boek elke binnengekomen levering in met lotcode en THT. De oudste houdbaarheidsdatum gaat automatisch als eerste de deur uit (FEFO). Verlopen batches schrijf je hier af.
-- **Orders:** status per order, de vervolgstappen (voorraad, factuur, fulfilment, mail, abonnement), opnieuw proberen als een stap mislukt is, en terugbetalen via Mollie.
+## Stap 7. De admin-login instellen
 
-## 8. Lokaal draaien
+Ga in Vercel naar het project **noodpakket-shop** → **Settings** → **Environment Variables** en vul in:
+
+| Variabele | Wat vul je in |
+|---|---|
+| `ADMIN_PASSWORD` | Een lang, willekeurig wachtwoord dat **jij zelf** kiest, bijvoorbeeld gemaakt met je wachtwoordmanager. |
+
+**Belangrijk over het wachtwoord:**
+- Stel `ADMIN_PASSWORD` zelf in, direct in Vercel. Bewaar het in je wachtwoordmanager.
+- Zet het **nooit** in een document, in `.env.example`, in een e-mail of in de code.
+- Zonder `ADMIN_PASSWORD` is de admin helemaal dicht (melding 503). De webshop werkt dan gewoon.
+
+**Na het invullen: redeploy.** Een gewijzigde variabele werkt pas na een nieuwe publicatie. Ga in het project naar **Deployments**, open het menu (…) bij de bovenste publicatie en kies **Redeploy**.
+
+### Technisch: de instelling SITE_MODE
+
+De code kan de admin en de webshop ook als twee losse sites draaien. Dat gebruiken we nu niet.
+
+| `SITE_MODE` | Wat je krijgt |
+|---|---|
+| `all` of leeg | **Eén site: webshop + `/admin`** (zo staat het nu). |
+| `shop` | Alleen de webshop; `/admin` geeft "niet gevonden". |
+| `admin` | Alleen de admin; alle shoppagina's sturen door naar `/admin`. |
+
+### Inloggen en werken in de admin
+
+Ga naar `/admin` op het adres van de site (of klik onderin op **Beheer**). Je ziet een inlogpagina met **alleen een wachtwoordveld**: vul `ADMIN_PASSWORD` in. Je blijft 7 dagen ingelogd op dat apparaat; rechtsboven in het admin-menu staat **Uitloggen**. Na 10 foute pogingen moet je een kwartier wachten. Verander je het wachtwoord in Vercel (en redeploy), dan wordt iedereen automatisch uitgelogd.
+
+- **Voorraad:** stel per product in:
+  - minimumvoorraad;
+  - bestelhoeveelheid;
+  - leverancier;
+  - inkoopprijs (zonder btw);
+  - de vlag "gevaarlijke goederen".
+
+  Inkoopprijzen en marges zie je alleen in de admin, nooit op de publieke site.
+- **Batches:** boek elke binnengekomen levering in, met partijnummer (lotcode) en houdbaarheidsdatum (THT). Wat het eerst verloopt, gaat automatisch het eerst de deur uit (FEFO). Verlopen partijen schrijf je hier af.
+- **Orders:** per bestelling zie je de status en de vervolgstappen (voorraad, factuur, fulfilment, mail, abonnement). Je kunt een mislukte stap opnieuw proberen en een bestelling terugbetalen via Mollie.
+
+## Stap 8. Lokaal draaien (alleen voor ontwikkelaars)
+
+Wil je de site op je eigen computer bekijken? Open de Terminal en voer uit:
 
 ```bash
 cd web
@@ -101,12 +229,16 @@ npm run dev                  # http://localhost:3000
 npm test                     # unit-tests (geen sleutels nodig)
 ```
 
+---
+
 ## Checklist livegang
 
-- [ ] Supabase-project in de EU, migratie en seed gedraaid
-- [ ] Minimumvoorraad en inkoopprijzen ingevuld, eerste batches ingeboekt
-- [ ] Mollie geverifieerd, iDEAL/Bancontact/SEPA actief, testbestelling in testmodus gelukt
+- [ ] Supabase-project in de EU aangemaakt, migratie en seed gedraaid
+- [ ] Minimumvoorraad en inkoopprijzen ingevuld in de admin, eerste batches ingeboekt
+- [ ] Mollie geverifieerd, iDEAL, Bancontact en SEPA-incasso actief, testbestelling in testmodus gelukt
 - [ ] Resend-domein geverifieerd, testmail ontvangen
-- [ ] Vercel: alle env-variabelen gezet, `CRON_SECRET` en `ADMIN_PASSWORD` sterk
+- [ ] Vercel "noodpakket-shop": alle variabelen gezet, `SITE_MODE=all`, sterke `CRON_SECRET`
+- [ ] Admin: sterk `ADMIN_PASSWORD` zelf ingesteld in "noodpakket-shop", redeploy gedaan, inloggen via "Beheer" gelukt
+- [ ] Oud project "noodpakket-admin" verwijderd
 - [ ] Vervoerder akkoord over gevaarlijke goederen (aansteker, lithium)
-- [ ] Pas als laatste: live-sleutel van Mollie plus `MOLLIE_ALLOW_LIVE=true` in Production
+- [ ] Pas als laatste: live-sleutel van Mollie plus `MOLLIE_ALLOW_LIVE=true` in Production (shop, en admin als je daar wilt terugbetalen)

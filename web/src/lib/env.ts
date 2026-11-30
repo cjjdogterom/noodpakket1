@@ -58,7 +58,6 @@ export const env = {
   emailFrom: () => read("EMAIL_FROM") ?? "Noodpakket <onboarding@resend.dev>",
   ownerEmail: () => read("OWNER_EMAIL"),
   cronSecret: () => read("CRON_SECRET"),
-  adminUser: () => read("ADMIN_USER") ?? "admin",
   adminPassword: () => read("ADMIN_PASSWORD"),
   fulfilmentProvider: () => (read("FULFILMENT_PROVIDER") ?? "console").toLowerCase(),
   fulfilmentWebhookSecret: () => read("FULFILMENT_WEBHOOK_SECRET"),

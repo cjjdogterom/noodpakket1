@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T18:59:20.177Z",
+  "generatedAt": "2026-11-30T19:11:13.222Z",
   "active": [
     {
       "name": "backend-betalingen",
@@ -82,56 +82,56 @@
   "proposed": [
     {
       "name": "juridisch-compliance",
-      "description": "Algemene voorwaarden, privacyverklaring, retourbeleid, NVWA-check voor voedsel, verzendregels voor gascartouches en lithium, btw-splitsing, ACM-regels tegen misleidende claims",
-      "why": "Voedsel + gevaarlijke stoffen + angstthema = juridisch gevoelig",
+      "description": "Schrijft en controleert de algemene voorwaarden, de privacyverklaring en het retourbeleid. Controleert de NVWA-regels voor voedsel, de verzendregels voor gascartouches en lithiumbatterijen, de btw-splitsing (9% en 21%) en de ACM-regels tegen misleidende claims.",
+      "why": "Voedsel, gevaarlijke stoffen en een thema dat op angst kan inspelen maken deze webshop juridisch gevoelig.",
       "status": "voorgesteld"
     },
     {
       "name": "seo-content",
-      "description": "Blogs/gidsen (\"Wat doe je bij stroomuitval?\", \"Noodpakket voor je huisdier\"), zoekwoordonderzoek, FAQ-schema",
-      "why": "Gratis verkeer; mensen zoeken hier massaal op na elk nieuwsbericht",
+      "description": "Schrijft blogs en gidsen, zoals \"Wat doe je bij stroomuitval?\" en \"Noodpakket voor je huisdier\". Doet onderzoek naar zoekwoorden en maakt het FAQ-schema.",
+      "why": "Levert gratis bezoekers op. Na elk nieuwsbericht over een storing of crisis zoeken veel mensen hierop.",
       "status": "voorgesteld"
     },
     {
       "name": "marketing-ads",
-      "description": "Meta/Google-campagnes, advertentieteksten, doelgroepen, budgetplan (concepten; jij zet ze live)",
-      "why": "Snelle omzet bij piekmomenten (storingen, nieuws)",
+      "description": "Maakt concepten voor advertenties op Meta (Facebook en Instagram) en Google: teksten, doelgroepen en een budgetplan. Jij zet ze zelf live.",
+      "why": "Snel extra omzet op piekmomenten, zoals bij storingen of nieuws.",
       "status": "voorgesteld"
     },
     {
       "name": "social-media",
-      "description": "Contentkalender, posts en reels-scripts voor Instagram/TikTok/LinkedIn",
-      "why": "Bekendheid, en LinkedIn voor B2B",
+      "description": "Maakt een planning voor berichten, plus berichten en scripts voor korte video's (reels) voor Instagram, TikTok en LinkedIn.",
+      "why": "Meer naamsbekendheid. LinkedIn is daarnaast nuttig voor zakelijke klanten.",
       "status": "voorgesteld"
     },
     {
       "name": "klantenservice",
-      "description": "FAQ, e-mailtemplates, chatbot-kennisbank, retourafhandeling",
-      "why": "Scheelt jou dagelijks tijd",
+      "description": "Schrijft veelgestelde vragen, standaard e-mails, een kennisbank voor een chatbot en de afhandeling van retouren.",
+      "why": "Scheelt je elke dag tijd.",
       "status": "voorgesteld"
     },
     {
       "name": "b2b-sales",
-      "description": "Leadlijsten (werkgevers, VvE's, scholen, gemeenten), offertesjablonen, conceptmails (jij verstuurt)",
-      "why": "Hoge orderwaarde per klant",
+      "description": "Maakt lijsten van mogelijke zakelijke klanten (werkgevers, VvE's, scholen, gemeenten), offertesjablonen en conceptmails. Jij verstuurt de mails zelf.",
+      "why": "Zakelijke bestellingen zijn groot per klant.",
       "status": "voorgesteld"
     },
     {
       "name": "qa-tester",
-      "description": "Test de hele flow end-to-end (configurator → Mollie-testbetaling → webhook → mail) op desktop en mobiel",
-      "why": "Vangt fouten vóór je live gaat",
+      "description": "Test de hele bestelroute van begin tot eind: configurator, testbetaling bij Mollie, het betaalbericht (webhook) en de mail. Op computer en op mobiel.",
+      "why": "Vangt fouten op voordat je live gaat.",
       "status": "voorgesteld"
     },
     {
       "name": "financieel-analist",
-      "description": "Marges per pakket, break-even, cashflow, inkoopplanning",
-      "why": "Weten of het rendabel is vóór je inkoopt",
+      "description": "Rekent de marge per pakket uit, het break-evenpunt, de kasstroom (wanneer geld binnenkomt en uitgaat) en de inkoopplanning.",
+      "why": "Je weet of het rendabel is voordat je inkoopt.",
       "status": "voorgesteld"
     },
     {
       "name": "productfotografie / visuals",
-      "description": "Productmockups, flat-lay-beelden en iconen per item",
-      "why": "Professionele uitstraling zonder fotograaf",
+      "description": "Maakt productafbeeldingen (mockups), flat-lay-beelden en iconen per artikel.",
+      "why": "Een professionele uitstraling zonder fotograaf.",
       "status": "voorgesteld"
     }
   ]
