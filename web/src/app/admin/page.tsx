@@ -2,6 +2,7 @@ import { isConfigured } from "@/lib/env";
 import { formatEuro } from "@/lib/money";
 import { getServiceSupabase } from "@/lib/supabase/server";
 import { card, NotConfigured, PageTitle, TextLink } from "./_components/ui";
+import { AdminGuide } from "@/components/admin/AdminGuide";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ export default async function AdminHome() {
     return (
       <>
         <PageTitle>Overzicht</PageTitle>
+        <AdminGuide dbReady={false} />
         <NotConfigured />
       </>
     );
@@ -47,6 +49,7 @@ export default async function AdminHome() {
   return (
     <>
       <PageTitle sub="Cijfers komen live uit Supabase.">Overzicht</PageTitle>
+      <AdminGuide dbReady />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tiles.map((t) => (
           <div key={t.label} className={card}>

@@ -4,6 +4,7 @@ import { site } from "@/config/site";
 import { CartProvider } from "@/hooks/useCart";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { getSiteMode } from "@/config/site-mode";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -47,6 +48,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const isAdminSite = getSiteMode() === "admin";
   return (
     <html lang="nl">
       <body className={`${archivo.variable} ${atkinson.variable} ${plexMono.variable} min-h-dvh antialiased`}>
@@ -57,9 +59,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Naar de inhoud
         </a>
         <CartProvider>
-          <SiteHeader />
+          {isAdminSite ? null : <SiteHeader />}
           <main id="inhoud" className="min-h-[70vh]">{children}</main>
-          <SiteFooter />
+          {isAdminSite ? null : <SiteFooter />}
         </CartProvider>
       </body>
     </html>
