@@ -16,7 +16,7 @@ export const products: Product[] = [
   { id: "maaltijd-gevriesdroogd", name: "Gevriesdroogde maaltijd", category: "voedsel", description: "Warme maaltijd: alleen heet water toevoegen. 7 jaar houdbaar.", why: "Een warme maaltijd doet veel voor de moraal, zeker in een koud huis.", priceCents: 1695, vatRate: 9, shelfLifeMonths: 84, optionalInConfigurator: true },
 
   // Licht
-  { id: "led-lantaarn", name: "Oplaadbare LED-lantaarn", category: "licht", description: "Warm, dimbaar licht voor op tafel. Oplaadbaar via USB of de powerbank, tot ± 50 uur op de laagste stand.", why: "Gezellig licht in de woonkamer als de stroom uitvalt, zonder kaarslucht of brandgevaar.", priceCents: 1995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "led-lantaarn", name: "LED-lantaarn met zonnepaneel (oplaadbaar)", category: "licht", description: "Oplaadbaar via USB of met het ingebouwde zonnepaneel.", why: "Licht in huis als de stroom uitvalt; overdag laadt hij op in de zon.", priceCents: 1095, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "hoofdlamp-led", name: "LED-hoofdlamp + batterijen", category: "licht", description: "Handen vrij, inclusief 2 sets AAA-batterijen.", why: "Om veilig de trap op te gaan of in de meterkast te kijken.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "kaarsen-aansteker", name: "100 waxinelichtjes + aansteker", category: "licht", description: "100 langbranders (± 4 uur per stuk) en een aansteker.", why: "Licht dat geen batterij nodig heeft, voor dagen achter elkaar. Nooit onbeheerd laten branden en altijd met de CO-melder in de buurt.", priceCents: 895, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
