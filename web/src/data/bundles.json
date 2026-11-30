@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-11-30T20:10:19.156Z",
-  "updatedBy": "code",
+  "updatedAt": "2026-11-30T20:14:43.518Z",
+  "updatedBy": "admin",
   "bundles": [
     {
       "slug": "basis",
@@ -27,19 +27,19 @@
           "quantity": 4
         },
         {
-          "productId": "noodradio-slinger",
-          "quantity": 1
-        },
-        {
-          "productId": "powerbank-10000",
-          "quantity": 1
-        },
-        {
           "productId": "led-lantaarn",
           "quantity": 1
         },
         {
           "productId": "kaarsen-aansteker",
+          "quantity": 1
+        },
+        {
+          "productId": "noodradio-slinger",
+          "quantity": 2
+        },
+        {
+          "productId": "powerbank-10000",
           "quantity": 1
         },
         {
@@ -89,6 +89,22 @@
           "quantity": 6
         },
         {
+          "productId": "maaltijd-gevriesdroogd",
+          "quantity": 2
+        },
+        {
+          "productId": "led-lantaarn",
+          "quantity": 1
+        },
+        {
+          "productId": "hoofdlamp-led",
+          "quantity": 2
+        },
+        {
+          "productId": "kaarsen-aansteker",
+          "quantity": 1
+        },
+        {
           "productId": "noodradio-slinger",
           "quantity": 1
         },
@@ -97,11 +113,7 @@
           "quantity": 1
         },
         {
-          "productId": "led-lantaarn",
-          "quantity": 1
-        },
-        {
-          "productId": "kaarsen-aansteker",
+          "productId": "batterijen-set",
           "quantity": 1
         },
         {
@@ -109,19 +121,7 @@
           "quantity": 2
         },
         {
-          "productId": "ehbo-compact",
-          "quantity": 1
-        },
-        {
-          "productId": "noodtoilet-zakken",
-          "quantity": 2
-        },
-        {
-          "productId": "documentenmap",
-          "quantity": 1
-        },
-        {
-          "productId": "tas-noodpakket",
+          "productId": "fleece-deken",
           "quantity": 1
         },
         {
@@ -137,20 +137,12 @@
           "quantity": 1
         },
         {
-          "productId": "maaltijd-gevriesdroogd",
-          "quantity": 2
-        },
-        {
-          "productId": "hoofdlamp-led",
-          "quantity": 2
-        },
-        {
-          "productId": "batterijen-set",
+          "productId": "ehbo-compact",
           "quantity": 1
         },
         {
-          "productId": "fleece-deken",
-          "quantity": 1
+          "productId": "noodtoilet-zakken",
+          "quantity": 2
         },
         {
           "productId": "hygiene-set",
@@ -158,6 +150,14 @@
         },
         {
           "productId": "multitool-ducttape",
+          "quantity": 1
+        },
+        {
+          "productId": "documentenmap",
+          "quantity": 1
+        },
+        {
+          "productId": "tas-noodpakket",
           "quantity": 1
         }
       ]
@@ -187,6 +187,22 @@
           "quantity": 6
         },
         {
+          "productId": "maaltijd-gevriesdroogd",
+          "quantity": 6
+        },
+        {
+          "productId": "led-lantaarn",
+          "quantity": 2
+        },
+        {
+          "productId": "hoofdlamp-led",
+          "quantity": 2
+        },
+        {
+          "productId": "kaarsen-aansteker",
+          "quantity": 1
+        },
+        {
           "productId": "noodradio-slinger",
           "quantity": 1
         },
@@ -195,11 +211,11 @@
           "quantity": 1
         },
         {
-          "productId": "led-lantaarn",
-          "quantity": 2
+          "productId": "batterijen-set",
+          "quantity": 1
         },
         {
-          "productId": "kaarsen-aansteker",
+          "productId": "powerbank-solar-20000",
           "quantity": 1
         },
         {
@@ -207,19 +223,11 @@
           "quantity": 2
         },
         {
-          "productId": "ehbo-compact",
-          "quantity": 1
-        },
-        {
-          "productId": "noodtoilet-zakken",
+          "productId": "fleece-deken",
           "quantity": 2
         },
         {
-          "productId": "documentenmap",
-          "quantity": 1
-        },
-        {
-          "productId": "tas-noodpakket",
+          "productId": "handwarmers",
           "quantity": 1
         },
         {
@@ -231,23 +239,19 @@
           "quantity": 1
         },
         {
+          "productId": "thermosfles",
+          "quantity": 1
+        },
+        {
           "productId": "co-melder",
           "quantity": 1
         },
         {
-          "productId": "maaltijd-gevriesdroogd",
-          "quantity": 6
-        },
-        {
-          "productId": "hoofdlamp-led",
-          "quantity": 2
-        },
-        {
-          "productId": "batterijen-set",
+          "productId": "ehbo-compact",
           "quantity": 1
         },
         {
-          "productId": "fleece-deken",
+          "productId": "noodtoilet-zakken",
           "quantity": 2
         },
         {
@@ -259,15 +263,11 @@
           "quantity": 1
         },
         {
-          "productId": "powerbank-solar-20000",
+          "productId": "documentenmap",
           "quantity": 1
         },
         {
-          "productId": "thermosfles",
-          "quantity": 1
-        },
-        {
-          "productId": "handwarmers",
+          "productId": "tas-noodpakket",
           "quantity": 1
         }
       ]
@@ -297,6 +297,22 @@
           "quantity": 8
         },
         {
+          "productId": "maaltijd-gevriesdroogd",
+          "quantity": 10
+        },
+        {
+          "productId": "led-lantaarn",
+          "quantity": 2
+        },
+        {
+          "productId": "hoofdlamp-led",
+          "quantity": 2
+        },
+        {
+          "productId": "kaarsen-aansteker",
+          "quantity": 1
+        },
+        {
           "productId": "noodradio-slinger",
           "quantity": 1
         },
@@ -305,32 +321,28 @@
           "quantity": 1
         },
         {
-          "productId": "led-lantaarn",
-          "quantity": 2
+          "productId": "batterijen-set",
+          "quantity": 1
         },
         {
-          "productId": "kaarsen-aansteker",
-          "quantity": 1
+          "productId": "powerbank-solar-20000",
+          "quantity": 2
         },
         {
           "productId": "nooddeken",
           "quantity": 2
         },
         {
-          "productId": "ehbo-compact",
+          "productId": "fleece-deken",
           "quantity": 2
         },
         {
-          "productId": "noodtoilet-zakken",
-          "quantity": 3
+          "productId": "slaapzak",
+          "quantity": 2
         },
         {
-          "productId": "documentenmap",
-          "quantity": 1
-        },
-        {
-          "productId": "tas-noodpakket",
-          "quantity": 1
+          "productId": "handwarmers",
+          "quantity": 2
         },
         {
           "productId": "kooktoestel-cartouche",
@@ -341,24 +353,24 @@
           "quantity": 1
         },
         {
+          "productId": "thermosfles",
+          "quantity": 1
+        },
+        {
           "productId": "co-melder",
           "quantity": 1
         },
         {
-          "productId": "maaltijd-gevriesdroogd",
-          "quantity": 10
-        },
-        {
-          "productId": "hoofdlamp-led",
-          "quantity": 2
-        },
-        {
-          "productId": "batterijen-set",
+          "productId": "brandblusdeken",
           "quantity": 1
         },
         {
-          "productId": "fleece-deken",
+          "productId": "ehbo-compact",
           "quantity": 2
+        },
+        {
+          "productId": "noodtoilet-zakken",
+          "quantity": 3
         },
         {
           "productId": "hygiene-set",
@@ -369,23 +381,11 @@
           "quantity": 1
         },
         {
-          "productId": "powerbank-solar-20000",
-          "quantity": 2
-        },
-        {
-          "productId": "thermosfles",
+          "productId": "documentenmap",
           "quantity": 1
         },
         {
-          "productId": "handwarmers",
-          "quantity": 2
-        },
-        {
-          "productId": "slaapzak",
-          "quantity": 2
-        },
-        {
-          "productId": "brandblusdeken",
+          "productId": "tas-noodpakket",
           "quantity": 1
         }
       ]
