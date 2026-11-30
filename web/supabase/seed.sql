@@ -1,5 +1,5 @@
 -- GEGENEREERD door `npm run seed` uit src/data/catalog.ts. Niet met de hand bewerken.
--- Gegenereerd op 2026-11-30T20:27:21.895Z
+-- Gegenereerd op 2026-11-30T22:26:35.553Z
 begin;
 
 -- Producten
@@ -29,7 +29,7 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('led-lantaarn', 'LED-lantaarn voor binnen', 'licht', 'Verlicht een hele kamer, op batterijen, tot 40 uur.', 1495, 21, null, true, false, null, true)
+values ('led-lantaarn', 'VARTA LED-lantaarn (360°, 150 lumen)', 'licht', 'Rondom licht, dimbaar, met haak en magneet. Werkt op 3 AA-batterijen (zitten in de batterijenset).', 1295, 21, null, true, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -39,7 +39,7 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('kaarsen-aansteker', '100 waxinelichtjes + aansteker', 'licht', '100 langbranders (± 4 uur per stuk) en een aansteker.', 895, 21, null, true, true, 'Gasaansteker (UN1057). Alleen Limited Quantity / vervoerderscontract.', true)
+values ('kaarsen-aansteker', '100 waxinelichtjes + 5 aanstekers', 'licht', '100 langbranders (± 4 uur per stuk) en 5 aanstekers.', 995, 21, null, true, true, 'Gasaansteker (UN1057). Alleen Limited Quantity / vervoerderscontract.', true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -54,7 +54,7 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('batterijen-set', 'Batterijen-set (12× AA + 12× AAA)', 'stroom', 'Alkaline, minimaal 7 jaar houdbaar.', 1295, 21, 84, true, false, null, true)
+values ('batterijen-set', 'Batterijen: 20× AA + 20× AAA', 'stroom', 'Alkaline, minimaal 7 jaar houdbaar.', 995, 21, 84, true, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -64,7 +64,7 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('nooddeken', 'Nooddeken (thermisch)', 'warmte', 'Houdt tot 90% van je lichaamswarmte vast.', 395, 21, null, false, false, null, true)
+values ('nooddeken', 'Reddingsdekens (3 stuks)', 'warmte', '3 thermische reddingsdekens van 160 × 210 cm.', 995, 21, null, false, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -79,22 +79,27 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('handwarmers', 'Handwarmers (5 paar)', 'warmte', 'Tot 8 uur warmte per paar.', 695, 21, 36, true, false, null, true)
+values ('handwarmers', 'Handwarmers (5 paar)', 'warmte', 'Tot 8 uur warmte per paar.', 495, 21, 36, true, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('kooktoestel-cartouche', 'Mobiel gasstel (1 pit) in koffer', 'koken', 'Tafelkookstel op butaan-gascassettes, met piëzo-ontsteking. Gascassettes niet meegeleverd vanwege verzendregels; ze zijn overal te koop (supermarkt, Action, bouwmarkt).', 5495, 21, null, true, false, 'Gascassettes niet meesturen (gasstel wordt zonder cassettes geleverd).', true)
+values ('kooktoestel-cartouche', 'Mobiel gasstel (1 pit) in koffer', 'koken', 'Tafelkookstel op butaan-gascassettes (227 g), met piëzo-ontsteking, in een koffer.', 2495, 21, null, true, false, 'Gasstel zelf is geen gevaarlijke stof; de cassettes zitten apart in het pakket (product gascassettes-3).', true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('waterketel', 'Fluitketel 1,5 L (ook voor gasstel)', 'koken', 'RVS-ketel, past op het gasstel en op elk fornuis.', 2095, 21, null, true, false, null, true)
+values ('gascassettes-3', '3 butaan-gascassettes (227 g)', 'koken', 'Standaard butaancassettes voor het mobiele gasstel. Eén cassette brandt ± 1,5 à 2 uur op vol vermogen.', 595, 21, null, true, true, 'Butaan-gascassettes (UN2037, gaspatronen). Alleen als Limited Quantity met een vervoerder die dit accepteert; niet per luchtvracht.', true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('thermosfles', 'Thermosfles 1 L', 'koken', 'Houdt water 12 uur heet.', 1495, 21, null, true, false, null, true)
+values ('waterketel', 'Fluitketel 1,5 L (ook voor gasstel)', 'koken', 'RVS-ketel, past op het gasstel en op elk fornuis.', 1995, 21, null, true, false, null, true)
+on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
+  price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
+  optional_in_configurator = excluded.optional_in_configurator, active = true;
+insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
+values ('thermosfles', 'Thermosfles 1 L', 'koken', 'Houdt water 12 uur heet.', 1295, 21, null, true, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -104,7 +109,7 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('brandblusdeken', 'Blusdeken 120 × 120 cm', 'koken', 'Dooft een kleine brand in de keuken of een pan met vet.', 3095, 21, null, true, false, null, true)
+values ('brandblusdeken', 'Blusdeken 180 × 120 cm', 'koken', 'Dooft een kleine brand in de keuken of een pan met vet.', 2495, 21, null, true, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -124,7 +129,7 @@ on conflict (id) do update set name = excluded.name, category = excluded.categor
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
 insert into public.products (id, name, category, description, price_cents, vat_rate, shelf_life_months, optional_in_configurator, is_dangerous_goods, dangerous_goods_note, active)
-values ('multitool-ducttape', 'Ducttape (25 m)', 'gereedschap', 'Sterke tape voor noodreparaties.', 495, 21, null, true, false, null, true)
+values ('multitool-ducttape', 'Ducttape (25 m)', 'gereedschap', 'Sterke tape voor noodreparaties.', 295, 21, null, true, false, null, true)
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
@@ -138,34 +143,29 @@ values ('tas-noodpakket', 'Stevige opbergtas', 'verpakking', 'Alles bij elkaar, 
 on conflict (id) do update set name = excluded.name, category = excluded.category, description = excluded.description,
   price_cents = excluded.price_cents, vat_rate = excluded.vat_rate, shelf_life_months = excluded.shelf_life_months,
   optional_in_configurator = excluded.optional_in_configurator, active = true;
-update public.products set active = false where id not in ('water-pakje-500', 'jerrycan-10l', 'waterzuivering-tabletten', 'noodrantsoen-3600', 'maaltijd-gevriesdroogd', 'led-lantaarn', 'hoofdlamp-led', 'kaarsen-aansteker', 'noodradio-slinger', 'powerbank-10000', 'batterijen-set', 'powerbank-solar-20000', 'nooddeken', 'fleece-deken', 'slaapzak', 'handwarmers', 'kooktoestel-cartouche', 'waterketel', 'thermosfles', 'co-melder', 'brandblusdeken', 'ehbo-compact', 'noodtoilet-zakken', 'hygiene-set', 'multitool-ducttape', 'documentenmap', 'tas-noodpakket');
+update public.products set active = false where id not in ('water-pakje-500', 'jerrycan-10l', 'waterzuivering-tabletten', 'noodrantsoen-3600', 'maaltijd-gevriesdroogd', 'led-lantaarn', 'hoofdlamp-led', 'kaarsen-aansteker', 'noodradio-slinger', 'powerbank-10000', 'batterijen-set', 'powerbank-solar-20000', 'nooddeken', 'fleece-deken', 'slaapzak', 'handwarmers', 'kooktoestel-cartouche', 'gascassettes-3', 'waterketel', 'thermosfles', 'co-melder', 'brandblusdeken', 'ehbo-compact', 'noodtoilet-zakken', 'hygiene-set', 'multitool-ducttape', 'documentenmap', 'tas-noodpakket');
 
 -- Het ene noodpakket (bundles-rij 'noodpakket'; migratie 20261130000002_package.sql)
 insert into public.bundles (slug, name, subtitle, persons, price_cents, per_person_price_cents, min_persons, max_persons, default_persons, highlight, active)
-values ('noodpakket', 'Noodpakket thuis', 'Alles om 72 uur thuis te blijven zonder stroom, gas en kraanwater: water, eten, licht, radio, warmte, EHBO en de dingen die je vergeet.', '1-10 personen', 16495, 6000, 1, 10, 2, true, true)
+values ('noodpakket', 'Noodpakket thuis', 'Het noodpakket voor als stroom en gas wegvallen: koken, licht, warmte, radio en opladen.', '1-1 personen', 11495, 0, 1, 1, 1, true, true)
 on conflict (slug) do update set name = excluded.name, subtitle = excluded.subtitle, persons = excluded.persons,
   price_cents = excluded.price_cents, per_person_price_cents = excluded.per_person_price_cents,
   min_persons = excluded.min_persons, max_persons = excluded.max_persons, default_persons = excluded.default_persons,
   highlight = excluded.highlight, active = true;
 delete from public.bundle_items where bundle_slug = 'noodpakket';
 insert into public.bundle_items (bundle_slug, product_id, quantity, per_person, per_household) values
-  ('noodpakket', 'water-pakje-500', 6, 6, 0),
   ('noodpakket', 'jerrycan-10l', 1, 0, 1),
   ('noodpakket', 'waterzuivering-tabletten', 1, 0, 1),
-  ('noodpakket', 'noodrantsoen-3600', 3, 3, 0),
+  ('noodpakket', 'kooktoestel-cartouche', 1, 0, 1),
+  ('noodpakket', 'gascassettes-3', 1, 0, 1),
   ('noodpakket', 'noodradio-slinger', 1, 0, 1),
   ('noodpakket', 'powerbank-10000', 1, 0, 1),
+  ('noodpakket', 'batterijen-set', 1, 0, 1),
   ('noodpakket', 'led-lantaarn', 1, 0, 1),
   ('noodpakket', 'hoofdlamp-led', 1, 0, 1),
   ('noodpakket', 'kaarsen-aansteker', 1, 0, 1),
-  ('noodpakket', 'batterijen-set', 1, 0, 1),
-  ('noodpakket', 'nooddeken', 1, 1, 0),
-  ('noodpakket', 'fleece-deken', 1, 1, 0),
-  ('noodpakket', 'ehbo-compact', 1, 0, 1),
-  ('noodpakket', 'noodtoilet-zakken', 1, 0, 1),
-  ('noodpakket', 'hygiene-set', 1, 0, 1),
-  ('noodpakket', 'documentenmap', 1, 0, 1),
-  ('noodpakket', 'tas-noodpakket', 1, 0, 1);
+  ('noodpakket', 'fleece-deken', 2, 0, 2),
+  ('noodpakket', 'nooddeken', 1, 0, 1);
 
 -- Vervallen bundels (basis/lite/pro/max) en alle add-ons: inactief, niet verwijderen (oude orders verwijzen ernaar).
 update public.bundles set active = false where slug <> 'noodpakket';
