@@ -35,7 +35,7 @@ export function ProductImage({
   return (
     <div className={clsx("relative aspect-square shrink-0 overflow-hidden rounded-[20px] bg-tile", className)}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={clsx("object-contain", inset)} />
+        <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={clsx("object-contain", inset, !src.endsWith(".svg") && "mix-blend-multiply")} />
       ) : (
         <div className="absolute inset-0 grid place-items-center text-muted" role={alt ? "img" : undefined} aria-label={alt || undefined}>
           {Icon ? <Icon className="size-1/4 stroke-[1.25]" aria-hidden="true" /> : null}

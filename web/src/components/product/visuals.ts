@@ -8,7 +8,7 @@ import type { VisualManifest } from "./VisualsProvider";
  * Welke beelden er zijn, bepaald bij het bouwen (de pagina's zijn statisch).
  *
  * Vaste bestandsnamen, zodat de eigenaar zelf beelden kan neerzetten zonder code te wijzigen:
- *   public/products/<product-id>.png  (voorkeur, 1024 x 1024, transparante achtergrond)
+ *   public/products/<product-id>.png / .jpg / .webp  (eigen foto of beeld; voorkeur)
  *   public/products/<product-id>.svg  (tijdelijke illustratie, fallback)
  *   public/hero/pakket.png            (beeld van het hele pakket; fallback public/hero/pakket.svg)
  * Na het toevoegen of vervangen van een bestand is een nieuwe build nodig.
@@ -17,7 +17,7 @@ const publicDir = path.join(process.cwd(), "public");
 const exists = (rel: string) => fs.existsSync(path.join(publicDir, rel));
 
 function pick(dir: string, name: string): string | null {
-  for (const ext of ["png", "svg"]) {
+  for (const ext of ["png", "jpg", "jpeg", "webp", "svg"]) {
     const rel = `${dir}/${name}.${ext}`;
     if (exists(rel)) return `/${rel}`;
   }
