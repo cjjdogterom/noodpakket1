@@ -257,6 +257,9 @@ export function CheckoutForm() {
                 <span className="min-w-0 flex-1 font-medium">
                   {p.title}
                   {p.recurringLabel && <span className="block text-xs font-normal text-muted">{p.recurringLabel}</span>}
+                  {p.removed.length > 0 && (
+                    <span className="block text-xs font-normal text-muted">Zonder: {p.removed.map((r) => r.name).join(", ")}</span>
+                  )}
                 </span>
                 <span className="tabular shrink-0">{formatEuro(p.baseCents)}</span>
               </div>

@@ -15,6 +15,7 @@ const nav = [
   { href: "/admin/voorraad", label: "Voorraad" },
   { href: "/admin/batches", label: "Batches" },
   { href: "/admin/pakket", label: "Pakket" },
+  { href: "/admin/kortingscodes", label: "Kortingscodes" },
   { href: "/admin/bestellen", label: "Bestellen" },
   { href: "/admin/inkoop", label: "Inkoop / bestellijst" },
   { href: "/admin/leveranciers", label: "Leveranciers" },

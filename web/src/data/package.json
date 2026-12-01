@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T09:57:31.861975Z",
+  "updatedAt": "2026-12-01T10:43:20.602Z",
   "updatedBy": "code",
   "package": {
     "name": "Noodpakket thuis",
@@ -13,62 +13,86 @@
       {
         "productId": "jerrycan-10l",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 800
       },
       {
         "productId": "kooktoestel-cartouche",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 1450
       },
       {
         "productId": "gascassettes-3",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 400
       },
       {
         "productId": "noodradio-slinger",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 950
       },
       {
         "productId": "powerbank-10000",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 950
       },
       {
         "productId": "batterijen-set",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 550
       },
       {
         "productId": "led-lantaarn",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 900
       },
       {
         "productId": "hoofdlamp-led",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 250
       },
       {
         "productId": "zaklamp-led",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 250
       },
       {
         "productId": "kaarsen-aansteker",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 250
+      },
+      {
+        "productId": "aanstekers",
+        "perPerson": 0,
+        "perHousehold": 1,
+        "removeCreditCents": 400
+      },
+      {
+        "productId": "lucifers",
+        "perPerson": 0,
+        "perHousehold": 1,
+        "removeCreditCents": 150
       },
       {
         "productId": "fleece-deken",
         "perPerson": 0,
-        "perHousehold": 2
+        "perHousehold": 2,
+        "removeCreditCents": 350
       },
       {
         "productId": "nooddeken",
         "perPerson": 0,
-        "perHousehold": 1
+        "perHousehold": 1,
+        "removeCreditCents": 650
       }
     ],
     "upsells": [

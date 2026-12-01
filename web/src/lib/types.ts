@@ -53,6 +53,11 @@ export interface PackageItem {
   perPerson: number;
   /** Vast aantal per huishouden, ongeacht het aantal personen. */
   perHousehold: number;
+  /**
+   * Hoeveel de pakketprijs (incl. btw) zakt als de klant dit onderdeel weglaat ("heb ik al").
+   * 0 of leeg = dit onderdeel kan niet worden weggelaten. In te stellen in admin → Pakket.
+   */
+  removeCreditCents?: Cents;
 }
 
 export interface Upsell {
@@ -84,7 +89,7 @@ export interface ExtraItem {
 /** Wat de frontend naar POST /api/checkout stuurt. Prijzen berekent de server zelf. */
 export interface CheckoutRequest {
   lines: Array<
-    | { type: "package"; persons: number; extraItems?: ExtraItem[] }
+    | { type: "package"; persons: number; extraItems?: ExtraItem[]; removedItems?: string[] }
     | { type: "subscription"; plan: "altijd-vers-maand" | "altijd-vers-jaar" }
   >;
   customer: {

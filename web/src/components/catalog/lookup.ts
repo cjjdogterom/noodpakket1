@@ -2,7 +2,7 @@ import { site } from "@/config/site";
 // Weergavehulpjes voor het ene noodpakket. Rekenen (inhoud en prijs) gebeurt altijd in
 // src/lib/package.ts; hier alleen opzoeken, groeperen en teksten maken.
 import { pkg, products, subscriptionPlans } from "@/data/catalog";
-import { packageItems, packagePriceCents } from "@/lib/package";
+import { packageItems, packagePriceCents, removablePackageItems } from "@/lib/package";
 import type { Cents, PackageItem, Product, Upsell } from "@/lib/types";
 import { categoryMeta } from "./categories";
 
@@ -53,8 +53,16 @@ export function groupByCategory<T extends { product: Product }>(items: T[]): Arr
 export const PACKAGE_PERSONS = 1;
 
 /** De prijs van het pakket (zonder extra's), uit de pakketgegevens. */
-export function packagePrice(): Cents {
-  return packagePriceCents(pkg, PACKAGE_PERSONS);
+export function packagePrice(removed: readonly string[] = []): Cents {
+  return packagePriceCents(pkg, PACKAGE_PERSONS, removed);
+}
+
+/** Onderdelen die de klant mag weglaten, met product en korting. */
+export function removableLines(): Array<{ product: Product; creditCents: Cents }> {
+  return removablePackageItems(pkg).flatMap((i) => {
+    const product = productMap.get(i.productId);
+    return product ? [{ product, creditCents: i.removeCreditCents ?? 0 }] : [];
+  });
 }
 
 export interface PackageLine {

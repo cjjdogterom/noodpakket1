@@ -39,6 +39,9 @@ export function PackageView() {
         <h2 id="inhoud-titel" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
           Wat zit erin
         </h2>
+        <p className="mt-3 max-w-[60ch] text-base text-muted">
+          Heb je iets hiervan al in huis? Haal het eruit in je winkelwagen, dan betaal je minder.
+        </p>
         <div className="mt-10">
           <ContentsList />
         </div>

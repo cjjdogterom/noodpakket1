@@ -9,6 +9,7 @@ import { CoWarning } from "@/components/safety/CoWarning";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass } from "@/components/ui/styles";
 import { priceCart } from "./pricing";
+import { RemoveItems } from "./RemoveItems";
 import { UpsellCards } from "./Upsells";
 
 const removeBtn =
@@ -68,6 +69,9 @@ export function CartView() {
                     </p>
                     <div className="flex shrink-0 items-center gap-1">
                       <span className="tabular text-base">
+                        {p.removed.length > 0 && p.fullCents ? (
+                          <span className="mr-1.5 text-sm text-muted line-through">{formatEuro(p.fullCents)}</span>
+                        ) : null}
                         {formatEuro(p.baseCents)}
                         {p.recurringLabel && <span className="text-muted"> {p.recurringLabel}</span>}
                       </span>
@@ -81,12 +85,15 @@ export function CartView() {
                   )}
                   {p.line.type === "package" && (
                     <p className="mt-1 text-sm text-muted">
-                      Voor stroom- en gasuitval, zonder eten en water.{" "}
+                      {p.removed.length > 0
+                        ? `Zonder: ${p.removed.map((r) => r.name).join(", ")}. `
+                        : "Voor stroom- en gasuitval, zonder eten en water. "}
                       <Link href={p.href ?? "/pakket"} className="font-medium text-pine underline underline-offset-4">
                         Bekijk de inhoud
                       </Link>
                     </p>
                   )}
+                  {p.line.type === "package" && <RemoveItems className="mt-4" />}
                 </div>
               </div>
 

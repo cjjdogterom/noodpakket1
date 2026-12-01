@@ -26,7 +26,14 @@ const packageSchema = z
     basePriceCents: z.number().int().min(100).max(1_000_000),
     perPersonPriceCents: z.number().int().min(0).max(1_000_000),
     items: z
-      .array(z.object({ productId, perPerson: z.number().int().min(0).max(100), perHousehold: z.number().int().min(0).max(100) }))
+      .array(
+        z.object({
+          productId,
+          perPerson: z.number().int().min(0).max(100),
+          perHousehold: z.number().int().min(0).max(100),
+          removeCreditCents: z.number().int().min(0).max(100_000).optional(),
+        }),
+      )
       .min(1)
       .max(60),
     upsells: z.array(z.object({ productId, pitch: z.string().trim().min(1).max(140) })).max(20),
@@ -35,7 +42,11 @@ const packageSchema = z
   .refine((p) => new Set(p.items.map((i) => i.productId)).size === p.items.length, "Dubbel product in het pakket")
   .refine((p) => p.items.every((i) => i.perPerson + i.perHousehold > 0), "Een product in het pakket heeft aantal 0")
   .refine((p) => new Set(p.upsells.map((u) => u.productId)).size === p.upsells.length, "Dubbel product bij de extra's")
-  .refine((p) => p.upsells.every((u) => u.productId !== "tas-noodpakket"), "De tas kan geen extra zijn");
+  .refine((p) => p.upsells.every((u) => u.productId !== "tas-noodpakket"), "De tas kan geen extra zijn")
+  .refine(
+    (p) => p.items.reduce((s, i) => s + (i.removeCreditCents ?? 0), 0) < p.basePriceCents,
+    "De kortingen bij weglaten zijn samen hoger dan de pakketprijs",
+  );
 
 async function assertAdmin() {
   const jar = await cookies();

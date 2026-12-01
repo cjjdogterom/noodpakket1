@@ -19,3 +19,5 @@
 ## Nog een illustratie (geen foto gevonden of geblokkeerd)
 waterzuivering-tabletten, nooddeken, brandblusdeken, slaapzak, noodtoilet-zakken, maaltijd-gevriesdroogd. Het grote beeld bovenaan (hero) is ook nog een illustratie.
 - zaklamp-led.webp: Action, artikel 3224747 (https://www.action.com/nl-nl/p/3224747/zaklamp/), 01-12-2026.
+- aanstekers.webp: Action, artikel 2516766 (https://www.action.com/nl-nl/p/2516766/), 01-12-2026.
+- lucifers.webp: Albert Heijn, De Zwaluw Lucifers 4-pack (https://www.ah.nl/producten/product/wi590369/de-zwaluw-lucifers-4-pack), 01-12-2026.

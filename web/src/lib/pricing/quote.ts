@@ -4,7 +4,7 @@
 // precies zoals de frontend ze uitrekent.
 import { nonAddableProductIds, PACKAGE_REF_ID, type Catalog, type ProductComponent } from "@/lib/catalog";
 import { allocate, vatFromGross } from "@/lib/money";
-import { packageItems, packagePriceCents } from "@/lib/package";
+import { packageItems, packagePriceCents, removablePackageItems } from "@/lib/package";
 import type { CheckoutRequest, ExtraItem, PackageDef, Product, VatRate } from "@/lib/types";
 
 /** Maximaal aantal verschillende extra producten per bestelling (na samenvoegen). */
@@ -28,6 +28,8 @@ export type PricingErrorCode =
   | "TOO_MANY_EXTRAS"
   | "INVALID_QUANTITY"
   | "MULTIPLE_SUBSCRIPTIONS"
+  | "ITEM_NOT_REMOVABLE"
+  | "PACKAGE_EMPTY"
   | "UNKNOWN_LINE_TYPE";
 
 export class PricingError extends Error {
@@ -66,6 +68,8 @@ export interface QuoteLine {
   vatCents: number;
   /** Voorraadcomponenten voor de hele regel (FEFO en fulfilment tellen deze over alle regels op). */
   components: ProductComponent[];
+  /** Alleen bij het pakket: onderdelen die de klant heeft weggelaten ("heb ik al"). */
+  excludedProductIds?: string[];
 }
 
 export interface Quote {
@@ -101,6 +105,23 @@ export interface ConfiguredPackage {
   weights: { 9: number; 21: number };
   /** Extra losse producten, samengevoegd per productId en gesorteerd. */
   extras: ConfiguredExtra[];
+  /** Weggelaten onderdelen ("heb ik al"), in de volgorde van het pakket. */
+  removed: string[];
+}
+
+/**
+ * Controleert de weggelaten onderdelen: elk moet in het pakket zitten en een korting hebben (weglaatbaar),
+ * en er moet minstens één onderdeel overblijven. Geeft ze terug in de volgorde van het pakket, zonder dubbelen.
+ */
+export function validateRemovedItems(pkg: PackageDef, removed: readonly string[] = []): string[] {
+  if (removed.length === 0) return [];
+  const removable = new Set(removablePackageItems(pkg).map((i) => i.productId));
+  const wanted = new Set(removed);
+  for (const id of wanted) {
+    if (!removable.has(id)) throw new PricingError("ITEM_NOT_REMOVABLE", `Dit onderdeel kun je niet uit het pakket halen: ${id}`);
+  }
+  if (wanted.size >= pkg.items.length) throw new PricingError("PACKAGE_EMPTY", "Er moet minstens één onderdeel in het pakket blijven.");
+  return pkg.items.map((i) => i.productId).filter((id) => wanted.has(id));
 }
 
 /** Voegt dubbele productIds samen (aantallen opgeteld) en sorteert op productId. */
@@ -143,12 +164,14 @@ export function configurePackage(
   persons: number,
   catalog: Catalog,
   extraItems: readonly ExtraItem[] = [],
+  removedItems: readonly string[] = [],
 ): ConfiguredPackage {
   assertPersons(pkg, persons);
+  const removed = validateRemovedItems(pkg, removedItems);
 
   const items: ProductComponent[] = [];
   const weights = { 9: 0, 21: 0 };
-  for (const item of packageItems(pkg, persons)) {
+  for (const item of packageItems(pkg, persons, removed)) {
     const product = catalog.products.get(item.productId);
     if (!product) {
       throw new PricingError("UNKNOWN_PRODUCT", `Het pakket verwijst naar een onbekend product: ${item.productId}`);
@@ -174,7 +197,7 @@ export function configurePackage(
     extras.push({ product, quantity: extra.quantity, totalCents: product.priceCents * extra.quantity });
   }
 
-  return { persons, priceCents: packagePriceCents(pkg, persons), items, weights, extras };
+  return { persons, priceCents: packagePriceCents(pkg, persons, removed), items, weights, extras, removed };
 }
 
 function splitByRate(totalCents: number, weights: { 9: number; 21: number }) {
@@ -193,14 +216,19 @@ export function buildQuote(request: Pick<CheckoutRequest, "lines">, catalog: Cat
   for (const line of request.lines) {
     if (line.type === "package") {
       if (persons !== null) throw new PricingError("MULTIPLE_PACKAGES", "Je kunt maar één noodpakket per bestelling afrekenen.");
-      const configured = configurePackage(pkg, line.persons, catalog, line.extraItems ?? []);
+      const configured = configurePackage(pkg, line.persons, catalog, line.extraItems ?? [], line.removedItems ?? []);
       persons = configured.persons;
 
       const { gross9, gross21 } = splitByRate(configured.priceCents, configured.weights);
       lines.push({
         lineType: "bundle",
         refId: PACKAGE_REF_ID,
-        name: packageLineName(pkg, configured.persons),
+        name:
+          configured.removed.length > 0
+            ? `${packageLineName(pkg, configured.persons)}, zonder ${configured.removed
+                .map((id) => catalog.products.get(id)?.name ?? id)
+                .join(", ")}`
+            : packageLineName(pkg, configured.persons),
         quantity: 1,
         unitPriceCents: configured.priceCents,
         totalCents: configured.priceCents,
@@ -208,6 +236,7 @@ export function buildQuote(request: Pick<CheckoutRequest, "lines">, catalog: Cat
         gross21Cents: gross21,
         vatCents: vatFromGross(gross9, 9) + vatFromGross(gross21, 21),
         components: configured.items,
+        excludedProductIds: configured.removed,
       });
       // Extra's als eigen regels direct na het pakket: eigen btw-tarief, eigen voorraadcomponent.
       for (const extra of configured.extras) {

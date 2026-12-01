@@ -1,4 +1,4 @@
-import { findPlan, findProduct, packagePrice, pkg, shortName } from "@/components/catalog/lookup";
+import { findPlan, findProduct, packagePrice, pkg, removableLines, shortName } from "@/components/catalog/lookup";
 import type { CartLine } from "@/hooks/useCart";
 import type { Cents } from "@/lib/types";
 
@@ -10,6 +10,12 @@ export interface PricedExtra {
   totalCents: Cents;
 }
 
+export interface PricedRemoved {
+  productId: string;
+  name: string;
+  creditCents: Cents;
+}
+
 export interface PricedLine {
   line: CartLine;
   title: string;
@@ -17,6 +23,10 @@ export interface PricedLine {
   /** Prijs van het pakket zelf, of van het abonnement per termijn. */
   baseCents: Cents;
   extras: PricedExtra[];
+  /** Weggelaten onderdelen ("heb ik al") met hun korting; alleen bij het pakket. */
+  removed: PricedRemoved[];
+  /** Pakketprijs vóór het weglaten van onderdelen. */
+  fullCents?: Cents;
   /** Totaal van deze regel (pakket + extra's); voor een abonnement de eerste termijn. */
   totalCents: Cents;
   recurringLabel?: string;
@@ -26,7 +36,12 @@ export interface PricedLine {
 /** Indicatie voor de klant. De server rekent bij het afrekenen zelf de echte prijs uit. */
 export function priceLine(line: CartLine): PricedLine | null {
   if (line.type === "package") {
-    const baseCents = packagePrice();
+    const baseCents = packagePrice(line.removedItems);
+    const credits = new Map(removableLines().map((r) => [r.product.id, r.creditCents]));
+    const removed = line.removedItems.flatMap((id) => {
+      const p = findProduct(id);
+      return p ? [{ productId: id, name: shortName(p), creditCents: credits.get(id) ?? 0 }] : [];
+    });
     const extras = line.extraItems.flatMap((e) => {
       const p = findProduct(e.productId);
       return p
@@ -38,6 +53,8 @@ export function priceLine(line: CartLine): PricedLine | null {
       title: pkg.name,
       baseCents,
       extras,
+      removed,
+      fullCents: packagePrice(),
       totalCents: baseCents + extras.reduce((s, e) => s + e.totalCents, 0),
       href: "/pakket",
     };
@@ -50,6 +67,7 @@ export function priceLine(line: CartLine): PricedLine | null {
     detail: "Wij houden de houdbaarheid bij en vervangen op tijd.",
     baseCents: plan.priceCents,
     extras: [],
+    removed: [],
     // De server rekent de eerste termijn mee in het totaal bij het afrekenen.
     totalCents: plan.priceCents,
     recurringLabel: plan.id === "altijd-vers-jaar" ? "per jaar" : "per maand",

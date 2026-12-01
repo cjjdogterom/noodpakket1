@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { PACKAGE_PERSONS, findPlan, findUpsell, pkg, type SubscriptionPlanId } from "@/components/catalog/lookup";
+import { cleanRemovedItems } from "@/lib/package";
 import type { CheckoutRequest, ExtraItem } from "@/lib/types";
 
 /**
@@ -18,7 +19,7 @@ import type { CheckoutRequest, ExtraItem } from "@/lib/types";
  * en eventueel het abonnement Altijd vers.
  */
 export type CartLine =
-  | { key: "package"; type: "package"; extraItems: ExtraItem[] }
+  | { key: "package"; type: "package"; extraItems: ExtraItem[]; removedItems: string[] }
   | { key: "subscription"; type: "subscription"; plan: SubscriptionPlanId };
 
 export type NewCartLine = { type: "package" } | { type: "subscription"; plan: SubscriptionPlanId };
@@ -34,6 +35,8 @@ interface CartContextValue {
   add: (line: NewCartLine) => void;
   /** Zet het aantal van een extra; 0 haalt het weg. */
   setExtra: (productId: string, quantity: number) => void;
+  /** Onderdeel uit het pakket halen ("heb ik al") of terugzetten. */
+  setRemoved: (productId: string, removed: boolean) => void;
   remove: (key: CartLine["key"]) => void;
   clear: () => void;
   /** De regels in het formaat van CheckoutRequest["lines"]. */
@@ -79,7 +82,12 @@ function sanitize(raw: unknown): CartLine[] {
     const line = r as Record<string, unknown>;
     // Oude winkelwagens hadden een aantal personen; dat negeren we: er is één pakket.
     if (line.type === "package" && !out.some((l) => l.type === "package")) {
-      out.push({ key: "package", type: "package", extraItems: cleanExtras(line.extraItems) });
+      out.push({
+        key: "package",
+        type: "package",
+        extraItems: cleanExtras(line.extraItems),
+        removedItems: cleanRemovedItems(pkg, line.removedItems),
+      });
     } else if (line.type === "subscription" && typeof line.plan === "string" && findPlan(line.plan)) {
       if (!out.some((l) => l.type === "subscription")) {
         // Altijd vers is van de site gehaald: oude abonnementsregels negeren.
@@ -134,7 +142,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return [...prev.filter((l) => l.type !== "subscription"), { key: "subscription", type: "subscription", plan: line.plan }];
       }
       if (prev.some((l) => l.type === "package")) return prev;
-      return [{ key: "package", type: "package", extraItems: [] }, ...prev];
+      return [{ key: "package", type: "package", extraItems: [], removedItems: [] }, ...prev];
     });
   }, []);
 
@@ -145,6 +153,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const others = l.extraItems.filter((e) => e.productId !== productId);
         const q = clampExtra(quantity);
         return { ...l, extraItems: cleanExtras(q > 0 ? [...others, { productId, quantity: q }] : others) };
+      }),
+    );
+  }, []);
+
+  const setRemoved = useCallback((productId: string, removed: boolean) => {
+    setLines((prev) =>
+      prev.map((l) => {
+        if (l.type !== "package") return l;
+        const others = l.removedItems.filter((id) => id !== productId);
+        return { ...l, removedItems: cleanRemovedItems(pkg, removed ? [...others, productId] : others) };
       }),
     );
   }, []);
@@ -162,6 +180,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           type: "package",
           persons: PACKAGE_PERSONS,
           ...(l.extraItems.length > 0 ? { extraItems: l.extraItems.map((e) => ({ ...e })) } : {}),
+          ...(l.removedItems.length > 0 ? { removedItems: [...l.removedItems] } : {}),
         };
       }
       return { type: "subscription", plan: l.plan };
@@ -182,8 +201,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<CartContextValue>(
-    () => ({ lines, packageLine, count, ready, add, setExtra, remove, clear, toCheckoutLines }),
-    [lines, packageLine, count, ready, add, setExtra, remove, clear, toCheckoutLines],
+    () => ({ lines, packageLine, count, ready, add, setExtra, setRemoved, remove, clear, toCheckoutLines }),
+    [lines, packageLine, count, ready, add, setExtra, setRemoved, remove, clear, toCheckoutLines],
   );
 
   return createElement(CartContext.Provider, { value }, children);

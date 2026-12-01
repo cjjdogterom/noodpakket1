@@ -88,8 +88,8 @@ export async function createCheckout(request: CheckoutRequest, deps: CheckoutDep
       gross9Cents: l.gross9Cents,
       gross21Cents: l.gross21Cents,
       vatCents: l.vatCents,
-      // Weglaten ("heb je al") bestaat niet meer bij het ene pakket; kolom blijft voor oude orders.
-      excludedProductIds: [],
+      // Onderdelen die de klant heeft weggelaten ("heb ik al"); staan ook in de pakbon niet meer.
+      excludedProductIds: l.excludedProductIds ?? [],
       components: l.components,
     })),
   });

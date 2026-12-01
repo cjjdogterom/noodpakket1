@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getCatalog } from "@/lib/catalog";
-import { isAddableProduct, MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, mergeExtraItems } from "@/lib/pricing/quote";
+import { isAddableProduct, MAX_EXTRA_ITEM_LINES, MAX_EXTRA_ITEM_QUANTITY, mergeExtraItems, validateRemovedItems } from "@/lib/pricing/quote";
 import type { CheckoutRequest } from "@/lib/types";
 
 const extraItem = z.object({
@@ -46,10 +46,25 @@ const persons = z
   .min(minPersons, { message: personsMessage })
   .max(maxPersons, { message: personsMessage });
 
+/** Onderdelen die de klant weglaat ("heb ik al"). Alleen weglaatbare onderdelen; er blijft er altijd één over. */
+const removedItems = z
+  .array(z.string().min(1).max(80))
+  .max(40)
+  .default([])
+  .transform((ids) => [...new Set(ids)])
+  .superRefine((ids, ctx) => {
+    try {
+      validateRemovedItems(getCatalog().pkg, ids);
+    } catch (err) {
+      ctx.addIssue({ code: "custom", message: err instanceof Error ? err.message : "Ongeldig onderdeel." });
+    }
+  });
+
 const packageLine = z.object({
   type: z.literal("package"),
   persons,
   extraItems,
+  removedItems,
 });
 
 const subscriptionLine = z.object({

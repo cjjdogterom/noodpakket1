@@ -19,6 +19,8 @@ interface Row {
   qty: number; // aantal in het standaardpakket
   upsell: boolean;
   pitch: string;
+  /** Korting (centen, incl. btw) als de klant dit onderdeel weglaat; 0 = niet weglaatbaar. */
+  credit: number;
 }
 
 const euro = (cents: number) => new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(cents / 100);
@@ -29,7 +31,7 @@ function normalize(p: PackageDef): string {
   const byId = <T extends { productId: string }>(a: T[]) => [...a].sort((x, y) => x.productId.localeCompare(y.productId));
   return JSON.stringify([
     p.name, p.subtitle, p.basePriceCents,
-    byId(p.items).map((i) => [i.productId, i.perHousehold + i.perPerson]),
+    byId(p.items).map((i) => [i.productId, i.perHousehold + i.perPerson, i.removeCreditCents ?? 0]),
     byId(p.upsells).map((u) => [u.productId, u.pitch]),
   ]);
 }
@@ -40,7 +42,10 @@ function toRows(pkg: PackageDef, products: EditorProduct[]): Record<string, Row>
       const item = pkg.items.find((i) => i.productId === p.id);
       const up = pkg.upsells.find((u) => u.productId === p.id);
       // Eén standaardpakket: aantal = per huishouden (+ eventueel oud "per persoon" voor 1 persoon)
-      return [p.id, { qty: item ? item.perHousehold + item.perPerson : 0, upsell: Boolean(up), pitch: up?.pitch ?? "" }];
+      return [
+        p.id,
+        { qty: item ? item.perHousehold + item.perPerson : 0, upsell: Boolean(up), pitch: up?.pitch ?? "", credit: item?.removeCreditCents ?? 0 },
+      ];
     }),
   );
 }
@@ -61,7 +66,14 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
     defaultPersons: 1,
     basePriceCents: meta.priceCents,
     perPersonPriceCents: 0,
-    items: products.filter((p) => rows[p.id].qty > 0).map((p) => ({ productId: p.id, perPerson: 0, perHousehold: rows[p.id].qty })),
+    items: products
+      .filter((p) => rows[p.id].qty > 0)
+      .map((p) => ({
+        productId: p.id,
+        perPerson: 0,
+        perHousehold: rows[p.id].qty,
+        ...(rows[p.id].credit > 0 ? { removeCreditCents: rows[p.id].credit } : {}),
+      })),
     upsells: products.filter((p) => rows[p.id].upsell).map((p) => ({ productId: p.id, pitch: rows[p.id].pitch.trim() || p.name })),
   };
   const dirty = normalize(draft) !== normalize(initial);
@@ -154,11 +166,12 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
       {/* Inhoud */}
       <h2 className="mb-1 mt-10 font-display text-xl font-bold">Inhoud en extra&apos;s</h2>
       <p className="mb-4 text-sm text-muted">
-        Vul per product in hoeveel er in het pakket zit (0 = niet). Vink <strong>Extra bij kassa</strong> aan om een product bij het afrekenen aan te
-        bieden, met een korte verkoopzin.
+        Vul per product in hoeveel er in het pakket zit (0 = niet). Bij <strong>Korting bij weglaten</strong> vul je in hoeveel het pakket goedkoper
+        wordt als een klant dit onderdeel al heeft en het in de winkelwagen weglaat (0 = kan niet worden weggelaten). Vink{" "}
+        <strong>Extra bij kassa</strong> aan om een product bij het afrekenen aan te bieden, met een korte verkoopzin.
       </p>
       <div className="overflow-x-auto rounded-xl border border-line bg-surface">
-        <table className="w-full min-w-[820px] text-sm">
+        <table className="w-full min-w-[940px] text-sm">
           <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
             <tr>
               <th className="sticky left-0 z-10 bg-paper px-3 py-2">Product</th>
@@ -166,6 +179,7 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
               <th className="px-2 py-2 text-right">Inkoop</th>
               <th className="px-2 py-2 text-right">Marge los</th>
               <th className="px-2 py-2 text-center">In pakket</th>
+              <th className="px-2 py-2 text-center">Korting bij weglaten</th>
               <th className="px-2 py-2">Extra bij kassa</th>
             </tr>
           </thead>
@@ -173,7 +187,7 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
             {groups.map((g) => (
               <Fragment key={g}>
                 <tr className="bg-sage/50">
-                  <th colSpan={6} className="sticky left-0 px-3 py-1.5 text-left font-mono text-xs uppercase tracking-wider text-pine">
+                  <th colSpan={7} className="sticky left-0 px-3 py-1.5 text-left font-mono text-xs uppercase tracking-wider text-pine">
                     {g}
                   </th>
                 </tr>
@@ -193,6 +207,24 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
                         <td className={`px-2 py-1.5 text-right font-mono text-xs ${m !== null && m < 20 ? "text-co" : "text-muted"}`}>{m === null ? "–" : `${m}%`}</td>
                         <td className="px-2 py-1 text-center">
                           <input type="number" min={0} max={100} aria-label={`${p.name} in pakket`} value={r.qty} onChange={(e) => setRow(p.id, { qty: int(e.target.value) })} className="w-16 rounded-md border border-line bg-white px-1.5 py-1 text-center font-mono" />
+                        </td>
+                        <td className="px-2 py-1 text-center">
+                          {r.qty > 0 ? (
+                            <span className="inline-flex items-center gap-1 font-mono text-xs text-muted">
+                              −€
+                              <input
+                                type="number"
+                                step="0.50"
+                                min={0}
+                                aria-label={`Korting als ${p.name} wordt weggelaten`}
+                                value={(r.credit / 100).toFixed(2)}
+                                onChange={(e) => setRow(p.id, { credit: Math.max(0, Math.round(Number(e.target.value) * 100) || 0) })}
+                                className="w-20 rounded-md border border-line bg-white px-1.5 py-1 text-right font-mono text-sm text-ink"
+                              />
+                            </span>
+                          ) : (
+                            <span className="text-xs text-muted">–</span>
+                          )}
                         </td>
                         <td className="px-2 py-1">
                           {p.id === "tas-noodpakket" || !p.priceCents ? (

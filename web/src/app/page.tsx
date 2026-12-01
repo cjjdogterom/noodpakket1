@@ -86,7 +86,9 @@ export default function HomePage() {
             Alles over het pakket <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <p className="mt-3 max-w-[60ch] text-base text-muted">Eten en water zitten er niet in: die heb je meestal al in huis.</p>
+        <p className="mt-3 max-w-[60ch] text-base text-muted">
+          Eten en water zitten er niet in. Heb je iets hiervan al in huis? Haal het eruit in je winkelwagen, dan betaal je minder.
+        </p>
         <div className="mt-12">
           <ContentsList />
         </div>
