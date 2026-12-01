@@ -20,6 +20,10 @@ export const faq: FaqItem[] = [
     a: `Alles om thuis te koken, licht te hebben, warm te blijven, nieuws te volgen en op te laden als stroom en gas wegvallen. Eén pakket voor je huishouden, ${formatEuro(packagePrice())} incl. btw.`,
   },
   {
+    q: "Wat kost verzenden?",
+    a: "Niets. We versturen gratis naar adressen in Nederland en België. Je betaalt alleen de prijs van het pakket.",
+  },
+  {
     q: "Zitten eten en water erin?",
     a: `Nee. Die koop je zelf${foodWaterExtra ? ", of je voegt ze toe bij de kassa" : ""}. Reken op 3 liter water per persoon per dag.`,
   },

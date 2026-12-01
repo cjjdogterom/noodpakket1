@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { formatEuro, packagePrice } from "@/components/catalog/lookup";
 
 /** De prijs van het ene pakket, voor het hele huishouden. */
-export function PriceTag({ className, note = "incl. btw, voor je hele huishouden" }: { className?: string; note?: string }) {
+export function PriceTag({ className, note = "incl. btw · gratis verzending" }: { className?: string; note?: string }) {
   const cents = packagePrice();
   return (
     <div className={clsx("leading-none", className)}>

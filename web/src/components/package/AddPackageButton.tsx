@@ -40,7 +40,7 @@ export function AddPackageButton({
     <div className={clsx("relative", block && "w-full", blockOnMobile && "w-full sm:w-auto", className)}>
       {inCart && !done ? (
         <Link href="/winkelwagen" className={btn}>
-          <Check className="size-4" aria-hidden="true" /> In je winkelwagen
+          Naar winkelwagen
           <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       ) : (

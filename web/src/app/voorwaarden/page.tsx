@@ -33,7 +33,7 @@ export default function VoorwaardenPage() {
 
       <h2>3. Aanbod en prijzen</h2>
       <ul>
-        <li>Alle prijzen zijn in euro&apos;s en inclusief btw. Eventuele verzendkosten zie je vóór het betalen in je winkelwagen.</li>
+        <li>Alle prijzen zijn in euro&apos;s en inclusief btw. Verzenden binnen Nederland en België is gratis.</li>
         <li>
           We beschrijven de producten zo nauwkeurig mogelijk. Afbeeldingen zijn een indicatie; merk, kleur of uitvoering kan iets
           afwijken als een product tijdelijk niet leverbaar is. We vervangen het dan door een gelijkwaardig of beter product.

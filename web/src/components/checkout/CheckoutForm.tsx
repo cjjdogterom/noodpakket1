@@ -277,12 +277,16 @@ export function CheckoutForm() {
             </li>
           ))}
         </ul>
-        <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
+        <div className="mt-4 flex items-baseline justify-between text-[15px]">
+          <span className="text-muted">Verzending</span>
+          <span className="font-medium text-pine">Gratis</span>
+        </div>
+        <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
           <span className="font-medium">Totaal</span>
           <span className="tabular text-[1.75rem] font-semibold tracking-[-0.03em]">{formatEuro(oneTimeCents)}</span>
         </div>
         <p className="mt-1 text-xs leading-relaxed text-muted">
-          Indicatie incl. btw. Het exacte bedrag, inclusief eventuele verzendkosten en korting, zie je op de betaalpagina.
+          Incl. btw en gratis verzending. Een eventuele korting zie je op de betaalpagina.
         </p>
 
         <UpsellCompact className="mt-5" />

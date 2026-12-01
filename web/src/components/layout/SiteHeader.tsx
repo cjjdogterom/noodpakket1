@@ -23,12 +23,12 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/75">
-      <div className={clsx(container, "flex h-16 items-center justify-between gap-6")}>
-        <Link href="/" className="rounded-md" aria-label="Naar de homepage">
+      <div className={clsx(container, "flex h-16 items-center justify-between gap-3 sm:gap-6")}>
+        <Link href="/" className="min-w-0 rounded-md" aria-label="Naar de homepage">
           <Logo />
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-6">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-6">
           <nav aria-label="Hoofdmenu" className="hidden md:block">
             <ul className="flex items-center gap-7">
               {mainNav.map((item) => (

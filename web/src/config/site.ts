@@ -12,6 +12,13 @@ export const site = {
   currency: "EUR",
   /** Link naar de admin onderin de site (zelfde site: /admin). */
   adminUrl: process.env.NEXT_PUBLIC_ADMIN_URL ?? "/admin",
+  /**
+   * Extra's (upsells) tonen op de site en bij de kassa. Staat tijdelijk uit; de extra's zelf blijven bewaard
+   * in het pakket (admin → Pakket). Zet op true om ze weer te laten zien.
+   */
+  showUpsells: false,
+  /** Gratis verzending in NL en BE (de verzendkosten staan op 0 in src/lib/pricing/quote.ts). */
+  freeShipping: true,
 } as const;
 
 /**

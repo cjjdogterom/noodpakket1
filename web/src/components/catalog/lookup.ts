@@ -1,3 +1,4 @@
+import { site } from "@/config/site";
 // Weergavehulpjes voor het ene noodpakket. Rekenen (inhoud en prijs) gebeurt altijd in
 // src/lib/package.ts; hier alleen opzoeken, groeperen en teksten maken.
 import { pkg, products, subscriptionPlans } from "@/data/catalog";
@@ -89,6 +90,8 @@ export interface UpsellOffer extends Upsell {
 
 /** De extra's die bij de kassa worden aangeboden, in de volgorde uit de admin. */
 export function upsellOffers(): UpsellOffer[] {
+  // Tijdelijk uitgezet via site.showUpsells; de extra's blijven in package.json staan.
+  if (!site.showUpsells) return [];
   return pkg.upsells.flatMap((u) => {
     const product = productMap.get(u.productId);
     return product && product.priceCents > 0 ? [{ ...u, product }] : [];

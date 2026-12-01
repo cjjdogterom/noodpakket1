@@ -125,14 +125,18 @@ export function CartView() {
                 <dd className="tabular">{formatEuro(extrasTotal)}</dd>
               </div>
             )}
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-muted">Verzending</dt>
+              <dd className="font-medium text-pine">Gratis</dd>
+            </div>
             <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
               <dt className="font-medium">Totaal</dt>
               <dd className="tabular text-[1.75rem] font-semibold tracking-[-0.03em]">{formatEuro(oneTimeCents)}</dd>
             </div>
           </dl>
           <p className="mt-2 text-xs leading-relaxed text-muted">
-            Incl. btw. {hasSubscription && "Inclusief de eerste termijn van je abonnement. "}Verzendkosten en eventuele korting
-            zie je bij het betalen.
+            Incl. btw. {hasSubscription && "Inclusief de eerste termijn van je abonnement. "}Eventuele korting zie je
+            bij het betalen.
           </p>
           {blocked && (
             <p className="mt-4 flex gap-2 rounded-xl bg-lamp-soft p-3 text-sm leading-relaxed">
