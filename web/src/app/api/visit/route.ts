@@ -27,9 +27,10 @@ export async function POST(request: Request) {
     const day = amsterdamDay();
     const ownHost = h.get("host") ?? "";
 
-    await getServiceSupabase()
+    const { error } = await getServiceSupabase()
       .from("page_views")
       .insert({ day, visitor_hash: visitorHash(secret, day, ip, ua), path, referrer_host: referrerHost(body?.referrer, ownHost) });
+    if (error) throw new Error(error.message);
   } catch (err) {
     console.error("[visit] tellen mislukt", err instanceof Error ? err.message : err);
   }
