@@ -5,6 +5,7 @@ import { CartProvider } from "@/hooks/useCart";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { getSiteMode } from "@/config/site-mode";
+import { VisitTracker } from "@/components/analytics/VisitTracker";
 import "./globals.css";
 
 const geist = Geist({
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {isAdminSite ? null : <SiteHeader />}
           <main id="inhoud" className="min-h-[70vh]">{children}</main>
           {isAdminSite ? null : <SiteFooter />}
+          {isAdminSite ? null : <VisitTracker />}
         </CartProvider>
       </body>
     </html>

@@ -56,10 +56,16 @@ export default function PrivacyPage() {
       </ul>
       <p>Sommige van deze partijen kunnen gegevens buiten de EU verwerken; dat gebeurt dan op basis van de wettelijke waarborgen (zoals standaardcontractbepalingen).</p>
 
-      <h2>Cookies</h2>
+      <h2>Cookies en bezoekers tellen</h2>
       <p>
         We gebruiken geen reclame- of volgcookies. Je winkelwagen wordt alleen in je eigen browser bewaard. Daarvoor is geen
         toestemming nodig.
+      </p>
+      <p>
+        We tellen hoeveel mensen de site bezoeken en welke pagina&apos;s ze bekijken, zonder cookies. Daarvoor maken we per dag een
+        anonieme code van je IP-adres en browser, versleuteld met een geheime sleutel. Die code verandert elke dag en is niet terug
+        te rekenen naar jou; je IP-adres slaan we niet op. We bewaren alleen de dag, de pagina, de anonieme code en de website
+        waarvan je kwam (bijvoorbeeld google.com), maximaal 13 maanden. We delen dit met niemand.
       </p>
 
       <h2>Jouw rechten</h2>
