@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
-import { Lock, LoaderCircle, TriangleAlert } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Check, Lock, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { site } from "@/config/site";
 import { formatEuro } from "@/components/catalog/lookup";
 import { priceCart } from "@/components/cart/pricing";
@@ -11,6 +11,7 @@ import { AddressSearch, type PickedAddress } from "@/components/checkout/Address
 import { PackageImage, ProductImage } from "@/components/product/ProductImage";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass, inputClass } from "@/components/ui/styles";
+import type { DiscountCheckResponse } from "@/app/api/discount/route";
 import type { CheckoutRequest, CheckoutResponse } from "@/lib/types";
 
 type Customer = CheckoutRequest["customer"];
@@ -61,8 +62,54 @@ export function CheckoutForm() {
   const { lines, ready, packageLine, toCheckoutLines } = useCart();
   const [customer, setCustomer] = useState<Customer>(emptyCustomer);
   const [discountCode, setDiscountCode] = useState("");
+  const [applied, setApplied] = useState<DiscountCheckResponse | null>(null);
+  const [discountError, setDiscountError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+
+  /** Laat de server de code controleren en de korting voor deze winkelwagen uitrekenen. */
+  const applyDiscount = useCallback(
+    async (code: string) => {
+      const trimmed = code.trim();
+      if (!trimmed) {
+        setDiscountError("Vul eerst een kortingscode in.");
+        return;
+      }
+      setChecking(true);
+      setDiscountError(null);
+      try {
+        const res = await fetch("/api/discount", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: trimmed, lines: toCheckoutLines() }),
+        });
+        const data = (await res.json().catch(() => null)) as (DiscountCheckResponse & { error?: string }) | null;
+        if (!res.ok || !data || typeof data.discountCents !== "number") {
+          setApplied(null);
+          setDiscountError(data?.error ?? "Deze kortingscode kon niet worden gecontroleerd.");
+          return;
+        }
+        setApplied(data);
+        setDiscountCode(data.code);
+      } catch {
+        setApplied(null);
+        setDiscountError("Geen verbinding. Probeer het opnieuw.");
+      } finally {
+        setChecking(false);
+      }
+    },
+    [toCheckoutLines],
+  );
+
+  // Verandert de winkelwagen (bijv. iets weggelaten), dan de korting opnieuw laten uitrekenen.
+  const cartKey = JSON.stringify(lines);
+  const lastCartKey = useRef(cartKey);
+  useEffect(() => {
+    if (lastCartKey.current === cartKey) return;
+    lastCartKey.current = cartKey;
+    if (applied) void applyDiscount(applied.code);
+  }, [cartKey, applied, applyDiscount]);
 
   if (!ready) return <div className="mt-10 h-96 animate-pulse rounded-[20px] bg-tile" aria-label="Laden" />;
 
@@ -109,7 +156,7 @@ export function CheckoutForm() {
     const body: CheckoutRequest = {
       lines: toCheckoutLines(),
       customer: { ...customer, phone: customer.phone?.trim() || undefined },
-      discountCode: discountCode.trim() || undefined,
+      discountCode: applied?.code ?? (discountCode.trim() || undefined),
     };
 
     setSubmitting(true);
@@ -231,14 +278,62 @@ export function CheckoutForm() {
           <label htmlFor="f-discount" className="block text-[15px] font-medium">
             Kortingscode <span className="font-normal text-muted">(optioneel)</span>
           </label>
-          <input
-            id="f-discount"
-            value={discountCode}
-            onChange={(e) => setDiscountCode(e.target.value)}
-            autoComplete="off"
-            className={`${inputClass} mt-1.5 max-w-xs uppercase`}
-          />
-          <p className="mt-1 text-sm text-muted">De korting wordt verwerkt in het bedrag op de betaalpagina.</p>
+          {applied ? (
+            <div className="mt-1.5 flex max-w-md flex-wrap items-center gap-3 rounded-[14px] bg-sage px-4 py-3" role="status">
+              <Check className="size-5 shrink-0 text-pine" aria-hidden="true" />
+              <span className="min-w-0 flex-1 text-[15px]">
+                <strong className="font-semibold">{applied.code}</strong> toegepast: {applied.label} korting,{" "}
+                <span className="tabular font-semibold text-pine">− {formatEuro(applied.discountCents)}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setApplied(null);
+                  setDiscountCode("");
+                }}
+                className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-ink/70 hover:bg-surface"
+              >
+                <X className="size-4" aria-hidden="true" /> Verwijderen
+              </button>
+            </div>
+          ) : (
+            <div className="mt-1.5 flex max-w-md gap-2">
+              <input
+                id="f-discount"
+                value={discountCode}
+                onChange={(e) => {
+                  setDiscountCode(e.target.value);
+                  if (discountError) setDiscountError(null);
+                }}
+                onKeyDown={(e) => {
+                  // Enter in dit veld past de code toe in plaats van de hele bestelling te versturen.
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void applyDiscount(discountCode);
+                  }
+                }}
+                autoComplete="off"
+                autoCapitalize="characters"
+                aria-invalid={discountError ? true : undefined}
+                aria-describedby={discountError ? "e-discount" : undefined}
+                className={`${inputClass} min-w-0 flex-1 uppercase`}
+              />
+              <button
+                type="button"
+                onClick={() => void applyDiscount(discountCode)}
+                disabled={checking}
+                className={buttonClass("secondary", "h-12 shrink-0 px-5")}
+              >
+                {checking ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
+                Toepassen
+              </button>
+            </div>
+          )}
+          {discountError && (
+            <p id="e-discount" role="alert" className="mt-1.5 text-sm text-co">
+              {discountError}
+            </p>
+          )}
         </div>
       </div>
 
@@ -284,13 +379,20 @@ export function CheckoutForm() {
           <span className="text-muted">Verzending</span>
           <span className="font-medium text-pine">Gratis</span>
         </div>
+        {applied && (
+          <div className="mt-3 flex items-baseline justify-between text-[15px]">
+            <span className="text-muted">Korting ({applied.code})</span>
+            <span className="tabular font-medium text-pine">− {formatEuro(applied.discountCents)}</span>
+          </div>
+        )}
         <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">
           <span className="font-medium">Totaal</span>
-          <span className="tabular text-[1.75rem] font-semibold tracking-[-0.03em]">{formatEuro(oneTimeCents)}</span>
+          <span className="tabular text-[1.75rem] font-semibold tracking-[-0.03em]">
+            {applied && <span className="mr-2 align-middle text-base font-normal text-muted line-through">{formatEuro(oneTimeCents)}</span>}
+            {formatEuro(applied ? applied.totalCents : oneTimeCents)}
+          </span>
         </div>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          Incl. btw en gratis verzending. Een eventuele korting zie je op de betaalpagina.
-        </p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">Incl. btw en gratis verzending.</p>
 
         <UpsellCompact className="mt-5" />
 

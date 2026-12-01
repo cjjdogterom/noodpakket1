@@ -72,11 +72,14 @@ const subscriptionLine = z.object({
   plan: z.enum(["altijd-vers-maand", "altijd-vers-jaar"]),
 });
 
+/** De bestelregels (pakket, extra's, weggelaten onderdelen, abonnement). Ook gebruikt door /api/discount. */
+export const checkoutLinesSchema = z.array(z.discriminatedUnion("type", [packageLine, subscriptionLine])).min(1).max(10);
+
 const trimmed = (max: number) => z.string().trim().min(1).max(max);
 
 export const checkoutRequestSchema = z
   .object({
-    lines: z.array(z.discriminatedUnion("type", [packageLine, subscriptionLine])).min(1).max(10),
+    lines: checkoutLinesSchema,
     customer: z.object({
       email: z.string().trim().toLowerCase().pipe(z.email()),
       firstName: trimmed(80),
