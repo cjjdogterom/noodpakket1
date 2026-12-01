@@ -18,6 +18,7 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
   const [state, setState] = useState<State>(() =>
     orderId ? { kind: "loading" } : { kind: "error", message: "We weten niet om welke bestelling het gaat." },
   );
+  const [orderNumber, setOrderNumber] = useState<number | null>(null);
   const polls = useRef(0);
   const cleared = useRef(false);
 
@@ -35,8 +36,9 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
           return;
         }
         if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { status?: Status };
+        const data = (await res.json()) as { status?: Status; orderNumber?: number };
         if (cancelled) return;
+        if (typeof data.orderNumber === "number") setOrderNumber(data.orderNumber);
         const status = data.status ?? "open";
         setState({ kind: "status", status });
         if (status === "open" && polls.current < MAX_POLLS) timer = setTimeout(poll, POLL_MS);
@@ -83,7 +85,7 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
           <a href={`mailto:${site.email}`} className="font-medium text-pine underline">
             {site.email}
           </a>
-          {orderId ? ` en noem je bestelnummer ${orderId}.` : "."}
+          {orderId ? ` en noem je bestelnummer ${orderNumber ? `#${orderNumber}` : orderId}.` : "."}
         </p>
       </Panel>
     );
@@ -94,11 +96,11 @@ export function OrderStatus({ orderId }: { orderId: string | null }) {
       <Panel icon={<CircleCheck className="size-7 text-pine" aria-hidden="true" />} title="Bedankt, je betaling is gelukt">
         <p>
           Je ontvangt een bevestiging per e-mail. We pakken je bestelling zo snel mogelijk in. Bestelnummer:{" "}
-          <span className="tabular">{orderId}</span>.
+          <span className="tabular font-semibold">{orderNumber ? `#${orderNumber}` : orderId}</span>.
         </p>
         <p className="mt-3">
-          Tip: zet een herinnering in je agenda om je noodvoorraad over 6 maanden na te lopen, en vul het water aan met
-          kraanwater in schone flessen.
+          Tip: zet een herinnering in je agenda om je pakket over 6 maanden na te lopen: zijn de batterijen nog vol en de
+          powerbank opgeladen?
         </p>
         <Link href="/" className={buttonClass("primary", "mt-6")}>
           Terug naar de homepage

@@ -115,6 +115,8 @@ export type OrderPaymentStatus = "open" | "paid" | "failed" | "expired" | "cance
 
 export interface OrderStatusResponse {
   status: OrderPaymentStatus;
+  /** Kort bestelnummer (bijv. 10001), geen persoonsgegevens. */
+  orderNumber?: number;
 }
 
 /** Body voor POST /api/b2b-lead. `website` is een honeypot: onzichtbaar veld, altijd leeg laten. */

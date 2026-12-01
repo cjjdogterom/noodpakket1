@@ -32,7 +32,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       }
     }
 
-    const body: OrderStatusResponse = { status: order.paymentStatus };
+    const body: OrderStatusResponse = { status: order.paymentStatus, orderNumber: order.orderNumber };
     return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     return errorResponse(err, "order-status");
