@@ -35,4 +35,4 @@
 | **b2b-sales** | Maakt lijsten van mogelijke zakelijke klanten (werkgevers, VvE's, scholen, gemeenten), offertesjablonen en conceptmails. Jij verstuurt de mails zelf. | Zakelijke bestellingen zijn groot per klant. |
 | **qa-tester** | Test de hele bestelroute van begin tot eind: configurator, testbetaling bij Mollie, het betaalbericht (webhook) en de mail. Op computer en op mobiel. | Vangt fouten op voordat je live gaat. |
 | **financieel-analist** | Rekent de marge per pakket uit, het break-evenpunt, de kasstroom (wanneer geld binnenkomt en uitgaat) en de inkoopplanning. | Je weet of het rendabel is voordat je inkoopt. |
-| **productfotografie / visuals** | Maakt productafbeeldingen (mockups), flat-lay-beelden en iconen per artikel. | Een professionele uitstraling zonder fotograaf. |
+| **productfotografie** | Maakt productafbeeldingen (mockups), flat-lay-beelden en iconen per artikel. | Een professionele uitstraling zonder fotograaf. |
