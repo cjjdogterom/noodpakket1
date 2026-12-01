@@ -1,43 +1,90 @@
 import { pkg, products } from "@/data/catalog";
-import { sourcing, sourcingStatus, sourcingUpdatedAt, suppliers } from "@/data/admin/sourcing";
-import { categoryMeta } from "@/components/catalog/categories";
-import { OrderOverview, type OverviewProduct } from "@/components/admin/OrderOverview";
+import { sourcing, sourcingUpdatedAt, suppliers } from "@/data/admin/sourcing";
+import { ShoppingList, type OpenOrders, type ShoppingRow } from "@/components/admin/ShoppingList";
+import { isConfigured } from "@/lib/env";
+import { getServiceSupabase } from "@/lib/supabase/server";
 import { PageTitle, TextLink } from "../_components/ui";
 
 export const metadata = { title: "Bestellen" };
+export const dynamic = "force-dynamic";
 
-export default function AdminBestellen() {
-  const list: OverviewProduct[] = products
-    .filter((p) => pkg.items.some((i) => i.productId === p.id) || pkg.upsells.some((u) => u.productId === p.id) || p.priceCents > 0)
-    .map((p) => {
-      const item = pkg.items.find((i) => i.productId === p.id);
-      const tags: Array<{ name: string; quantity: number }> = [];
-      if (item?.perPerson) tags.push({ name: "per persoon", quantity: item.perPerson });
-      if (item?.perHousehold) tags.push({ name: "per huishouden", quantity: item.perHousehold });
-      if (pkg.upsells.some((u) => u.productId === p.id)) tags.push({ name: "extra bij kassa", quantity: 1 });
-      return {
-        id: p.id,
-        name: p.name,
-        category: categoryMeta[p.category].label,
-        categoryOrder: categoryMeta[p.category].order,
-        inBundles: tags,
-      };
-    })
-    .sort((a, b) => a.categoryOrder - b.categoryOrder);
+/** Wat er nog ingepakt moet worden: betaalde orders die nog niet ingepakt of verzonden zijn. */
+async function loadOpenOrders(): Promise<OpenOrders> {
+  if (!isConfigured("supabase")) return { count: 0, units: {}, available: false };
+  try {
+    const { data, error } = await getServiceSupabase()
+      .from("orders")
+      .select("id, order_items(components)")
+      .eq("payment_status", "paid")
+      .in("fulfilment_status", ["unfulfilled", "sent"]);
+    if (error) throw error;
+    const rows = (data ?? []) as Array<{ order_items: Array<{ components: Array<{ productId: string; quantity: number }> | null }> }>;
+    const units: Record<string, number> = {};
+    for (const o of rows) {
+      for (const item of o.order_items ?? []) {
+        for (const c of item.components ?? []) units[c.productId] = (units[c.productId] ?? 0) + c.quantity;
+      }
+    }
+    return { count: rows.length, units, available: true };
+  } catch (err) {
+    console.error("[admin/bestellen] openstaande orders lezen mislukt", err);
+    return { count: 0, units: {}, available: false };
+  }
+}
+
+export default async function AdminBestellen() {
+  const productMap = new Map(products.map((p) => [p.id, p]));
+  const supplierMap = new Map(suppliers.map((s) => [s.id, s]));
+
+  // Alleen de onderdelen van het pakket zoals het nu in admin → Pakket staat.
+  const rows: ShoppingRow[] = [];
+  const missing: string[] = [];
+  for (const item of pkg.items) {
+    const product = productMap.get(item.productId);
+    const qty = item.perHousehold + item.perPerson;
+    const chosen = sourcing.filter((s) => s.productId === item.productId && s.chosen);
+    if (!chosen.length) {
+      missing.push(product?.name ?? item.productId);
+      continue;
+    }
+    for (const s of chosen) {
+      const supplier = supplierMap.get(s.supplierId);
+      rows.push({
+        productId: item.productId,
+        productName: product?.name ?? item.productId,
+        component: s.component,
+        perPackage: s.perProduct * qty,
+        perProduct: s.perProduct,
+        supplierId: s.supplierId,
+        supplierName: supplier?.name ?? s.supplierId,
+        supplierUrl: supplier?.url ?? s.url,
+        article: s.article,
+        url: s.url,
+        packSize: s.packSize,
+        packPriceCents: s.packPriceCents,
+        moq: s.moq,
+        leadTimeWorkdays: s.leadTimeWorkdays ?? null,
+        confidence: s.confidence,
+        note: s.note ?? null,
+      });
+    }
+  }
+
+  const openOrders = await loadOpenOrders();
 
   return (
     <>
       <PageTitle
         sub={
           <>
-            Alle producten op een rij, met de gekozen leverancier en een knop naar de pagina waar je bestelt. Stand van {sourcingUpdatedAt}. {sourcingStatus}{" "}
-            Hoeveel je nodig hebt voor een aantal pakketten, reken je uit op <TextLink href="/admin/inkoop">Inkoop / bestellijst</TextLink>.
+            Alleen wat er in het pakket zit, per winkel. Verander je het pakket in <TextLink href="/admin/pakket">Pakket</TextLink>, dan verandert
+            deze lijst mee. Bedragen excl. btw, inkoopgegevens van {sourcingUpdatedAt}.
           </>
         }
       >
         Bestellen
       </PageTitle>
-      <OrderOverview products={list} sourcing={sourcing} suppliers={suppliers} />
+      <ShoppingList rows={rows} missing={missing} openOrders={openOrders} />
     </>
   );
 }
