@@ -8,7 +8,7 @@ import { container } from "@/components/ui/styles";
 export const metadata: Metadata = {
   title: "Zakelijk: noodpakketten voor werkgevers, VvE's en scholen",
   description:
-    "Noodpakketten voor je personeel, bewoners of leerlingen. Volgens het 72-uursadvies, op maat samengesteld en eventueel met je eigen logo.",
+    "Noodpakketten voor je personeel, bewoners of leerlingen, voor als stroom en gas uitvallen. Op maat samengesteld en eventueel met je eigen logo.",
 };
 
 const audiences = [

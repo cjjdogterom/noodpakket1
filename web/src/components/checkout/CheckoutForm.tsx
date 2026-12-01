@@ -102,6 +102,15 @@ export function CheckoutForm() {
     [toCheckoutLines],
   );
 
+  // Terug van de betaalpagina (browser-cache): de knop weer bruikbaar maken.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setSubmitting(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
   // Verandert de winkelwagen (bijv. iets weggelaten), dan de korting opnieuw laten uitrekenen.
   const cartKey = JSON.stringify(lines);
   const lastCartKey = useRef(cartKey);
@@ -141,6 +150,8 @@ export function CheckoutForm() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    // Nooit twee keer versturen: een tweede klik zou een tweede bestelling en betaling maken.
+    if (submitting) return;
     if (!packageLine) {
       setErrors({ form: "Het abonnement Altijd vers hoort bij het noodpakket. Voeg eerst het pakket toe in je winkelwagen." });
       return;
@@ -160,6 +171,7 @@ export function CheckoutForm() {
     };
 
     setSubmitting(true);
+    let redirecting = false;
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -191,11 +203,13 @@ export function CheckoutForm() {
         setErrors({ form: "We kregen geen betaallink terug. Probeer het over een paar minuten opnieuw." });
         return;
       }
+      // Knop blijft uit tot de betaalpagina laadt.
+      redirecting = true;
       window.location.href = checkoutUrl;
     } catch {
       setErrors({ form: "Geen verbinding met de server. Controleer je internetverbinding en probeer het opnieuw." });
     } finally {
-      setSubmitting(false);
+      if (!redirecting) setSubmitting(false);
     }
   }
 
@@ -409,7 +423,7 @@ export function CheckoutForm() {
           ) : (
             <Lock className="size-4" aria-hidden="true" />
           )}
-          {submitting ? "Even geduld…" : "Doorgaan naar betalen"}
+          {submitting ? "Even geduld…" : "Bestellen met betalingsverplichting"}
         </button>
         <p className="mt-3 text-xs leading-relaxed text-muted">
           Je betaalt via een beveiligde betaalpagina (iDEAL, Bancontact en meer). Door te bestellen ga je akkoord met de{" "}

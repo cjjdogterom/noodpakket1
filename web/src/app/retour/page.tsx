@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { company } from "@/config/site";
 import { CompanyDetails, Fill } from "@/components/legal/CompanyDetails";
@@ -9,12 +10,18 @@ export default function RetourPage() {
   return (
     <LegalPage title="Retourneren" updated="30 november 2026">
       <p>Toch niet nodig? Je hebt 14 dagen bedenktijd na ontvangst, zonder dat je een reden hoeft te geven.</p>
+      <p>
+        <Link href="/ontbinden" className="font-semibold">
+          Overeenkomst hier ontbinden →
+        </Link>
+      </p>
 
       <h2>Zo werkt het</h2>
       <ul>
         <li>
-          Meld je retour binnen 14 dagen na ontvangst per e-mail aan <a href={`mailto:${company.email}`}>{company.email}</a>, met
-          je bestelnummer. Je mag hiervoor ook het modelformulier hieronder gebruiken.
+          Meld je retour binnen 14 dagen na ontvangst via <Link href="/ontbinden">Overeenkomst ontbinden</Link>, of per e-mail aan{" "}
+          <a href={`mailto:${company.email}`}>{company.email}</a> met je bestelnummer. Je mag hiervoor ook het modelformulier hieronder
+          gebruiken.
         </li>
         <li>Stuur de producten binnen 14 dagen na je melding terug, ongebruikt en zo veel mogelijk in de originele verpakking.</li>
         <li>De kosten van het terugsturen zijn voor jou.</li>
@@ -36,8 +43,10 @@ export default function RetourPage() {
 
       <h2>Uitzonderingen</h2>
       <ul>
-        <li>Drinkwater en levensmiddelen waarvan de verzegeling na levering is verbroken, nemen we om hygiënische redenen niet terug.</li>
-        <li>Geopende EHBO-materialen en hygiëneproducten kunnen we om dezelfde reden niet terugnemen.</li>
+        <li>
+          Butaan-gascassettes, aanstekers en lucifers zijn gevaarlijke stoffen. Die mag je niet zomaar met de post terugsturen: mail ons
+          eerst, dan spreken we samen af hoe ze terugkomen.
+        </li>
         <li>
           Heb je een product meer gebruikt dan nodig was om het te bekijken, dan kunnen we een vergoeding voor de waardevermindering
           inhouden.

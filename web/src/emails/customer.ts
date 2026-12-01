@@ -1,5 +1,16 @@
 // E-mails aan klanten.
-import { site } from "@/config/site";
+import { company, site } from "@/config/site";
+
+/** Bedrijfsgegevens onder klantmails, zodra ze in site.ts zijn ingevuld. */
+function companyLine(): string | null {
+  const parts = [
+    company.legalName,
+    [company.street, `${company.postalCode} ${company.city}`.trim()].filter(Boolean).join(", "),
+    company.kvk ? `KvK ${company.kvk}` : "",
+    company.vat ? `btw ${company.vat}` : "",
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : null;
+}
 import { formatEuro } from "@/lib/money";
 import type { OrderRecord } from "@/lib/orders/store";
 import { button, escapeHtml, layout, p, type RenderedEmail } from "./layout";
@@ -48,7 +59,11 @@ export function orderConfirmationEmail(order: OrderRecord): RenderedEmail {
         ? p("Je abonnement Altijd vers is actief. Wij houden de houdbaarheid van je pakket bij en sturen op tijd vervangende producten.")
         : "",
       p("Je ontvangt een e-mail met de track-and-trace-code zodra je pakket onderweg is."),
+      p(
+        `Bedenktijd: je mag de bestelling tot 14 dagen na ontvangst zonder reden ontbinden. Dat doe je op ${site.url.replace(/\/$/, "")}/ontbinden (daar staat ook het modelformulier) of door ons te mailen. Lees ook onze voorwaarden: ${site.url.replace(/\/$/, "")}/voorwaarden.`,
+      ),
       p(`Vragen? Beantwoord deze mail of mail naar ${site.email}.`),
+      companyLine() ? p(companyLine()!) : "",
     ].join(""),
   );
   const text = [
@@ -56,7 +71,9 @@ export function orderConfirmationEmail(order: OrderRecord): RenderedEmail {
     `We hebben je betaling ontvangen. Bestelling #${order.orderNumber} gaat naar ${address}.`,
     itemsText(order),
     hasSubscription ? "Je abonnement Altijd vers is actief." : "",
+    `Bedenktijd: 14 dagen na ontvangst. Ontbinden: ${site.url.replace(/\/$/, "")}/ontbinden`,
     `Vragen? Mail naar ${site.email}.`,
+    companyLine() ?? "",
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -151,5 +168,28 @@ ${p("Je kunt gewoon verder chatten op de site, of deze mail beantwoorden.")}
 ${button(site.url, `Naar ${site.name}`)}`,
   );
   const text = `Hoi${name ? ` ${name}` : ""},\n\nJe stelde een vraag via de chat. Ons antwoord:\n\n${reply}\n\n${site.url}`;
+  return { subject, html, text };
+}
+
+/**
+ * Ontvangstbevestiging van een ontbinding (herroeping) via de functie "Overeenkomst ontbinden".
+ * De wet (art. 6:230oa BW) vraagt een bevestiging op een duurzame drager, met datum en tijd.
+ */
+export function withdrawalConfirmationEmail(w: {
+  name: string;
+  orderNumber: number;
+  scope: string;
+  receivedAt: string;
+}): RenderedEmail {
+  const subject = `Ontvangen: je ontbinding van bestelling #${w.orderNumber}`;
+  const when = new Intl.DateTimeFormat("nl-NL", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Amsterdam" }).format(new Date(w.receivedAt));
+  const html = layout(
+    subject,
+    `${p(`Hoi ${w.name},`)}${p(`We hebben op ${when} je verzoek ontvangen om de overeenkomst voor bestelling #${w.orderNumber} te ontbinden (${w.scope}).`)}
+${p("Stuur de producten binnen 14 dagen terug. Hoe dat werkt en naar welk adres, lees je op onze retourpagina. We betalen je binnen 14 dagen na vandaag terug via dezelfde betaalmethode; we mogen wachten tot we de producten hebben ontvangen.")}
+${button(`${site.url.replace(/\/$/, "")}/retour`, "Naar de retourpagina")}
+${p(`Vragen? Mail ons op ${site.email}.`)}`,
+  );
+  const text = `Hoi ${w.name},\n\nWe hebben op ${when} je verzoek ontvangen om de overeenkomst voor bestelling #${w.orderNumber} te ontbinden (${w.scope}).\n\nStuur de producten binnen 14 dagen terug; zie ${site.url}/retour. We betalen binnen 14 dagen terug.\n\nVragen? ${site.email}`;
   return { subject, html, text };
 }

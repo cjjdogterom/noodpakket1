@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description:
-    "Het noodpakket bij stroom- en gasuitval: koken, licht, warmte, radio en opladen in één pakket met één prijs. Eten en water koop je zelf of voeg je toe bij de kassa.",
+    "Het noodpakket bij stroom- en gasuitval: koken, licht, warmte, radio en opladen in één doos. Gratis verzending in NL en BE.",
   openGraph: {
     type: "website",
     locale: "nl_NL",

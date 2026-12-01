@@ -1,4 +1,5 @@
 import "server-only";
+import { company } from "@/config/site";
 
 /** Een bedrijf in het getroffen gebied, met een openbaar zakelijk e-mailadres (zie prospects.json). */
 export interface Prospect {
@@ -37,7 +38,10 @@ export function outreachEmail(p: Pick<Prospect, "name">): { subject: string; bod
     "",
     "Met vriendelijke groet,",
     "[jouw naam]",
-    "zonderstroomengas.nl",
+    company.legalName || "[bedrijfsnaam zoals bij de KvK]",
+    [company.street, `${company.postalCode} ${company.city}`.trim()].filter(Boolean).join(", ") || "[adres]",
+    company.kvk ? `KvK ${company.kvk}` : "[KvK-nummer]",
+    "https://zonderstroomengas.nl",
     "",
     "Wilt u geen e-mail meer van ons ontvangen? Antwoord dan met 'afmelden', dan mailen we u niet meer.",
   ].join("\n");

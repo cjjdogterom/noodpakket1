@@ -122,3 +122,34 @@ ${button(adminUrl, "Antwoorden in de admin")}`,
   const text = `${who} stuurde een chatbericht:\n\n${chat.message}\n\n${chat.email ? `E-mail: ${chat.email}\n` : ""}Antwoorden: ${adminUrl}`;
   return { subject, html, text };
 }
+
+/** Melding aan de eigenaar: een klant heeft via de site de overeenkomst ontbonden. */
+export function withdrawalOwnerEmail(w: {
+  orderId: string;
+  orderNumber: number;
+  name: string;
+  email: string;
+  scope: string;
+  note: string | null;
+  receivedAt: string;
+}): RenderedEmail {
+  const subject = `[Actie nodig] Ontbinding bestelling #${w.orderNumber}`;
+  const adminUrl = `${site.url.replace(/\/$/, "")}/admin/orders/${w.orderId}`;
+  const lines: Array<[string, string]> = [
+    ["Bestelling", `#${w.orderNumber}`],
+    ["Klant", `${w.name} (${w.email})`],
+    ["Wat", w.scope],
+    ["Ontvangen", w.receivedAt],
+    ["Toelichting", w.note ?? "-"],
+  ];
+  const html = layout(
+    subject,
+    `${p("Een klant heeft via de site de overeenkomst ontbonden. De klant heeft automatisch een ontvangstbevestiging gekregen. Betaal binnen 14 dagen terug (je mag wachten tot de producten binnen zijn).")}
+<table cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 14px">${lines
+      .map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#6b6b66">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
+      .join("")}</table>
+${button(adminUrl, `Order #${w.orderNumber} openen`)}`,
+  );
+  const text = `${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpenen: ${adminUrl}`;
+  return { subject, html, text };
+}

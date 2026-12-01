@@ -29,7 +29,7 @@ export function CartView() {
         <div>
           <p className="text-2xl font-semibold tracking-[-0.02em]">Je winkelwagen is leeg</p>
           <p className="mt-2 max-w-md text-base text-ink/70">
-            Eén pakket voor je huishouden, voor als stroom en gas uitvallen. Bij de kassa kun je er extra&apos;s bij nemen.
+            Eén pakket voor thuis, voor als stroom en gas uitvallen.
           </p>
           <Link href="/pakket" className={buttonClass("primary", "mt-6")}>
             Naar het pakket <ArrowRight className="size-4" aria-hidden="true" />
@@ -69,9 +69,7 @@ export function CartView() {
                     </p>
                     <div className="flex shrink-0 items-center gap-1">
                       <span className="tabular text-base">
-                        {p.removed.length > 0 && p.fullCents ? (
-                          <span className="mr-1.5 text-sm text-muted line-through">{formatEuro(p.fullCents)}</span>
-                        ) : null}
+
                         {formatEuro(p.baseCents)}
                         {p.recurringLabel && <span className="text-muted"> {p.recurringLabel}</span>}
                       </span>

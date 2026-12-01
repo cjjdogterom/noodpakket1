@@ -17,7 +17,7 @@ const foodWaterExtra =
 export const faq: FaqItem[] = [
   {
     q: "Wat zit er in het pakket?",
-    a: `Alles om thuis te koken, licht te hebben, warm te blijven, nieuws te volgen en op te laden als stroom en gas wegvallen. Eén pakket voor je huishouden, ${formatEuro(packagePrice())} incl. btw.`,
+    a: `Alles om thuis te koken, licht te hebben, warm te blijven, nieuws te volgen en op te laden als stroom en gas wegvallen. Eén pakket voor thuis, ${formatEuro(packagePrice())} incl. btw. Eten en water zitten er niet in.`,
   },
   {
     q: "Wat kost verzenden?",

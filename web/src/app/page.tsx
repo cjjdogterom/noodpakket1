@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import clsx from "clsx";
 import { ArrowDown, ArrowRight } from "lucide-react";
@@ -12,6 +13,10 @@ import { StickyBuyBar } from "@/components/package/StickyBuyBar";
 import { WithProductVisuals } from "@/components/product/WithProductVisuals";
 import { JsonLd } from "@/components/ui/JsonLd";
 import { container } from "@/components/ui/styles";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const homeFaq = faq.slice(0, 4);
 
@@ -48,8 +53,8 @@ export default function HomePage() {
             Het noodpakket voor als stroom en gas uitvallen.
           </h1>
           <p className="mt-6 max-w-[38ch] text-lg leading-relaxed text-ink/75">
-            Koken, licht, warmte, nieuws en opladen. Eén doos voor je hele huishouden, die je in de kast zet en vergeet tot je
-            hem nodig hebt.
+            Koken, licht, warmte, nieuws en opladen. Eén doos voor thuis, die je in de kast zet en vergeet tot je hem nodig
+            hebt.
           </p>
           <div id="koop" className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
             <PriceTag />

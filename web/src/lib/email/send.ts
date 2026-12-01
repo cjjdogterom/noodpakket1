@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { env } from "@/lib/env";
+import { site } from "@/config/site";
 
 export interface EmailMessage {
   to: string | string[];
@@ -30,7 +31,8 @@ export const sendEmail: Mailer = async (message) => {
       subject: message.subject,
       html: message.html,
       text: message.text,
-      replyTo: message.replyTo,
+      // Antwoorden op klantmails komen in de gewone mailbox van de winkel terecht.
+      replyTo: message.replyTo ?? site.email,
     },
     message.idempotencyKey ? { idempotencyKey: message.idempotencyKey } : undefined,
   );

@@ -14,10 +14,12 @@ export function PriceTag({ className, note = "incl. btw · gratis verzending" }:
     <div className={clsx("leading-none", className)}>
       <p className="tabular text-[2rem] font-semibold tracking-[-0.03em]">
         {formatEuro(cents)}
-        {cents < full && <span className="ml-2 align-middle text-base font-normal text-muted line-through">{formatEuro(full)}</span>}
+
       </p>
       <p className="mt-2 text-sm text-muted">
-        {removed.length > 0 ? `zonder ${removed.length} ${removed.length === 1 ? "onderdeel" : "onderdelen"} · ` : ""}
+        {removed.length > 0
+          ? `zonder ${removed.length} ${removed.length === 1 ? "onderdeel" : "onderdelen"} die je al hebt (${formatEuro(full - cents)} minder) · `
+          : ""}
         {note}
       </p>
     </div>

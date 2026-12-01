@@ -13,6 +13,7 @@ const links = [
   { href: "/voorwaarden", label: "Voorwaarden" },
   { href: "/privacy", label: "Privacy" },
   { href: "/retour", label: "Retour" },
+  { href: "/ontbinden", label: "Overeenkomst ontbinden" },
 ];
 
 export function SiteFooter() {

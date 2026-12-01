@@ -1,7 +1,7 @@
 // Merknaam en bedrijfsgegevens: pas hier aan, dan verandert het overal (ook in voorwaarden, privacy en contact).
 export const site = {
   name: "zonderstroomengas.nl",
-  tagline: "Het officiële 72-uursadvies, eerlijk samengesteld.",
+  tagline: "Het noodpakket voor als stroom en gas uitvallen.",
   // Volgorde: zelf ingesteld → productie-adres dat Vercel automatisch meegeeft → lokaal.
   url:
     process.env.NEXT_PUBLIC_SITE_URL ??
