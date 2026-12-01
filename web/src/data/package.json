@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-01T10:43:20.602Z",
-  "updatedBy": "code",
+  "updatedAt": "2026-12-01T10:55:05.471Z",
+  "updatedBy": "admin",
   "package": {
     "name": "Noodpakket thuis",
     "subtitle": "Het noodpakket voor als stroom en gas wegvallen: koken, licht, warmte, radio en opladen.",
     "minPersons": 1,
     "maxPersons": 1,
     "defaultPersons": 1,
-    "basePriceCents": 11495,
+    "basePriceCents": 12995,
     "perPersonPriceCents": 0,
     "items": [
       {
@@ -15,36 +15,6 @@
         "perPerson": 0,
         "perHousehold": 1,
         "removeCreditCents": 800
-      },
-      {
-        "productId": "kooktoestel-cartouche",
-        "perPerson": 0,
-        "perHousehold": 1,
-        "removeCreditCents": 1450
-      },
-      {
-        "productId": "gascassettes-3",
-        "perPerson": 0,
-        "perHousehold": 1,
-        "removeCreditCents": 400
-      },
-      {
-        "productId": "noodradio-slinger",
-        "perPerson": 0,
-        "perHousehold": 1,
-        "removeCreditCents": 950
-      },
-      {
-        "productId": "powerbank-10000",
-        "perPerson": 0,
-        "perHousehold": 1,
-        "removeCreditCents": 950
-      },
-      {
-        "productId": "batterijen-set",
-        "perPerson": 0,
-        "perHousehold": 1,
-        "removeCreditCents": 550
       },
       {
         "productId": "led-lantaarn",
@@ -83,19 +53,57 @@
         "removeCreditCents": 150
       },
       {
-        "productId": "fleece-deken",
+        "productId": "noodradio-slinger",
         "perPerson": 0,
-        "perHousehold": 2,
-        "removeCreditCents": 350
+        "perHousehold": 1,
+        "removeCreditCents": 950
+      },
+      {
+        "productId": "powerbank-10000",
+        "perPerson": 0,
+        "perHousehold": 1,
+        "removeCreditCents": 950
+      },
+      {
+        "productId": "batterijen-set",
+        "perPerson": 0,
+        "perHousehold": 1,
+        "removeCreditCents": 550
       },
       {
         "productId": "nooddeken",
         "perPerson": 0,
         "perHousehold": 1,
         "removeCreditCents": 650
+      },
+      {
+        "productId": "fleece-deken",
+        "perPerson": 0,
+        "perHousehold": 2,
+        "removeCreditCents": 350
+      },
+      {
+        "productId": "kooktoestel-cartouche",
+        "perPerson": 0,
+        "perHousehold": 1,
+        "removeCreditCents": 1450
+      },
+      {
+        "productId": "gascassettes-3",
+        "perPerson": 0,
+        "perHousehold": 1,
+        "removeCreditCents": 400
       }
     ],
     "upsells": [
+      {
+        "productId": "water-pakje-500",
+        "pitch": "Houdbaar drinkwater (5 jaar) als je niet zelf water wilt opslaan."
+      },
+      {
+        "productId": "noodrantsoen-3600",
+        "pitch": "Eten dat niet gekookt hoeft te worden, 5 jaar houdbaar."
+      },
       {
         "productId": "maaltijd-gevriesdroogd",
         "pitch": "Een warme maaltijd: alleen heet water toevoegen."
@@ -111,6 +119,10 @@
       {
         "productId": "handwarmers",
         "pitch": "Snel warme handen, zonder vuur of stroom."
+      },
+      {
+        "productId": "gascassettes-3",
+        "pitch": "Extra gas: 3 cassettes erbij voor langer koken."
       },
       {
         "productId": "thermosfles",
@@ -131,18 +143,6 @@
       {
         "productId": "multitool-ducttape",
         "pitch": "Voor noodreparaties: raam afplakken, lek dichten."
-      },
-      {
-        "productId": "water-pakje-500",
-        "pitch": "Houdbaar drinkwater (5 jaar) als je niet zelf water wilt opslaan."
-      },
-      {
-        "productId": "noodrantsoen-3600",
-        "pitch": "Eten dat niet gekookt hoeft te worden, 5 jaar houdbaar."
-      },
-      {
-        "productId": "gascassettes-3",
-        "pitch": "Extra gas: 3 cassettes erbij voor langer koken."
       }
     ]
   }
