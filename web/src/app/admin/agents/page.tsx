@@ -4,6 +4,14 @@ import { Badge, card, formatDate, PageTitle } from "../_components/ui";
 export const metadata = { title: "Agents" };
 
 type ActiveAgent = (typeof data.active)[number];
+/** Voorgestelde agents; expliciet getypeerd omdat de lijst leeg kan zijn (dan leidt TypeScript `never[]` af). */
+interface ProposedAgent {
+  name: string;
+  description: string;
+  why: string;
+  status: string;
+}
+const proposed = data.proposed as ProposedAgent[];
 
 function AgentCard({ agent }: { agent: ActiveAgent }) {
   return (
@@ -52,10 +60,12 @@ export default function AdminAgents() {
         ))}
       </section>
 
-      <h2 className="mb-3 mt-10 font-display text-xl font-bold">Voorgesteld ({data.proposed.length})</h2>
+      {proposed.length > 0 ? (
+        <>
+      <h2 className="mb-3 mt-10 font-display text-xl font-bold">Voorgesteld ({proposed.length})</h2>
       <p className="mb-4 text-sm text-muted">Nog niet aangemaakt. Vraag Claude om een van deze agents toe te voegen.</p>
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {data.proposed.map((p) => (
+        {proposed.map((p) => (
           <article key={p.name} className="rounded-xl border border-dashed border-line bg-surface p-4">
             <div className="flex items-center gap-2">
               <h3 className="font-semibold">{p.name}</h3>
@@ -66,6 +76,8 @@ export default function AdminAgents() {
           </article>
         ))}
       </section>
+        </>
+      ) : null}
     </>
   );
 }
