@@ -2,7 +2,8 @@
 // een stap die al klaar is wordt overgeslagen, een mislukte stap wordt bij de volgende
 // webhook-retry (of handmatig via /admin) opnieuw geprobeerd.
 import { orderConfirmationEmail, replacementOrderEmail } from "@/emails/customer";
-import { opsAlertEmail } from "@/emails/owner";
+import { newOrderOwnerEmail, opsAlertEmail } from "@/emails/owner";
+import { env } from "@/lib/env";
 import { getCatalog } from "@/lib/catalog";
 import { addInterval, addMonths, toIsoDate } from "@/lib/dates";
 import { sendOwnerEmail, type Mailer } from "@/lib/email/send";
@@ -109,6 +110,19 @@ export async function runPostPaymentSteps(
     const { id } = await deps.mailer({ to: order.email, ...mail, idempotencyKey: `order-confirmation-${order.id}` });
     return id ?? "console";
   });
+
+  // 4b. Melding aan de eigenaar, één keer per order (alleen als de bevestiging in déze run is verstuurd).
+  if (order.kind === "shop" && steps.confirmation_email === "done") {
+    const to = env.orderNotifyEmail();
+    if (to) {
+      try {
+        await deps.mailer({ to, ...newOrderOwnerEmail(order), idempotencyKey: `order-owner-${order.id}` });
+      } catch (err) {
+        // Een gemiste melding mag de bestelling nooit laten mislukken.
+        console.error(`[post-payment] melding nieuwe bestelling ${order.id} mislukt`, err);
+      }
+    }
+  }
 
   // 5. Abonnement starten bij Mollie (alleen bij een eerste betaling met abonnement).
   if (order.kind === "shop" && order.subscriptionPlanId) {

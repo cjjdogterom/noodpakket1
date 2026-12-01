@@ -1,5 +1,8 @@
 // E-mails aan de eigenaar.
-import { escapeHtml, layout, p, type RenderedEmail } from "./layout";
+import { site } from "@/config/site";
+import { formatEuro } from "@/lib/money";
+import type { OrderRecord } from "@/lib/orders/store";
+import { button, escapeHtml, layout, p, type RenderedEmail } from "./layout";
 
 export interface StockAlertLine {
   productId: string;
@@ -75,3 +78,31 @@ export function opsAlertEmail(title: string, lines: string[]): RenderedEmail {
   return { subject, html, text: lines.map((l) => `- ${l}`).join("\n") };
 }
 
+
+/** Melding aan de eigenaar: er is een bestelling betaald. */
+export function newOrderOwnerEmail(order: OrderRecord): RenderedEmail {
+  const subject = `Nieuwe bestelling #${order.orderNumber}: ${formatEuro(order.totalCents)}`;
+  const adminUrl = `${site.url.replace(/\/$/, "")}/admin/orders/${order.id}`;
+  const fields: Array<[string, string]> = [
+    ["Klant", `${order.firstName} ${order.lastName}`],
+    ["E-mail", order.email],
+    ["Telefoon", order.phone ?? "-"],
+    ["Adres", `${order.street} ${order.houseNumber}, ${order.postalCode} ${order.city} (${order.country})`],
+    ["Totaal", formatEuro(order.totalCents)],
+    ["Kortingscode", order.discountCode ? `${order.discountCode} (−${formatEuro(order.discountCents)})` : "-"],
+  ];
+  const items = order.items.map((i) => `${i.quantity}× ${i.name}: ${formatEuro(i.totalCents)}`);
+  const html = layout(
+    subject,
+    `${p("Er is een bestelling betaald. Pak hem in en markeer hem in de admin als ingepakt en verzonden.")}
+<table cellpadding="0" cellspacing="0" style="font-size:14px;margin:0 0 14px">${fields
+      .map(([k, v]) => `<tr><td style="padding:3px 12px 3px 0;color:#6b6b66">${escapeHtml(k)}</td><td>${escapeHtml(v)}</td></tr>`)
+      .join("")}</table>
+<ul style="margin:0 0 18px;padding-left:18px">${items.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
+${button(adminUrl, `Order #${order.orderNumber} openen`)}`,
+  );
+  const text = `Nieuwe bestelling #${order.orderNumber}\n\n${fields.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${items
+    .map((l) => `- ${l}`)
+    .join("\n")}\n\nOpenen: ${adminUrl}`;
+  return { subject, html, text };
+}

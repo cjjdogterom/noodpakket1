@@ -57,6 +57,8 @@ export const env = {
   resendApiKey: () => read("RESEND_API_KEY"),
   emailFrom: () => read("EMAIL_FROM") ?? "Noodpakket <onboarding@resend.dev>",
   ownerEmail: () => read("OWNER_EMAIL"),
+  /** Waar de melding "nieuwe bestelling" heen gaat; valt terug op OWNER_EMAIL. */
+  orderNotifyEmail: () => read("ORDER_NOTIFY_EMAIL") ?? read("OWNER_EMAIL"),
   cronSecret: () => read("CRON_SECRET"),
   adminPassword: () => read("ADMIN_PASSWORD"),
   fulfilmentProvider: () => (read("FULFILMENT_PROVIDER") ?? "console").toLowerCase(),
