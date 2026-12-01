@@ -1,12 +1,23 @@
 import { isConfigured } from "@/lib/env";
 import { formatEuro } from "@/lib/money";
 import { getServiceSupabase } from "@/lib/supabase/server";
+import { orderStage, STAGE_FILTERS, STAGE_LABEL, type OrderStage } from "@/lib/orders/flow";
+import Link from "next/link";
 import { Badge, card, formatDate, input, NotConfigured, PageTitle, statusTone, td, TextLink, th } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
 
 const PAYMENT = ["open", "paid", "failed", "expired", "canceled"];
-const FULFILMENT = ["unfulfilled", "sent", "shipped", "delivered", "canceled"];
+const FULFILMENT = ["unfulfilled", "sent", "packed", "shipped", "delivered", "canceled"];
+
+const STAGE_TONE: Record<OrderStage, "good" | "warn" | "bad" | "neutral"> = {
+  open: "neutral",
+  paid: "warn",
+  packed: "warn",
+  shipped: "good",
+  delivered: "good",
+  canceled: "bad",
+};
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   if (!isConfigured("supabase")) return <NotConfigured />;
@@ -19,6 +30,8 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
     .limit(200);
   if (sp.status && PAYMENT.includes(sp.status)) query = query.eq("payment_status", sp.status);
   if (sp.fulfilment && FULFILMENT.includes(sp.fulfilment)) query = query.eq("fulfilment_status", sp.fulfilment);
+  const stageFilter = sp.stap ? STAGE_FILTERS[sp.stap] : undefined;
+  if (stageFilter) query = query.eq("payment_status", "paid").in("fulfilment_status", stageFilter.fulfilment);
   if (sp.q) query = query.ilike("email", `%${sp.q.replace(/[%_]/g, "")}%`);
   const { data, error } = await query;
   const orders = (data ?? []) as Array<{
@@ -38,7 +51,20 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageTitle sub="Laatste 200 orders.">Orders</PageTitle>
+      <PageTitle sub="Laatste 200 orders. Werk ze af: betaald → ingepakt → verzonden.">Orders</PageTitle>
+      <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Verwerkingsstap">
+        {[["", "Alle orders"], ...Object.entries(STAGE_FILTERS).map(([k, v]) => [k, v.label])].map(([key, label]) => (
+          <Link
+            key={key}
+            href={key ? `/admin/orders?stap=${key}` : "/admin/orders"}
+            className={`rounded-full border px-3 py-1 font-semibold ${
+              (sp.stap ?? "") === key ? "border-pine bg-pine text-white" : "border-line bg-white"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
       <form className="mb-4 flex flex-wrap items-end gap-3 text-sm">
         <label className="flex flex-col gap-1">
           Betaling
@@ -69,7 +95,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
         <table className="w-full border-collapse">
           <thead>
             <tr>
-              {["#", "Datum", "Klant", "Totaal", "Betaling", "Fulfilment", ""].map((h) => (
+              {["#", "Datum", "Klant", "Totaal", "Stap", "Betaling", ""].map((h) => (
                 <th key={h} className={th}>{h}</th>
               ))}
             </tr>
@@ -91,9 +117,13 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
                   {formatEuro(o.total_cents)}
                   {o.refunded_cents ? <div className="text-xs text-co">−{formatEuro(o.refunded_cents)} terug</div> : null}
                 </td>
+                <td className={td}>
+                  <Badge tone={STAGE_TONE[orderStage(o.payment_status, o.fulfilment_status)]}>
+                    {STAGE_LABEL[orderStage(o.payment_status, o.fulfilment_status)]}
+                  </Badge>
+                </td>
                 <td className={td}><Badge tone={statusTone(o.payment_status)}>{o.payment_status}</Badge></td>
-                <td className={td}><Badge tone={statusTone(o.fulfilment_status)}>{o.fulfilment_status}</Badge></td>
-                <td className={td}><TextLink href={`/admin/orders/${o.id}`}>Details</TextLink></td>
+                <td className={td}><TextLink href={`/admin/orders/${o.id}`}>Verwerken</TextLink></td>
               </tr>
             ))}
             {!orders.length ? (

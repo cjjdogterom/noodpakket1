@@ -3,8 +3,10 @@ import { isConfigured } from "@/lib/env";
 import { formatEuro } from "@/lib/money";
 import { getOrderStore } from "@/lib/orders/supabase-store";
 import { getServiceSupabase } from "@/lib/supabase/server";
+import { products } from "@/data/catalog";
 import { refundOrder, retryOrderSteps } from "../../actions";
 import { ActionForm } from "../../_components/ActionForm";
+import { OrderFlow } from "../../_components/OrderFlow";
 import { Badge, card, formatDate, input, NotConfigured, PageTitle, statusTone, td, TextLink, th } from "../../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -35,12 +37,28 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
   const movementRows = (movements.data ?? []) as unknown as Array<{ id: number; product_id: string; quantity: number; kind: string; product_batches: { batch_code: string; expires_on: string | null } | null }>;
   const sub = subscription.data as null | { status: string; plan_id: string; mollie_subscription_id: string | null; next_replacement_at: string; failed_payment_count: number };
 
+  // Pakbon: alle onderdelen van alle regels (pakket + extra's) bij elkaar opgeteld.
+  const packingList = new Map<string, number>();
+  for (const item of order.items) {
+    for (const c of item.components) packingList.set(c.productId, (packingList.get(c.productId) ?? 0) + c.quantity * item.quantity);
+  }
+  const productName = (id: string) => products.find((p) => p.id === id)?.name ?? id;
+
   return (
     <>
       <p className="mb-2 text-sm"><TextLink href="/admin/orders">← Alle orders</TextLink></p>
       <PageTitle sub={`Aangemaakt ${formatDate(order.createdAt, true)} · Mollie ${order.molliePaymentId ?? "-"}`}>
         Order #{order.orderNumber} {order.kind === "replacement" ? "(vervanging)" : ""}
       </PageTitle>
+
+      <OrderFlow
+        orderId={order.id}
+        paymentStatus={order.paymentStatus}
+        fulfilmentStatus={order.fulfilmentStatus}
+        paidAt={order.paidAt}
+        shippedAt={shipmentRows.find((s) => s.shipped_at)?.shipped_at ?? null}
+        email={order.email}
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className={card}>
@@ -81,6 +99,19 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           </dl>
         </div>
       </div>
+
+      <section className={`${card} mt-4`}>
+        <h2 className="mb-2 font-semibold">Pakbon: dit moet in de doos</h2>
+        <ul className="grid gap-1 text-sm sm:grid-cols-2">
+          {[...packingList.entries()].map(([id, qty]) => (
+            <li key={id} className="flex gap-2">
+              <span className="tabular w-8 shrink-0 text-right font-semibold">{qty}×</span>
+              <span>{productName(id)}</span>
+            </li>
+          ))}
+          {!packingList.size ? <li className="text-muted">Geen onderdelen gevonden.</li> : null}
+        </ul>
+      </section>
 
       <section className={`${card} mt-4 overflow-x-auto p-0`}>
         <table className="w-full border-collapse">

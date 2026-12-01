@@ -17,7 +17,7 @@ export const products: Product[] = [
 
   // Licht
   { id: "led-lantaarn", name: "VARTA LED-lantaarn (360°, 150 lumen)", category: "licht", description: "Rondom licht, dimbaar, met haak en magneet. Werkt op 3 AA-batterijen (zitten in de batterijenset).", why: "Licht in de hele kamer als de stroom uitvalt.", priceCents: 1295, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
-  { id: "hoofdlamp-led", name: "LED-hoofdlamp + batterijen", category: "licht", description: "Handen vrij, inclusief 2 sets AAA-batterijen.", why: "Om veilig de trap op te gaan of in de meterkast te kijken.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
+  { id: "hoofdlamp-led", name: "LED-hoofdlamp", category: "licht", description: "Handen vrij. Werkt op 3 AAA-batterijen (zitten in de batterijenset).", why: "Om veilig de trap op te gaan of in de meterkast te kijken.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
   { id: "kaarsen-aansteker", name: "100 waxinelichtjes + 5 aanstekers", category: "licht", description: "100 langbranders (± 4 uur per stuk) en 5 aanstekers.", why: "Licht zonder batterij, en altijd een aansteker bij de hand voor de kaarsen en het gasstel.", priceCents: 995, vatRate: 21, shelfLifeMonths: null, optionalInConfigurator: true },
 
   // Informatie & stroom

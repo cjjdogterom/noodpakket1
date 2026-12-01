@@ -3,7 +3,7 @@
 import type { ProductComponent } from "@/lib/catalog";
 
 export type OrderPaymentStatus = "open" | "paid" | "failed" | "expired" | "canceled";
-export type FulfilmentStatus = "unfulfilled" | "sent" | "shipped" | "delivered" | "canceled";
+export type FulfilmentStatus = "unfulfilled" | "sent" | "packed" | "shipped" | "delivered" | "canceled";
 export type SubscriptionStatus = "active" | "past_due" | "paused" | "canceled";
 export type OrderStep = "stock" | "invoice" | "fulfilment" | "confirmation_email" | "subscription";
 

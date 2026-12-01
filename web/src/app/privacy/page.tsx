@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacyverklaring" };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacyverklaring" updated="30 november 2026">
+    <LegalPage title="Privacyverklaring" updated="1 december 2026">
       <p>
         We gaan zorgvuldig om met je gegevens. We verzamelen alleen wat nodig is om je bestelling te leveren, en we verkopen
         niets door. Hieronder lees je wat we bewaren, waarom, en wat je rechten zijn.
@@ -48,6 +48,11 @@ export default function PrivacyPage() {
         <li>Supabase: opslag van bestellingen (database).</li>
         <li>Resend: versturen van e-mails zoals je orderbevestiging.</li>
         <li>Een vervoerder (bijvoorbeeld PostNL of DHL): je naam en adres, om het pakket te bezorgen.</li>
+        <li>
+          PDOK (Kadaster, Nederlandse overheid): bij het afrekenen zoekt je browser je adres op in de openbare
+          adressendatabase, zodat je het niet helemaal hoeft te typen. Alleen wat je in het straatveld typt gaat daarheen; er
+          wordt niets aan je bestelling of naam gekoppeld.
+        </li>
       </ul>
       <p>Sommige van deze partijen kunnen gegevens buiten de EU verwerken; dat gebeurt dan op basis van de wettelijke waarborgen (zoals standaardcontractbepalingen).</p>
 

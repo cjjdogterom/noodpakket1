@@ -20,7 +20,7 @@ export default async function AdminHome() {
   const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [paid30, toShip, failedSteps, stock, subs, leads] = await Promise.all([
     db.from("orders").select("total_cents").eq("payment_status", "paid").eq("kind", "shop").gte("paid_at", since),
-    db.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "paid").in("fulfilment_status", ["unfulfilled"]),
+    db.from("orders").select("id", { count: "exact", head: true }).eq("payment_status", "paid").in("fulfilment_status", ["unfulfilled", "sent", "packed"]),
     db.from("order_steps").select("order_id", { count: "exact", head: true }).eq("status", "failed"),
     db.from("stock_levels").select("product_id, available, min_stock, expiring_6m").eq("active", true),
     db.from("subscriptions").select("status"),
@@ -35,7 +35,7 @@ export default async function AdminHome() {
 
   const tiles = [
     { label: "Omzet laatste 30 dagen (incl. btw)", value: formatEuro(revenue), sub: `${paid30.data?.length ?? 0} betaalde orders` },
-    { label: "Nog te verzenden", value: String(toShip.count ?? 0), link: { href: "/admin/orders?fulfilment=unfulfilled", label: "Bekijk" } },
+    { label: "Nog in te pakken of te verzenden", value: String(toShip.count ?? 0), link: { href: "/admin/orders?stap=inpakken", label: "Verwerken" } },
     { label: "Mislukte vervolgstappen", value: String(failedSteps.count ?? 0), sub: "factuur, fulfilment, mail, abonnement" },
     { label: "Onder minimumvoorraad", value: String(lowStock), link: { href: "/admin/voorraad", label: "Voorraad" } },
     { label: "Producten met batch < 6 mnd houdbaar", value: String(expiring), link: { href: "/admin/batches", label: "Batches" } },

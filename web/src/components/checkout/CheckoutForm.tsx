@@ -7,6 +7,7 @@ import { site } from "@/config/site";
 import { formatEuro } from "@/components/catalog/lookup";
 import { priceCart } from "@/components/cart/pricing";
 import { UpsellCompact } from "@/components/cart/Upsells";
+import { AddressSearch, type PickedAddress } from "@/components/checkout/AddressSearch";
 import { PackageImage, ProductImage } from "@/components/product/ProductImage";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass, inputClass } from "@/components/ui/styles";
@@ -83,6 +84,13 @@ export function CheckoutForm() {
     setCustomer((c) => ({ ...c, [field]: value }));
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
+
+  function pickAddress(a: PickedAddress) {
+    setCustomer((c) => ({ ...c, ...a, postalCode: a.postalCode || c.postalCode }));
+    setErrors((prev) => ({ ...prev, street: undefined, houseNumber: undefined, postalCode: undefined, city: undefined }));
+    // Ontbreekt de postcode in de adresdatabase, zet de cursor er dan meteen in.
+    if (!a.postalCode) setTimeout(() => document.getElementById("f-postalCode")?.focus(), 0);
+  }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -203,9 +211,19 @@ export function CheckoutForm() {
               <option value="BE">België</option>
             </select>
           </div>
-          {field("postalCode", "Postcode", { autoComplete: "postal-code", className: "sm:col-span-3" })}
-          {field("houseNumber", "Huisnummer + toevoeging", { autoComplete: "address-line2", className: "sm:col-span-3" })}
-          {field("street", "Straat", { autoComplete: "address-line1", className: "sm:col-span-4" })}
+          <AddressSearch
+            className="sm:col-span-6"
+            value={customer.street}
+            enabled={customer.country === "NL"}
+            error={errors.street}
+            onChange={(street) => {
+              setCustomer((c) => ({ ...c, street }));
+              if (errors.street) setErrors((prev) => ({ ...prev, street: undefined }));
+            }}
+            onPick={pickAddress}
+          />
+          {field("houseNumber", "Huisnummer", { autoComplete: "address-line2", className: "sm:col-span-2" })}
+          {field("postalCode", "Postcode", { autoComplete: "postal-code", className: "sm:col-span-2" })}
           {field("city", "Woonplaats", { autoComplete: "address-level2", className: "sm:col-span-2" })}
         </fieldset>
 
