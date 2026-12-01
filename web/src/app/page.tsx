@@ -1,12 +1,13 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { formatEuro, packagePrice, pkg } from "@/components/catalog/lookup";
 import { FaqList } from "@/components/faq/FaqList";
 import { faq } from "@/components/faq/faq-data";
 import { HeroPhotos } from "@/components/home/HeroPhotos";
 import { AddPackageButton } from "@/components/package/AddPackageButton";
-import { ContentsList } from "@/components/package/ContentsList";
+import { ContentsChecklist } from "@/components/package/ContentsChecklist";
+import { PriceTag } from "@/components/package/PriceTag";
 import { StickyBuyBar } from "@/components/package/StickyBuyBar";
 import { WithProductVisuals } from "@/components/product/WithProductVisuals";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -51,13 +52,16 @@ export default function HomePage() {
             hem nodig hebt.
           </p>
           <div id="koop" className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-5">
-            <div className="leading-none">
-              <p className="tabular text-[2rem] font-semibold tracking-[-0.03em]">{formatEuro(packagePrice())}</p>
-              <p className="mt-2 text-sm text-muted">incl. btw · gratis verzending</p>
-            </div>
+            <PriceTag />
             <AddPackageButton blockOnMobile />
           </div>
-          <p className="mt-8 text-sm text-muted sm:mt-14">Meestal binnen 5 werkdagen in huis, in Nederland en België. 14 dagen bedenktijd.</p>
+          <a
+            href="#inhoud-titel"
+            className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-pine underline-offset-4 hover:underline"
+          >
+            Heb je iets al in huis? Vink het af <ArrowDown className="size-4" aria-hidden="true" />
+          </a>
+          <p className="mt-6 text-sm text-muted sm:mt-10">Meestal binnen 5 werkdagen in huis, in Nederland en België. 14 dagen bedenktijd.</p>
         </div>
         <HeroPhotos className="lg:col-span-7" />
       </section>
@@ -79,18 +83,16 @@ export default function HomePage() {
 
       <section aria-labelledby="inhoud-titel" className={clsx(container, "mt-28 sm:mt-40")}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="inhoud-titel" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+          <h2 id="inhoud-titel" className="scroll-mt-24 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             Wat zit erin
           </h2>
           <Link href="/pakket" className="inline-flex items-center gap-1.5 text-[15px] font-medium text-pine underline-offset-4 hover:underline">
             Alles over het pakket <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <p className="mt-3 max-w-[60ch] text-base text-muted">
-          Eten en water zitten er niet in. Heb je iets hiervan al in huis? Haal het eruit in je winkelwagen, dan betaal je minder.
-        </p>
-        <div className="mt-12">
-          <ContentsList />
+        <p className="mt-3 max-w-[60ch] text-base text-muted">Eten en water zitten er niet in: die heb je meestal al in huis.</p>
+        <div className="mt-8 sm:mt-10">
+          <ContentsChecklist />
         </div>
       </section>
 

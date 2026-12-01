@@ -35,8 +35,15 @@ interface CartContextValue {
   add: (line: NewCartLine) => void;
   /** Zet het aantal van een extra; 0 haalt het weg. */
   setExtra: (productId: string, quantity: number) => void;
+  /**
+   * Onderdelen die de klant al heeft ("heb ik al"). Werkt ook als het pakket nog niet in de winkelwagen ligt:
+   * dan wordt de keuze bewaard en gaat hij mee zodra het pakket wordt toegevoegd.
+   */
+  removedItems: string[];
   /** Onderdeel uit het pakket halen ("heb ik al") of terugzetten. */
   setRemoved: (productId: string, removed: boolean) => void;
+  /** Alle weggelaten onderdelen terugzetten. */
+  clearRemoved: () => void;
   remove: (key: CartLine["key"]) => void;
   clear: () => void;
   /** De regels in het formaat van CheckoutRequest["lines"]. */
@@ -44,6 +51,8 @@ interface CartContextValue {
 }
 
 const STORAGE_KEY = "np-cart-v2";
+/** Keuze "heb ik al" zolang het pakket nog niet in de winkelwagen ligt. */
+const REMOVED_KEY = "np-cart-removed";
 /** Winkelwagens van vóór de opzet met één pakket (bundles, add-ons): weggooien. */
 const LEGACY_KEYS = ["np-cart-v1"];
 export const MAX_EXTRA_QTY = 50;
@@ -109,6 +118,7 @@ function removeKey(key: string) {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [pendingRemoved, setPendingRemoved] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -124,6 +134,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
       // localStorage niet beschikbaar of corrupte data: begin met een lege winkelwagen.
       removeKey(STORAGE_KEY);
     }
+    try {
+      const pending = window.localStorage.getItem(REMOVED_KEY);
+      if (pending) setPendingRemoved(cleanRemovedItems(pkg, JSON.parse(pending)));
+    } catch {
+      removeKey(REMOVED_KEY);
+    }
     setReady(true);
   }, []);
 
@@ -131,10 +147,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!ready) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+      window.localStorage.setItem(REMOVED_KEY, JSON.stringify(pendingRemoved));
     } catch {
       // Opslaan mislukt (privévenster, vol): de winkelwagen werkt dan alleen in deze sessie.
     }
-  }, [lines, ready]);
+  }, [lines, pendingRemoved, ready]);
 
   const add = useCallback((line: NewCartLine) => {
     setLines((prev) => {
@@ -142,9 +159,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return [...prev.filter((l) => l.type !== "subscription"), { key: "subscription", type: "subscription", plan: line.plan }];
       }
       if (prev.some((l) => l.type === "package")) return prev;
-      return [{ key: "package", type: "package", extraItems: [], removedItems: [] }, ...prev];
+      return [{ key: "package", type: "package", extraItems: [], removedItems: pendingRemoved }, ...prev];
     });
-  }, []);
+  }, [pendingRemoved]);
 
   const setExtra = useCallback((productId: string, quantity: number) => {
     setLines((prev) =>
@@ -158,20 +175,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setRemoved = useCallback((productId: string, removed: boolean) => {
-    setLines((prev) =>
-      prev.map((l) => {
-        if (l.type !== "package") return l;
-        const others = l.removedItems.filter((id) => id !== productId);
-        return { ...l, removedItems: cleanRemovedItems(pkg, removed ? [...others, productId] : others) };
-      }),
-    );
+    const toggle = (list: string[]) => {
+      const others = list.filter((id) => id !== productId);
+      return cleanRemovedItems(pkg, removed ? [...others, productId] : others);
+    };
+    // Altijd ook de bewaarde keuze bijwerken, zodat hij blijft als het pakket uit de winkelwagen gaat.
+    setPendingRemoved(toggle);
+    setLines((prev) => prev.map((l) => (l.type === "package" ? { ...l, removedItems: toggle(l.removedItems) } : l)));
+  }, []);
+
+  const clearRemoved = useCallback(() => {
+    setPendingRemoved([]);
+    setLines((prev) => prev.map((l) => (l.type === "package" ? { ...l, removedItems: [] } : l)));
   }, []);
 
   const remove = useCallback((key: CartLine["key"]) => {
     setLines((prev) => prev.filter((l) => l.key !== key));
   }, []);
 
-  const clear = useCallback(() => setLines([]), []);
+  const clear = useCallback(() => {
+    // Na een geslaagde bestelling: alles leeg, ook de keuze "heb ik al".
+    setLines([]);
+    setPendingRemoved([]);
+  }, []);
 
   const toCheckoutLines = useCallback((): CheckoutRequest["lines"] => {
     return lines.map((l) => {
@@ -191,6 +217,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     | Extract<CartLine, { type: "package" }>
     | undefined;
 
+  const removedItems = packageLine ? packageLine.removedItems : pendingRemoved;
+
   const count = useMemo(
     () =>
       lines.reduce(
@@ -201,8 +229,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<CartContextValue>(
-    () => ({ lines, packageLine, count, ready, add, setExtra, setRemoved, remove, clear, toCheckoutLines }),
-    [lines, packageLine, count, ready, add, setExtra, setRemoved, remove, clear, toCheckoutLines],
+    () => ({ lines, packageLine, count, ready, add, setExtra, removedItems, setRemoved, clearRemoved, remove, clear, toCheckoutLines }),
+    [lines, packageLine, count, ready, add, setExtra, removedItems, setRemoved, clearRemoved, remove, clear, toCheckoutLines],
   );
 
   return createElement(CartContext.Provider, { value }, children);

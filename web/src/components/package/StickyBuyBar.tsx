@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import clsx from "clsx";
+import { formatEuro, packagePrice } from "@/components/catalog/lookup";
+import { useCart } from "@/hooks/useCart";
 import { AddPackageButton } from "./AddPackageButton";
 
 /**
@@ -19,6 +21,9 @@ export function StickyBuyBar({
   price: string;
 }) {
   const [show, setShow] = useState(false);
+  const { removedItems, ready } = useCart();
+  const removedCount = ready ? removedItems.length : 0;
+  const livePrice = removedCount > 0 ? formatEuro(packagePrice(removedItems)) : price;
 
   useEffect(() => {
     const el = document.getElementById(targetId);
@@ -49,7 +54,12 @@ export function StickyBuyBar({
             {title}
           </p>
           <p className="tabular text-lg font-semibold lg:text-[15px] lg:font-medium lg:text-muted">
-            {price}
+            {livePrice}
+            {removedCount > 0 && (
+              <span className="block text-xs font-normal text-muted lg:ml-1.5 lg:inline">
+                zonder {removedCount} {removedCount === 1 ? "onderdeel" : "onderdelen"}
+              </span>
+            )}
           </p>
         </div>
         <AddPackageButton compact />
