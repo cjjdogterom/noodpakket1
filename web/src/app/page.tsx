@@ -20,10 +20,10 @@ const homeFaq = faq.slice(0, 4);
  */
 const uses: Array<{ what: string; amount: string; how: string }> = [
   { what: "Koken", amount: "4,5 tot 6 uur vuur", how: "Gasstel met 3 butaan-cassettes van 227 g. Water koken, soep opwarmen, koffie zetten." },
-  { what: "Licht", amount: "± 400 uur kaarslicht", how: "100 waxinelichtjes van 4 uur, een LED-lantaarn voor de kamer en een hoofdlamp voor de trap." },
+  { what: "Licht", amount: "± 400 uur kaarslicht", how: "100 waxinelichtjes van 4 uur, een LED-lantaarn voor de kamer, een zaklamp van 350 lumen en een hoofdlamp voor de trap." },
   { what: "Warmte", amount: "5 dekens", how: "2 fleecedekens voor op de bank en 3 reddingsdekens die je lichaamswarmte vasthouden." },
   { what: "Nieuws", amount: "Zonder batterij", how: "Noodradio met slinger en zonnepaneel, zodat je de calamiteitenzender blijft horen." },
-  { what: "Opladen", amount: "2–3 keer je telefoon", how: "Powerbank van 10.000 mAh, plus 20 AA- en 20 AAA-batterijen voor lamp en lantaarn." },
+  { what: "Opladen", amount: "2–3 keer je telefoon", how: "Powerbank van 10.000 mAh, plus 20 AA- en 20 AAA-batterijen voor de lampen en de lantaarn." },
 ];
 
 export default function HomePage() {

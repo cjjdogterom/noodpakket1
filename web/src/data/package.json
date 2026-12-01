@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T09:27:32.298540Z",
+  "updatedAt": "2026-12-01T09:57:31.861975Z",
   "updatedBy": "code",
   "package": {
     "name": "Noodpakket thuis",
@@ -47,6 +47,11 @@
       },
       {
         "productId": "hoofdlamp-led",
+        "perPerson": 0,
+        "perHousehold": 1
+      },
+      {
+        "productId": "zaklamp-led",
         "perPerson": 0,
         "perHousehold": 1
       },

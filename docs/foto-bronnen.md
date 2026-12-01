@@ -18,3 +18,4 @@
 
 ## Nog een illustratie (geen foto gevonden of geblokkeerd)
 waterzuivering-tabletten, nooddeken, brandblusdeken, slaapzak, noodtoilet-zakken, maaltijd-gevriesdroogd. Het grote beeld bovenaan (hero) is ook nog een illustratie.
+- zaklamp-led.webp: Action, artikel 3224747 (https://www.action.com/nl-nl/p/3224747/zaklamp/), 01-12-2026.
