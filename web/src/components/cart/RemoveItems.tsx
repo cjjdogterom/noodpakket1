@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import clsx from "clsx";
 import { Check } from "lucide-react";
 import { formatEuro, removableLines, shortName } from "@/components/catalog/lookup";
@@ -13,6 +14,8 @@ import { useCart } from "@/hooks/useCart";
  */
 export function RemoveItems({ className }: { className?: string }) {
   const { packageLine, setRemoved } = useCart();
+  // Open/dicht bepaalt de klant zelf; aan- of uitvinken klapt de lijst nooit dicht.
+  const [open, setOpen] = useState(() => (packageLine?.removedItems.length ?? 0) > 0);
   const lines = removableLines();
   if (!packageLine || lines.length === 0) return null;
   const removed = new Set(packageLine.removedItems);
@@ -20,7 +23,11 @@ export function RemoveItems({ className }: { className?: string }) {
   const lastOne = lines.length - removed.size <= 1;
 
   return (
-    <details className={clsx("group rounded-[16px] border border-line bg-surface", className)} open={removed.size > 0}>
+    <details
+      className={clsx("group rounded-[16px] border border-line bg-surface", className)}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
         <span>
           <span className="block text-[15px] font-medium">Heb je iets hiervan al in huis?</span>
