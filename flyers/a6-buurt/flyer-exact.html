@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Flyer A6 – zonderstroomengas.nl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+  /*
+   * A6 staand: 105 × 148 mm eindformaat.
+   * --bleed = 3mm voor de drukker (afloop), 0mm voor een exacte versie.
+   * Tekst blijft minstens 5 mm binnen de snijrand.
+   */
+  :root {
+    --bleed: 0mm;
+    --paper: #f4f5f2;
+    --tile: #e7eae5;
+    --ink: #141917;
+    --muted: #4d5551;
+    --pine: #1f5041;
+    --pine-deep: #153a2f;
+    --lamp: #f0a236;
+  }
+  @page { size: calc(105mm + 2 * var(--bleed)) calc(148mm + 2 * var(--bleed)); margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--paper); }
+  body {
+    width: calc(105mm + 2 * var(--bleed));
+    height: calc(148mm + 2 * var(--bleed));
+    font-family: "Geist", system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-feature-settings: "ss01";
+  }
+  .sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    overflow: hidden;
+  }
+  .top {
+    padding: calc(var(--bleed) + 7mm) calc(var(--bleed) + 7mm) 5mm;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand { display: flex; align-items: center; gap: 2mm; font-size: 7.5pt; font-weight: 600; letter-spacing: -0.01em; }
+  .brand svg { width: 4.6mm; height: 4.6mm; }
+  h1 {
+    margin-top: 7mm;
+    font-size: 23pt;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    max-width: 80mm;
+  }
+  p { font-size: 8.6pt; line-height: 1.45; color: var(--muted); max-width: 86mm; }
+  p.lead { margin-top: 4.5mm; color: var(--ink); }
+  p.us { margin-top: 3.2mm; }
+  p strong { color: var(--ink); font-weight: 600; }
+  .photos {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 1.8mm;
+    height: 21mm;
+  }
+  .photos div { position: relative; background: var(--tile); border-radius: 2.6mm; overflow: hidden; }
+  .photos img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; mix-blend-mode: multiply; }
+  .offer {
+    background: var(--pine);
+    color: #fff;
+    padding: 6mm calc(var(--bleed) + 7mm) calc(var(--bleed) + 6.5mm);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5mm;
+    align-items: center;
+  }
+  .offer .big { font-size: 19pt; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .offer .code-line { margin-top: 2.2mm; font-size: 8.4pt; color: #d8e3dd; }
+  .code {
+    display: inline-block;
+    margin-left: 1mm;
+    padding: 0.9mm 2.2mm;
+    border-radius: 1.4mm;
+    background: var(--lamp);
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 9.6pt;
+    letter-spacing: 0.02em;
+  }
+  .offer .url { margin-top: 3.4mm; font-size: 9.4pt; font-weight: 600; color: #fff; }
+  .offer .small { margin-top: 0.8mm; font-size: 7pt; color: #b9ccc2; }
+  .qr { text-align: center; }
+  .qr .box { background: #fff; border-radius: 2.4mm; padding: 2.6mm; width: 27mm; height: 27mm; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .qr span { display: block; margin-top: 1.4mm; font-size: 6.8pt; color: #d8e3dd; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="3" y="2" width="26" height="28" rx="8" fill="#1F5041" />
+          <path d="M10 11h12M10 16.5h7" stroke="#E3EAE5" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M17.8 22.4l2.6 2.6 4.8-5.6" stroke="#F0A236" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        zonderstroomengas.nl
+      </div>
+
+      <h1>Ook zo geschrokken van de stroomuitval?</h1>
+
+      <p class="lead">
+        Geen licht, geen warm eten, geen nieuws en een telefoon die langzaam leegloopt.
+        Pas als het misgaat merk je hoe afhankelijk we zijn van stroom en gas.
+      </p>
+      <p class="us">
+        Wij zijn <strong>twee jongens uit de buurt</strong> en hebben voor de buurt een noodpakket samengesteld.
+        Alles om thuis door te kunnen: <strong>koken, licht, warmte, radio en opladen</strong>. In één doos, gratis bij je thuis bezorgd.
+      </p>
+
+      <div class="photos" aria-hidden="true">
+        <div><img src="gasstel.jpg" alt=""></div>
+        <div><img src="lantaarn.jpg" alt=""></div>
+        <div><img src="radio.png" alt=""></div>
+        <div><img src="zaklamp.webp" alt=""></div>
+      </div>
+    </div>
+
+    <div class="offer">
+      <div>
+        <div class="big">10% korting</div>
+        <div class="code-line">met de code <span class="code">Baarsjes10</span></div>
+        <div class="url">Bestel op zonderstroomengas.nl</div>
+        <div class="small">Vul de code in bij het afrekenen. Gratis bezorging.</div>
+      </div>
+      <div class="qr">
+        <div class="box"><img src="qr.svg" alt="QR-code naar zonderstroomengas.nl"></div>
+        <span>Scan en bestel</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
