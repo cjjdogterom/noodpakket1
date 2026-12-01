@@ -1,6 +1,8 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getOrderStore } from "@/lib/orders/supabase-store";
 import { getPaymentDeps } from "@/lib/payments/deps";
@@ -259,5 +261,117 @@ export async function updateProductSettings(_prev: ActionState, formData: FormDa
     );
     revalidatePath("/admin/voorraad");
     return "Opgeslagen.";
+  });
+}
+
+const editSchema = z
+  .object({
+    orderId: z.string().uuid(),
+    firstName: z.string().trim().min(1, "Vul een voornaam in.").max(80),
+    lastName: z.string().trim().min(1, "Vul een achternaam in.").max(80),
+    email: z.string().trim().toLowerCase().pipe(z.email({ message: "Vul een geldig e-mailadres in." })),
+    phone: z.string().trim().max(30).optional(),
+    street: z.string().trim().min(1, "Vul een straat in.").max(120),
+    houseNumber: z.string().trim().min(1, "Vul een huisnummer in.").max(20),
+    postalCode: z.string().trim().min(1, "Vul een postcode in.").max(12),
+    city: z.string().trim().min(1, "Vul een woonplaats in.").max(80),
+    country: z.enum(["NL", "BE"]),
+  })
+  .superRefine((v, ctx) => {
+    const pc = v.postalCode.replace(/\s+/g, "").toUpperCase();
+    const ok = v.country === "NL" ? /^[1-9][0-9]{3}[A-Z]{2}$/.test(pc) : /^[1-9][0-9]{3}$/.test(pc);
+    if (!ok) ctx.addIssue({ code: "custom", path: ["postalCode"], message: v.country === "NL" ? "Postcode: 1234 AB." : "Postcode: 4 cijfers." });
+  });
+
+/** Klant- en adresgegevens van een order aanpassen. Bedragen en inhoud blijven ongewijzigd (die horen bij de betaling). */
+export async function updateOrderDetails(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return guarded(async () => {
+    const parsed = editSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Controleer de gegevens.");
+    const v = parsed.data;
+    const pc = v.postalCode.replace(/\s+/g, "").toUpperCase();
+    const postalCode = v.country === "NL" ? `${pc.slice(0, 4)} ${pc.slice(4)}` : pc;
+    check(
+      await getServiceSupabase()
+        .from("orders")
+        .update({
+          first_name: v.firstName,
+          last_name: v.lastName,
+          email: v.email,
+          phone: v.phone || null,
+          street: v.street,
+          house_number: v.houseNumber,
+          postal_code: postalCode,
+          city: v.city,
+          country: v.country,
+        })
+        .eq("id", v.orderId),
+      "order bijwerken",
+    );
+    revalidatePath(`/admin/orders/${v.orderId}`);
+    revalidatePath("/admin/orders");
+    return "Gegevens opgeslagen.";
+  });
+}
+
+/** Betaalde order annuleren (niet versturen). Terugbetalen gaat apart via 'Terugbetalen via Mollie'. */
+export async function cancelOrder(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return guarded(async () => {
+    const orderId = String(formData.get("orderId"));
+    const undo = formData.get("undo") === "ja";
+    if (!undo && formData.get("confirm") !== "ja") throw new Error("Vink de bevestiging aan.");
+    const db = getServiceSupabase();
+    const order = check(
+      await db.from("orders").select("id, order_number, fulfilment_status").eq("id", orderId).maybeSingle(),
+      "order lezen",
+    ) as { id: string; order_number: number; fulfilment_status: string } | null;
+    if (!order) throw new Error("Order niet gevonden");
+    if (!undo && ["shipped", "delivered"].includes(order.fulfilment_status)) {
+      throw new Error("Deze order is al verzonden. Laat de klant retourneren en betaal terug via Mollie.");
+    }
+    check(await db.from("orders").update({ fulfilment_status: undo ? "unfulfilled" : "canceled" }).eq("id", orderId), "order annuleren");
+    revalidatePath(`/admin/orders/${orderId}`);
+    revalidatePath("/admin/orders");
+    return undo
+      ? `Annulering van order #${order.order_number} teruggedraaid.`
+      : `Order #${order.order_number} geannuleerd. Vergeet niet terug te betalen via Mollie als de klant al betaald heeft.`;
+  });
+}
+
+const DELETABLE_PAYMENT = ["open", "failed", "expired", "canceled"];
+
+/** Order helemaal verwijderen. Alleen als hij NIET betaald is; betaalde orders moeten 7 jaar bewaard blijven. */
+export async function deleteOrder(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  let deletedNumber: number | null = null;
+  const result = await guarded(async () => {
+    const orderId = String(formData.get("orderId"));
+    if (formData.get("confirm") !== "ja") throw new Error("Vink de bevestiging aan.");
+    const db = getServiceSupabase();
+    const { data, error } = await db.from("orders").delete().eq("id", orderId).in("payment_status", DELETABLE_PAYMENT).select("order_number");
+    if (error) throw new Error(`Verwijderen lukte niet: ${error.message}`);
+    if (!data?.length) throw new Error("Betaalde orders kun je niet verwijderen (bewaarplicht 7 jaar). Annuleer hem en betaal terug.");
+    revalidatePath("/admin/orders");
+    deletedNumber = data[0].order_number as number;
+    return `Order #${deletedNumber} verwijderd.`;
+  });
+  // Na verwijderen terug naar de lijst (redirect mag niet binnen guarded, die zou hem als fout opvangen).
+  if (result.ok && deletedNumber !== null) redirect(`/admin/orders?verwijderd=${deletedNumber}`);
+  return result;
+}
+
+/** Alle onbetaalde orders ouder dan een dag in één keer opruimen (bijv. testbestellingen en afgebroken betalingen). */
+export async function deleteStaleUnpaidOrders(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  return guarded(async () => {
+    if (formData.get("confirm") !== "ja") throw new Error("Vink de bevestiging aan.");
+    const before = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data, error } = await getServiceSupabase()
+      .from("orders")
+      .delete()
+      .in("payment_status", DELETABLE_PAYMENT)
+      .lt("created_at", before)
+      .select("order_number");
+    if (error) throw new Error(`Opruimen lukte niet: ${error.message}`);
+    revalidatePath("/admin/orders");
+    return data?.length ? `${data.length} onbetaalde order(s) verwijderd: #${data.map((d) => d.order_number).join(", #")}.` : "Er waren geen onbetaalde orders ouder dan een dag.";
   });
 }

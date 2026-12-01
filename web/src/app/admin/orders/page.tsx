@@ -1,6 +1,8 @@
 import { isConfigured } from "@/lib/env";
 import { formatEuro } from "@/lib/money";
 import { getServiceSupabase } from "@/lib/supabase/server";
+import { deleteStaleUnpaidOrders } from "../actions";
+import { ActionForm } from "../_components/ActionForm";
 import { orderStage, STAGE_FILTERS, STAGE_LABEL, type OrderStage } from "@/lib/orders/flow";
 import Link from "next/link";
 import { Badge, card, formatDate, input, NotConfigured, PageTitle, statusTone, td, TextLink, th } from "../_components/ui";
@@ -52,6 +54,9 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageTitle sub="Laatste 200 orders. Werk ze af: betaald → ingepakt → verzonden.">Orders</PageTitle>
+      {sp.verwijderd ? (
+        <p role="status" className="mb-4 rounded-lg bg-sage px-3 py-2 text-sm">Order #{sp.verwijderd} is verwijderd.</p>
+      ) : null}
       <nav className="mb-4 flex flex-wrap gap-2 text-sm" aria-label="Verwerkingsstap">
         {[["", "Alle orders"], ...Object.entries(STAGE_FILTERS).map(([k, v]) => [k, v.label])].map(([key, label]) => (
           <Link
@@ -132,6 +137,18 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
           </tbody>
         </table>
       </div>
+      <details className="mt-6 text-sm">
+        <summary className="cursor-pointer font-semibold text-muted">Opruimen: onbetaalde orders</summary>
+        <ActionForm action={deleteStaleUnpaidOrders} submitLabel="Onbetaalde orders ouder dan 1 dag verwijderen" className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="w-full text-xs text-muted">
+            Verwijdert orders die nooit betaald zijn (open, mislukt, verlopen of geannuleerd), zoals testbestellingen en afgebroken
+            betalingen. Betaalde orders blijven altijd staan.
+          </p>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" name="confirm" value="ja" /> Ja, verwijderen
+          </label>
+        </ActionForm>
+      </details>
     </>
   );
 }

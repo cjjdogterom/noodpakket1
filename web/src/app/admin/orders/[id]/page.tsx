@@ -7,6 +7,7 @@ import { products } from "@/data/catalog";
 import { refundOrder, retryOrderSteps } from "../../actions";
 import { ActionForm } from "../../_components/ActionForm";
 import { OrderFlow } from "../../_components/OrderFlow";
+import { OrderManage } from "../../_components/OrderManage";
 import { Badge, card, formatDate, input, NotConfigured, PageTitle, statusTone, td, TextLink, th } from "../../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -193,6 +194,23 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           </ActionForm>
         </section>
       ) : null}
+      <OrderManage
+        order={{
+          id: order.id,
+          orderNumber: order.orderNumber,
+          paymentStatus: order.paymentStatus,
+          fulfilmentStatus: order.fulfilmentStatus,
+          firstName: order.firstName,
+          lastName: order.lastName,
+          email: order.email,
+          phone: order.phone,
+          street: order.street,
+          houseNumber: order.houseNumber,
+          postalCode: order.postalCode,
+          city: order.city,
+          country: order.country,
+        }}
+      />
     </>
   );
 }
