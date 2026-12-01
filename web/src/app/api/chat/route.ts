@@ -3,12 +3,10 @@ import { chatOwnerEmail } from "@/emails/owner";
 import { env, isConfigured } from "@/lib/env";
 import { jsonError } from "@/lib/http";
 import { sendEmail } from "@/lib/email/send";
-import { site } from "@/config/site";
 import {
-  cleanEmail,
   cleanMessage,
-  cleanName,
   hashVisitorKey,
+  isTyping,
   isValidVisitorKey,
   MAX_VISITOR_MESSAGES_PER_10_MIN,
   shouldNotifyOwner,
@@ -20,67 +18,88 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store" };
+const UNAVAILABLE = "De chat is even niet beschikbaar. Probeer het over een paar minuten opnieuw.";
 
 async function findConversation(key: string) {
   const { data, error } = await getServiceSupabase()
     .from("chat_conversations")
-    .select("id, name, email, last_owner_notified_at")
+    .select("id, last_owner_notified_at")
     .eq("visitor_key_hash", hashVisitorKey(key))
-    .maybeSingle<{ id: string; name: string | null; email: string | null; last_owner_notified_at: string | null }>();
+    .maybeSingle<{ id: string; last_owner_notified_at: string | null }>();
   if (error) throw new Error(error.message);
   return data;
 }
 
-/** De berichten van het eigen gesprek van de bezoeker. */
+/** Live-velden (aan het typen / kijkt mee). Bestaan pas na migratie 20261201000007; zonder die kolommen: stil overslaan. */
+async function readOwnerTyping(conversationId: string): Promise<boolean> {
+  const { data, error } = await getServiceSupabase()
+    .from("chat_conversations")
+    .select("owner_typing_at")
+    .eq("id", conversationId)
+    .maybeSingle<{ owner_typing_at: string | null }>();
+  return !error && isTyping(data?.owner_typing_at ?? null);
+}
+
+async function touch(conversationId: string, fields: Record<string, string>) {
+  await getServiceSupabase().from("chat_conversations").update(fields).eq("id", conversationId);
+}
+
+/** Berichten van het eigen gesprek, plus of de eigenaar nu typt. */
 export async function GET(request: Request) {
   const key = new URL(request.url).searchParams.get("key");
   if (!isValidVisitorKey(key)) return jsonError(400, "Ongeldige sleutel.");
-  if (!isConfigured("supabase")) return NextResponse.json({ messages: [] }, { headers: noStore });
+  if (!isConfigured("supabase")) return NextResponse.json({ messages: [], ownerTyping: false }, { headers: noStore });
   try {
     const conversation = await findConversation(key);
-    if (!conversation) return NextResponse.json({ messages: [] }, { headers: noStore });
-    const { data, error } = await getServiceSupabase()
-      .from("chat_messages")
-      .select("id, sender, body, created_at")
-      .eq("conversation_id", conversation.id)
-      .order("id", { ascending: true })
-      .limit(200);
+    if (!conversation) return NextResponse.json({ messages: [], ownerTyping: false }, { headers: noStore });
+    const db = getServiceSupabase();
+    const [{ data, error }, ownerTyping] = await Promise.all([
+      db.from("chat_messages").select("id, sender, body, created_at").eq("conversation_id", conversation.id).order("id").limit(200),
+      readOwnerTyping(conversation.id),
+    ]);
     if (error) throw new Error(error.message);
+    await touch(conversation.id, { visitor_seen_at: new Date().toISOString() });
     const messages: ChatMessageDto[] = (data ?? []).map((m) => ({ id: m.id, sender: m.sender, body: m.body, createdAt: m.created_at }));
-    return NextResponse.json({ messages }, { headers: noStore });
+    return NextResponse.json({ messages, ownerTyping }, { headers: noStore });
   } catch (err) {
     console.error("[chat] lezen mislukt", err instanceof Error ? err.message : err);
-    return jsonError(503, "De chat is even niet beschikbaar.");
+    return jsonError(503, UNAVAILABLE);
   }
 }
 
-/** Nieuw bericht van een bezoeker. */
+/** Nieuw bericht van een bezoeker, of een seintje "ik typ" ({ typing: true }). */
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return jsonError(400, "Ongeldig bericht.");
   // Onzichtbaar veld: alleen bots vullen dit in.
   if (typeof body.website === "string" && body.website.trim()) return NextResponse.json({ ok: true });
   if (!isValidVisitorKey(body.key)) return jsonError(400, "Ongeldige sleutel.");
+  if (!isConfigured("supabase")) return jsonError(503, UNAVAILABLE);
+
+  if (body.typing === true) {
+    try {
+      const conversation = await findConversation(body.key);
+      if (conversation) await touch(conversation.id, { visitor_typing_at: new Date().toISOString(), visitor_seen_at: new Date().toISOString() });
+    } catch {
+      // typen is niet belangrijk genoeg voor een foutmelding
+    }
+    return NextResponse.json({ ok: true }, { headers: noStore });
+  }
+
   const message = cleanMessage(body.message);
   if (!message) return jsonError(400, "Typ een bericht van maximaal 1000 tekens.");
-  if (!isConfigured("supabase")) return jsonError(503, "De chat is even niet beschikbaar. Mail ons gerust.");
 
   const db = getServiceSupabase();
   try {
-    const name = cleanName(body.name);
-    const email = cleanEmail(body.email);
     let conversation = await findConversation(body.key);
     if (!conversation) {
       const { data, error } = await db
         .from("chat_conversations")
-        .insert({ visitor_key_hash: hashVisitorKey(body.key), name, email })
-        .select("id, name, email, last_owner_notified_at")
+        .insert({ visitor_key_hash: hashVisitorKey(body.key) })
+        .select("id, last_owner_notified_at")
         .single();
       if (error) throw new Error(error.message);
       conversation = data;
-    } else if ((name && name !== conversation.name) || (email && email !== conversation.email)) {
-      await db.from("chat_conversations").update({ name: name ?? conversation.name, email: email ?? conversation.email }).eq("id", conversation.id);
-      conversation = { ...conversation, name: name ?? conversation.name, email: email ?? conversation.email };
     }
 
     // Niet te veel berichten achter elkaar.
@@ -100,28 +119,26 @@ export async function POST(request: Request) {
       .single();
     if (insertError) throw new Error(insertError.message);
 
-    const { data: conv } = await db
-      .from("chat_conversations")
-      .select("unread_by_owner")
-      .eq("id", conversation.id)
-      .single<{ unread_by_owner: number }>();
+    const { data: conv } = await db.from("chat_conversations").select("unread_by_owner").eq("id", conversation.id).single<{ unread_by_owner: number }>();
     const notify = shouldNotifyOwner(conversation.last_owner_notified_at);
+    const now = new Date().toISOString();
     await db
       .from("chat_conversations")
       .update({
         status: "open",
         unread_by_owner: (conv?.unread_by_owner ?? 0) + 1,
-        last_message_at: new Date().toISOString(),
-        ...(notify ? { last_owner_notified_at: new Date().toISOString() } : {}),
+        last_message_at: now,
+        ...(notify ? { last_owner_notified_at: now } : {}),
       })
       .eq("id", conversation.id);
+    // Bericht verstuurd = klaar met typen (kolom bestaat pas na migratie 0007; fout negeren).
+    await touch(conversation.id, { visitor_typing_at: new Date(0).toISOString(), visitor_seen_at: now }).catch(() => undefined);
 
     if (notify) {
       const to = env.orderNotifyEmail();
       if (to) {
         try {
-          const mail = chatOwnerEmail({ id: conversation.id, name: conversation.name, email: conversation.email, message });
-          await sendEmail({ to, ...mail, replyTo: conversation.email ?? undefined });
+          await sendEmail({ to, ...chatOwnerEmail({ id: conversation.id, message }) });
         } catch (err) {
           console.error("[chat] melding aan eigenaar mislukt", err instanceof Error ? err.message : err);
         }
@@ -132,6 +149,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, message: dto }, { status: 201, headers: noStore });
   } catch (err) {
     console.error("[chat] opslaan mislukt", err instanceof Error ? err.message : err);
-    return jsonError(503, `De chat is even niet beschikbaar. Mail ons op ${site.email}.`);
+    return jsonError(503, UNAVAILABLE);
   }
 }

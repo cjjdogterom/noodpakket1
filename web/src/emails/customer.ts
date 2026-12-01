@@ -157,20 +157,6 @@ export function subscriptionPausedEmail(firstName: string): RenderedEmail {
   return subscriptionPaymentFailedEmail(firstName, 0, true);
 }
 
-/** Antwoord van de eigenaar op een chatvraag, voor bezoekers die hun e-mailadres achterlieten. */
-export function chatReplyEmail(name: string | null, reply: string): RenderedEmail {
-  const subject = `Antwoord op je vraag aan ${site.name}`;
-  const html = layout(
-    subject,
-    `${p(`Hoi${name ? ` ${name}` : ""},`)}${p("Je stelde een vraag via de chat op onze site. Dit is ons antwoord:")}
-<blockquote style="margin:0 0 18px;padding-left:12px;border-left:3px solid #e6e6e1">${escapeHtml(reply).replace(/\n/g, "<br>")}</blockquote>
-${p("Je kunt gewoon verder chatten op de site, of deze mail beantwoorden.")}
-${button(site.url, `Naar ${site.name}`)}`,
-  );
-  const text = `Hoi${name ? ` ${name}` : ""},\n\nJe stelde een vraag via de chat. Ons antwoord:\n\n${reply}\n\n${site.url}`;
-  return { subject, html, text };
-}
-
 /**
  * Ontvangstbevestiging van een ontbinding (herroeping) via de functie "Overeenkomst ontbinden".
  * De wet (art. 6:230oa BW) vraagt een bevestiging op een duurzame drager, met datum en tijd.

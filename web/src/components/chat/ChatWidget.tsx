@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import clsx from "clsx";
 import { LoaderCircle, MessageCircle, Send, X } from "lucide-react";
-import { site } from "@/config/site";
+import { TypingDots } from "./TypingDots";
 
 interface Msg {
   id: number;
@@ -53,10 +53,9 @@ export function ChatWidget() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
-  const [showContact, setShowContact] = useState(false);
+  const [ownerTyping, setOwnerTyping] = useState(false);
+  const lastTypingPing = useRef(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unread, setUnread] = useState(0);
@@ -68,9 +67,10 @@ export function ChatWidget() {
     try {
       const res = await fetch(`/api/chat?key=${encodeURIComponent(keyRef.current)}`, { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { messages?: Msg[] };
+      const data = (await res.json()) as { messages?: Msg[]; ownerTyping?: boolean };
       const list = data.messages ?? [];
       setMessages(list);
+      setOwnerTyping(!!data.ownerTyping);
       const seen = Number(readStorage(SEEN_STORAGE) ?? 0);
       setUnread(list.filter((m) => m.sender === "owner" && m.id > seen).length);
     } catch {
@@ -84,7 +84,7 @@ export function ChatWidget() {
     const hasConversation = !!readStorage(KEY_STORAGE);
     if (!open && !hasConversation) return;
     void load();
-    const timer = setInterval(() => void load(), open ? 5000 : 60000);
+    const timer = setInterval(() => void load(), open ? 2500 : 60000);
     return () => clearInterval(timer);
   }, [open, load, pathname]);
 
@@ -95,9 +95,22 @@ export function ChatWidget() {
     if (lastOwner) writeStorage(SEEN_STORAGE, String(lastOwner.id));
     setUnread(0);
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
-  }, [open, messages]);
+  }, [open, messages, ownerTyping]);
 
   if (pathname?.startsWith("/admin")) return null;
+
+  /** Seintje "bezoeker typt" naar de admin, hooguit eens per 2,5 s (alleen als er al een gesprek is). */
+  function pingTyping() {
+    const now = Date.now();
+    if (now - lastTypingPing.current < 2500 || messages.length === 0) return;
+    lastTypingPing.current = now;
+    keyRef.current ??= getVisitorKey();
+    void fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: keyRef.current, typing: true }),
+    }).catch(() => undefined);
+  }
 
   async function send(e: FormEvent) {
     e.preventDefault();
@@ -110,16 +123,16 @@ export function ChatWidget() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: keyRef.current, message: body, name, email, website: honeypot }),
+        body: JSON.stringify({ key: keyRef.current, message: body, website: honeypot }),
       });
       const data = (await res.json().catch(() => null)) as { message?: Msg; error?: string } | null;
       if (!res.ok || !data?.message) {
-        setError(data?.error ?? `Versturen lukte niet. Mail ons gerust op ${site.email}.`);
+        setError(data?.error ?? "Versturen lukte niet. Probeer het opnieuw.");
         return;
       }
       setMessages((m) => [...m, data.message!]);
       setText("");
-      setShowContact(false);
+      lastTypingPing.current = 0;
     } catch {
       setError("Geen verbinding. Probeer het opnieuw.");
     } finally {
@@ -186,6 +199,13 @@ export function ChatWidget() {
                 </div>
               </div>
             ))}
+            {ownerTyping && (
+              <div className="flex justify-start">
+                <div className="rounded-2xl rounded-bl-md bg-surface px-4 py-3 text-muted">
+                  <TypingDots label="aan het typen…" />
+                </div>
+              </div>
+            )}
           </div>
 
           <form onSubmit={send} className="border-t border-line bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
@@ -199,36 +219,13 @@ export function ChatWidget() {
               aria-hidden="true"
               name="website"
             />
-            {showContact ? (
-              <div className="mb-2 grid grid-cols-2 gap-2">
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Naam (optioneel)"
-                  aria-label="Naam (optioneel)"
-                  autoComplete="given-name"
-                  className="h-11 rounded-xl border border-line bg-white px-3 text-[15px]"
-                />
-                <input
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="E-mail (optioneel)"
-                  aria-label="E-mail (optioneel)"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  className="h-11 rounded-xl border border-line bg-white px-3 text-[15px]"
-                />
-              </div>
-            ) : (
-              <button type="button" onClick={() => setShowContact(true)} className="mb-2 text-sm font-medium text-pine underline underline-offset-4">
-                Antwoord ook per mail? Laat je e-mail achter
-              </button>
-            )}
             <div className="flex items-end gap-2">
               <textarea
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  if (e.target.value.trim()) pingTyping();
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.shiftKey) {
                     e.preventDefault();
@@ -256,7 +253,8 @@ export function ChatWidget() {
               </p>
             )}
             <p className="mt-2 text-[11px] leading-snug text-muted">
-              We bewaren je berichten om je te helpen. Zie de <a href="/privacy" className="underline">privacyverklaring</a>.
+              Antwoorden verschijnen hier in de chat. We bewaren je berichten om je te helpen; zie de{" "}
+              <a href="/privacy" className="underline">privacyverklaring</a>.
             </p>
           </form>
         </section>

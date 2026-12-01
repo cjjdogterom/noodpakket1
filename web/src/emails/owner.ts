@@ -108,18 +108,17 @@ ${button(adminUrl, `Order #${order.orderNumber} openen`)}`,
 }
 
 /** Melding aan de eigenaar: er is een chatbericht binnengekomen. */
-export function chatOwnerEmail(chat: { id: string; name: string | null; email: string | null; message: string }): RenderedEmail {
-  const who = chat.name ?? chat.email ?? "Een bezoeker";
-  const subject = `Nieuw chatbericht van ${who}`;
+export function chatOwnerEmail(chat: { id: string; message: string }): RenderedEmail {
+  const subject = "Nieuw chatbericht op de site";
   const adminUrl = `${site.url.replace(/\/$/, "")}/admin/chat/${chat.id}`;
   const html = layout(
     subject,
-    `${p(`${who} stuurde een bericht via de chat op ${site.name}:`)}
+    `${p(`Een bezoeker stuurde een bericht via de chat op ${site.name}:`)}
 <blockquote style="margin:0 0 18px;padding-left:12px;border-left:3px solid #e6e6e1">${escapeHtml(chat.message).replace(/\n/g, "<br>")}</blockquote>
-${chat.email ? p(`E-mailadres van de bezoeker: ${chat.email}`) : p("De bezoeker heeft geen e-mailadres achtergelaten; antwoord in de chat.")}
+${p("Antwoord in de admin; de bezoeker ziet je antwoord in de chat.")}
 ${button(adminUrl, "Antwoorden in de admin")}`,
   );
-  const text = `${who} stuurde een chatbericht:\n\n${chat.message}\n\n${chat.email ? `E-mail: ${chat.email}\n` : ""}Antwoorden: ${adminUrl}`;
+  const text = `Een bezoeker stuurde een chatbericht:\n\n${chat.message}\n\nAntwoorden: ${adminUrl}`;
   return { subject, html, text };
 }
 

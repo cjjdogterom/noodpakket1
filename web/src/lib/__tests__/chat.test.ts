@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanEmail, cleanMessage, hashVisitorKey, isValidVisitorKey, shouldNotifyOwner } from "@/lib/chat/chat";
+import { cleanMessage, hashVisitorKey, isOnline, isTyping, isValidVisitorKey, shouldNotifyOwner } from "@/lib/chat/chat";
 
 describe("chat", () => {
   it("accepteert alleen echte willekeurige sleutels", () => {
@@ -23,9 +23,13 @@ describe("chat", () => {
     expect(cleanMessage(5)).toBeNull();
   });
 
-  it("controleert e-mailadressen", () => {
-    expect(cleanEmail(" Iemand@Example.NL ")).toBe("iemand@example.nl");
-    expect(cleanEmail("geen-mail")).toBeNull();
+  it("toont 'aan het typen' alleen kort na het laatste seintje, en 'kijkt mee' iets langer", () => {
+    const now = new Date("2026-12-01T12:00:10Z");
+    expect(isTyping("2026-12-01T12:00:06Z", now)).toBe(true);
+    expect(isTyping("2026-12-01T12:00:00Z", now)).toBe(false);
+    expect(isTyping(null, now)).toBe(false);
+    expect(isOnline("2026-12-01T12:00:00Z", now)).toBe(true);
+    expect(isOnline("2026-12-01T11:59:50Z", now)).toBe(false);
   });
 
   it("mailt de eigenaar bij het eerste bericht en daarna hooguit eens per 10 minuten", () => {

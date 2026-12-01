@@ -27,9 +27,8 @@ export default function PrivacyPage() {
           kaartgegevens.
         </li>
         <li>
-          <strong>Chat:</strong> je berichten, en je naam en e-mailadres als je die zelf invult. Nodig om je vraag te beantwoorden; met
-          je e-mailadres sturen we ons antwoord ook per mail. Je browser bewaart een willekeurige code zodat je je eigen gesprek terugziet;
-          wij bewaren alleen een versleutelde versie daarvan.
+          <strong>Chat:</strong> je berichten, om je vraag te beantwoorden. Je browser bewaart een willekeurige code zodat je je eigen
+          gesprek terugziet; wij bewaren alleen een versleutelde versie daarvan, en verder niets over wie je bent.
         </li>
         <li>
           <strong>Zakelijke aanvraag of e-mail:</strong> de gegevens die je zelf invult, om je vraag te beantwoorden.

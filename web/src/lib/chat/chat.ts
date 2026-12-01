@@ -24,22 +24,23 @@ export function cleanMessage(raw: unknown): string | null {
   return text;
 }
 
-export function cleanName(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const v = raw.trim().slice(0, 80);
-  return v || null;
-}
-
-export function cleanEmail(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const v = raw.trim().toLowerCase().slice(0, 200);
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : null;
-}
-
 /** Moet de eigenaar nu een mail krijgen? Eerste bericht, of het vorige seintje is lang genoeg geleden. */
 export function shouldNotifyOwner(lastNotifiedAt: string | null, now: Date = new Date()): boolean {
   if (!lastNotifiedAt) return true;
   return now.getTime() - new Date(lastNotifiedAt).getTime() >= OWNER_NOTIFY_COOLDOWN_MS;
+}
+
+/** "Aan het typen" geldt zolang het laatste seintje hooguit 6 seconden oud is. */
+export const TYPING_WINDOW_MS = 6000;
+/** "Kijkt nu mee" zolang de bezoeker in de laatste 15 seconden berichten ophaalde. */
+export const ONLINE_WINDOW_MS = 15000;
+
+export function isTyping(at: string | null, now: Date = new Date()): boolean {
+  return !!at && now.getTime() - new Date(at).getTime() < TYPING_WINDOW_MS;
+}
+
+export function isOnline(at: string | null, now: Date = new Date()): boolean {
+  return !!at && now.getTime() - new Date(at).getTime() < ONLINE_WINDOW_MS;
 }
 
 export interface ChatMessageDto {
