@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { getSiteMode } from "@/config/site-mode";
 import { VisitTracker } from "@/components/analytics/VisitTracker";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 import "./globals.css";
 
 const geist = Geist({
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="inhoud" className="min-h-[70vh]">{children}</main>
           {isAdminSite ? null : <SiteFooter />}
           {isAdminSite ? null : <VisitTracker />}
+          {isAdminSite ? null : <ChatWidget />}
         </CartProvider>
       </body>
     </html>

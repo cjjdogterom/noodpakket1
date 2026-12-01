@@ -27,6 +27,11 @@ export default function PrivacyPage() {
           kaartgegevens.
         </li>
         <li>
+          <strong>Chat:</strong> je berichten, en je naam en e-mailadres als je die zelf invult. Nodig om je vraag te beantwoorden; met
+          je e-mailadres sturen we ons antwoord ook per mail. Je browser bewaart een willekeurige code zodat je je eigen gesprek terugziet;
+          wij bewaren alleen een versleutelde versie daarvan.
+        </li>
+        <li>
           <strong>Zakelijke aanvraag of e-mail:</strong> de gegevens die je zelf invult, om je vraag te beantwoorden.
         </li>
         <li>
@@ -37,7 +42,7 @@ export default function PrivacyPage() {
       <h2>Hoe lang we het bewaren</h2>
       <ul>
         <li>Bestel- en factuurgegevens: 7 jaar, vanwege de fiscale bewaarplicht.</li>
-        <li>Vragen en zakelijke aanvragen: maximaal 2 jaar na het laatste contact.</li>
+        <li>Vragen, chatgesprekken en zakelijke aanvragen: maximaal 2 jaar na het laatste contact.</li>
       </ul>
 
       <h2>Met wie we gegevens delen</h2>
