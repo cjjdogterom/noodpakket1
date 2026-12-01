@@ -4,6 +4,7 @@ import { Fragment, useActionState, useMemo, useState } from "react";
 import { AlertTriangle, RotateCcw, Save, ShoppingCart, Sparkles } from "lucide-react";
 import type { PackageDef } from "@/lib/types";
 import { savePackage, type SavePackageState } from "@/app/admin/pakket/actions";
+import { EuroInput } from "./EuroInput";
 
 export interface EditorProduct {
   id: string;
@@ -122,9 +123,9 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
           </label>
           <label className="mt-2 block max-w-56 text-xs font-semibold text-muted">
             Pakketprijs (€, incl. btw)
-            <input type="number" step="0.05" min={1} value={(meta.priceCents / 100).toFixed(2)} onChange={(e) => setMeta({ ...meta, priceCents: Math.round(Number(e.target.value) * 100) || 0 })} className="mt-1 w-full rounded-md border border-line bg-white px-2 py-1.5 font-mono text-sm text-ink" />
+            <EuroInput cents={meta.priceCents} onChange={(priceCents) => setMeta((m) => ({ ...m, priceCents }))} className="mt-1 w-full rounded-md border border-line bg-white px-2 py-1.5 font-mono text-sm text-ink" />
           </label>
-          <button type="button" onClick={() => setMeta({ ...meta, priceCents: suggested })} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-pine hover:underline">
+          <button type="button" onClick={() => setMeta((m) => ({ ...m, priceCents: suggested }))} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-pine hover:underline">
             <Sparkles className="size-3.5" aria-hidden /> Zet op ±30% marge ({euro(suggested)})
           </button>
         </section>
@@ -212,13 +213,10 @@ export function PackageEditor({ initial, products }: { initial: PackageDef; prod
                           {r.qty > 0 ? (
                             <span className="inline-flex items-center gap-1 font-mono text-xs text-muted">
                               −€
-                              <input
-                                type="number"
-                                step="0.50"
-                                min={0}
+                              <EuroInput
                                 aria-label={`Korting als ${p.name} wordt weggelaten`}
-                                value={(r.credit / 100).toFixed(2)}
-                                onChange={(e) => setRow(p.id, { credit: Math.max(0, Math.round(Number(e.target.value) * 100) || 0) })}
+                                cents={r.credit}
+                                onChange={(credit) => setRow(p.id, { credit })}
                                 className="w-20 rounded-md border border-line bg-white px-1.5 py-1 text-right font-mono text-sm text-ink"
                               />
                             </span>
