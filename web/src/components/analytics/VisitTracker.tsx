@@ -17,7 +17,13 @@ export function VisitTracker() {
     // Nooit dezelfde pagina twee keer achter elkaar tellen (bijv. door een dubbele render).
     if (lastSent.current === pathname) return;
     lastSent.current = pathname;
-    const payload = JSON.stringify({ path: pathname, referrer: first.current ? document.referrer : "" });
+    // Bron-label uit de link (alleen bij de eerste pagina van het bezoek): ?bron=flyer, ?ref=…, utm_source=…
+    let source = "";
+    if (first.current) {
+      const q = new URLSearchParams(window.location.search);
+      source = q.get("bron") ?? q.get("ref") ?? q.get("utm_source") ?? "";
+    }
+    const payload = JSON.stringify({ path: pathname, referrer: first.current ? document.referrer : "", source });
     first.current = false;
     try {
       const blob = new Blob([payload], { type: "application/json" });

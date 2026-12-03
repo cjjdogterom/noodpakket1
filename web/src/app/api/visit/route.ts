@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { isConfigured } from "@/lib/env";
-import { amsterdamDay, cleanPath, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
+import { amsterdamDay, cleanCity, cleanCountry, cleanPath, cleanSource, deviceType, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
 import { getServiceSupabase } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const ua = h.get("user-agent") ?? "";
     if (isBot(ua)) return done();
 
-    const body = (await request.json().catch(() => null)) as { path?: unknown; referrer?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as { path?: unknown; referrer?: unknown; source?: unknown } | null;
     const path = cleanPath(body?.path);
     if (!path) return done();
 
@@ -27,9 +27,18 @@ export async function POST(request: Request) {
     const day = amsterdamDay();
     const ownHost = h.get("host") ?? "";
 
-    const { error } = await getServiceSupabase()
-      .from("page_views")
-      .insert({ day, visitor_hash: visitorHash(secret, day, ip, ua), path, referrer_host: referrerHost(body?.referrer, ownHost) });
+    const base = { day, visitor_hash: visitorHash(secret, day, ip, ua), path, referrer_host: referrerHost(body?.referrer, ownHost) };
+    // Stad/land schat Vercel uit het IP-adres; we bewaren alleen de stad, nooit het IP-adres.
+    const details = {
+      city: cleanCity(h.get("x-vercel-ip-city")),
+      country: cleanCountry(h.get("x-vercel-ip-country")),
+      device: deviceType(ua),
+      source: cleanSource(body?.source),
+    };
+    const db = getServiceSupabase();
+    let { error } = await db.from("page_views").insert({ ...base, ...details });
+    // Zonder migratie 20261203000008 bestaan de extra kolommen nog niet: dan alleen de basis tellen.
+    if (error && /column|schema cache/i.test(error.message)) ({ error } = await db.from("page_views").insert(base));
     if (error) throw new Error(error.message);
   } catch (err) {
     console.error("[visit] tellen mislukt", err instanceof Error ? err.message : err);

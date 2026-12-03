@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amsterdamDay, cleanPath, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
+import { amsterdamDay, cleanCity, cleanCountry, cleanPath, cleanSource, deviceType, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
 
 describe("bezoekers tellen", () => {
   it("dezelfde bezoeker op dezelfde dag krijgt dezelfde code, de volgende dag een andere", () => {
@@ -36,5 +36,22 @@ describe("bezoekers tellen", () => {
     expect(referrerHost("https://zonderstroomengas.nl/pakket", "zonderstroomengas.nl")).toBeNull();
     expect(referrerHost("", "zonderstroomengas.nl")).toBeNull();
     expect(referrerHost("geen-url", "zonderstroomengas.nl")).toBeNull();
+  });
+
+  it("herkent het soort apparaat", () => {
+    expect(deviceType("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile Safari")).toBe("mobiel");
+    expect(deviceType("Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile Safari")).toBe("mobiel");
+    expect(deviceType("Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)")).toBe("tablet");
+    expect(deviceType("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari")).toBe("computer");
+  });
+
+  it("maakt bron, stad en land schoon", () => {
+    expect(cleanSource(" Flyer ")).toBe("flyer");
+    expect(cleanSource("<script>")).toBe("script");
+    expect(cleanSource("")).toBeNull();
+    expect(cleanCity("Den%20Haag")).toBe("Den Haag");
+    expect(cleanCity(null)).toBeNull();
+    expect(cleanCountry("NL")).toBe("NL");
+    expect(cleanCountry("Nederland")).toBeNull();
   });
 });

@@ -38,3 +38,31 @@ export function referrerHost(raw: unknown, ownHost: string): string | null {
     return null;
   }
 }
+
+/** Soort apparaat uit de browserinformatie. */
+export function deviceType(userAgent: string): "mobiel" | "tablet" | "computer" {
+  if (/ipad|tablet|kindle|silk|playbook|(android(?!.*mobile))/i.test(userAgent)) return "tablet";
+  if (/mobi|iphone|ipod|android|windows phone|blackberry|opera mini/i.test(userAgent)) return "mobiel";
+  return "computer";
+}
+
+/** Bron-label uit de link: ?bron=flyer, ?ref=… of utm_source=…; kleine letters, alleen a-z, 0-9, - en _. */
+export function cleanSource(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const v = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);
+  return v || null;
+}
+
+/** Stad uit de Vercel-header (URL-gecodeerd, bijv. "Den%20Haag"). */
+export function cleanCity(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    return decodeURIComponent(raw).slice(0, 80) || null;
+  } catch {
+    return raw.slice(0, 80);
+  }
+}
+
+export function cleanCountry(raw: string | null): string | null {
+  return raw && /^[A-Z]{2}$/.test(raw) ? raw : null;
+}

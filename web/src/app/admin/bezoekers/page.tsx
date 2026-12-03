@@ -40,11 +40,20 @@ function fillDays(rows: Daily[], days: number): Daily[] {
 export default async function AdminVisitors() {
   if (!isConfigured("supabase")) return <NotConfigured />;
   const db = getServiceSupabase();
-  const [daily, pages, refs] = await Promise.all([
+  const [daily, pages, refs, cities, devices, sources] = await Promise.all([
     db.rpc("visit_daily", { p_days: 30 }),
     db.rpc("visit_top_pages", { p_days: 30, p_limit: 12 }),
     db.rpc("visit_top_referrers", { p_days: 30, p_limit: 10 }),
+    db.rpc("visit_top_cities", { p_days: 30, p_limit: 12 }),
+    db.rpc("visit_devices", { p_days: 30 }),
+    db.rpc("visit_top_sources", { p_days: 30, p_limit: 10 }),
   ]);
+  // De uitgebreide cijfers bestaan pas na migratie 20261203000008.
+  const detailsReady = !cities.error && !devices.error && !sources.error;
+  const topCities = (cities.data ?? []) as Array<{ city: string; country: string; visitors: number }>;
+  const deviceRows = (devices.data ?? []) as Array<{ device: string; visitors: number }>;
+  const sourceRows = (sources.data ?? []) as Array<{ source: string; visitors: number }>;
+  const deviceTotal = deviceRows.reduce((s, d) => s + Number(d.visitors), 0);
 
   if (daily.error) {
     return (
@@ -173,6 +182,70 @@ export default async function AdminVisitors() {
           </table>
         </section>
       </div>
+      {detailsReady ? (
+        <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <section className={`${card} overflow-x-auto p-0`}>
+            <h2 className="px-5 pt-4 font-semibold">Steden (30 dagen)</h2>
+            <p className="px-5 text-xs text-muted">Geschat uit het internetadres; soms de plaats van de provider.</p>
+            <table className="mt-2 w-full border-collapse">
+              <tbody>
+                {topCities.map((c) => (
+                  <tr key={`${c.city}-${c.country}`}>
+                    <td className={td}>
+                      {c.city === "onbekend" ? "Onbekend" : c.city}
+                      {c.country && c.country !== "NL" && c.country !== "?" ? <span className="ml-1 text-xs text-muted">{c.country}</span> : null}
+                    </td>
+                    <td className={`${td} text-right tabular-nums`}>{Number(c.visitors)}</td>
+                  </tr>
+                ))}
+                {!topCities.length ? <tr><td className={td}>Nog geen gegevens.</td></tr> : null}
+              </tbody>
+            </table>
+          </section>
+
+          <section className={`${card} overflow-x-auto p-0`}>
+            <h2 className="px-5 pt-4 font-semibold">Apparaat (30 dagen)</h2>
+            <table className="mt-2 w-full border-collapse">
+              <tbody>
+                {deviceRows.map((d) => (
+                  <tr key={d.device}>
+                    <td className={td}>{d.device === "mobiel" ? "Telefoon" : d.device === "tablet" ? "Tablet" : d.device === "computer" ? "Computer" : "Onbekend"}</td>
+                    <td className={`${td} text-right tabular-nums`}>
+                      {Number(d.visitors)}
+                      <span className="ml-1 text-xs text-muted">{deviceTotal ? `${Math.round((Number(d.visitors) / deviceTotal) * 100)}%` : ""}</span>
+                    </td>
+                  </tr>
+                ))}
+                {!deviceRows.length ? <tr><td className={td}>Nog geen gegevens.</td></tr> : null}
+              </tbody>
+            </table>
+          </section>
+
+          <section className={`${card} overflow-x-auto p-0`}>
+            <h2 className="px-5 pt-4 font-semibold">Bron uit de link (30 dagen)</h2>
+            <p className="px-5 text-xs text-muted">
+              Zet <code>?bron=…</code> achter je link, bijv. <code>zonderstroomengas.nl/?bron=whatsapp</code>. De flyer-QR gebruikt{" "}
+              <code>?bron=flyer</code>.
+            </p>
+            <table className="mt-2 w-full border-collapse">
+              <tbody>
+                {sourceRows.map((s) => (
+                  <tr key={s.source}>
+                    <td className={td}>{s.source}</td>
+                    <td className={`${td} text-right tabular-nums`}>{Number(s.visitors)}</td>
+                  </tr>
+                ))}
+                {!sourceRows.length ? <tr><td className={td}>Nog geen bezoeken met een bron-label.</td></tr> : null}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      ) : (
+        <p className={`${card} mt-4 text-sm`}>
+          Steden, apparaten en bronnen verschijnen hier zodra je <code>web/supabase/migrations/20261203000008_visit_details.sql</code> in de
+          Supabase SQL Editor hebt gedraaid. Ze worden geteld vanaf dat moment.
+        </p>
+      )}
     </>
   );
 }

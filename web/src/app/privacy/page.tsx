@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Privacyverklaring" };
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacyverklaring" updated="1 december 2026">
+    <LegalPage title="Privacyverklaring" updated="3 december 2026">
       <p>
         We gaan zorgvuldig om met je gegevens. We verzamelen alleen wat nodig is om je bestelling te leveren, en we verkopen
         niets door. Hieronder lees je wat we bewaren, waarom, en wat je rechten zijn.
@@ -68,8 +68,9 @@ export default function PrivacyPage() {
       <p>
         We tellen hoeveel mensen de site bezoeken en welke pagina&apos;s ze bekijken, zonder cookies. Daarvoor maken we per dag een
         anonieme code van je IP-adres en browser, versleuteld met een geheime sleutel. Die code verandert elke dag en is niet terug
-        te rekenen naar jou; je IP-adres slaan we niet op. We bewaren alleen de dag, de pagina, de anonieme code en de website
-        waarvan je kwam (bijvoorbeeld google.com), maximaal 13 maanden. We delen dit met niemand.
+        te rekenen naar jou; je IP-adres slaan we niet op. We bewaren alleen de dag, de pagina, de anonieme code, de website
+        waarvan je kwam (bijvoorbeeld google.com), het soort apparaat (telefoon, tablet of computer) en de stad en het land waaruit je
+        ongeveer komt (geschat uit je IP-adres; dat adres zelf bewaren we niet), maximaal 13 maanden. We delen dit met niemand.
       </p>
 
       <h2>Jouw rechten</h2>
