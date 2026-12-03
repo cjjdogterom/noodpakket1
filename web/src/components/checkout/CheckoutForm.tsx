@@ -8,6 +8,7 @@ import { formatEuro } from "@/components/catalog/lookup";
 import { priceCart } from "@/components/cart/pricing";
 import { UpsellCompact } from "@/components/cart/Upsells";
 import { AddressSearch, type PickedAddress } from "@/components/checkout/AddressSearch";
+import { trackStep } from "@/lib/analytics/track";
 import { PackageImage, ProductImage } from "@/components/product/ProductImage";
 import { useCart } from "@/hooks/useCart";
 import { buttonClass, inputClass } from "@/components/ui/styles";
@@ -205,6 +206,7 @@ export function CheckoutForm() {
       }
       // Knop blijft uit tot de betaalpagina laadt.
       redirecting = true;
+      trackStep("betaalknop");
       window.location.href = checkoutUrl;
     } catch {
       setErrors({ form: "Geen verbinding met de server. Controleer je internetverbinding en probeer het opnieuw." });

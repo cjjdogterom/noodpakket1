@@ -1,4 +1,5 @@
 import { isConfigured } from "@/lib/env";
+import { computeFunnel, FUNNEL_PATHS, stepConversion, type FunnelRow } from "@/lib/analytics/funnel";
 import { amsterdamDay } from "@/lib/analytics/visitor";
 import { getServiceSupabase } from "@/lib/supabase/server";
 import { card, NotConfigured, PageTitle, td, th } from "../_components/ui";
@@ -33,6 +34,24 @@ function fillDays(rows: Daily[], days: number): Daily[] {
   for (let i = days - 1; i >= 0; i--) {
     const d = new Date(today.getTime() - i * 86_400_000).toISOString().slice(0, 10);
     out.push(map.get(d) ?? { day: d, visitors: 0, pageviews: 0 });
+  }
+  return out;
+}
+
+/** Alle trechter-regels van de laatste 30 dagen, in blokken van 1000 (de maximale grootte die Supabase teruggeeft). */
+async function loadFunnelRows(db: ReturnType<typeof getServiceSupabase>, sinceDay: string): Promise<FunnelRow[]> {
+  const out: FunnelRow[] = [];
+  for (let from = 0; from < 50_000; from += 1000) {
+    const { data, error } = await db
+      .from("page_views")
+      .select("day, visitor_hash, path")
+      .gte("day", sinceDay)
+      .in("path", FUNNEL_PATHS)
+      .order("id")
+      .range(from, from + 999);
+    if (error || !data) break;
+    out.push(...(data as FunnelRow[]));
+    if (data.length < 1000) break;
   }
   return out;
 }
@@ -79,10 +98,23 @@ export default async function AdminVisitors() {
     30,
   );
   const sum = (list: Daily[], key: "visitors" | "pageviews") => list.reduce((s, r) => s + r[key], 0);
+
+  // Verkooptrechter (30 dagen): van bezoek tot betaling.
+  const [funnelRows, paid] = await Promise.all([
+    loadFunnelRows(db, rows[0].day),
+    db
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("payment_status", "paid")
+      .eq("kind", "shop")
+      .gte("paid_at", new Date(`${rows[0].day}T00:00:00Z`).toISOString()),
+  ]);
+  const funnel = computeFunnel(rows.reduce((s, r) => s + r.visitors, 0), funnelRows, paid.count ?? 0);
+  const funnelMax = Math.max(1, funnel[0].visitors);
   const today = rows[rows.length - 1];
   const last7 = rows.slice(-7);
   const max = Math.max(1, ...rows.map((r) => r.visitors));
-  const topPages = (pages.data ?? []) as Array<{ path: string; visitors: number; pageviews: number }>;
+  const topPages = ((pages.data ?? []) as Array<{ path: string; visitors: number; pageviews: number }>).filter((p) => !p.path.startsWith("/_stap/"));
   const topRefs = (refs.data ?? []) as Array<{ referrer_host: string; visitors: number }>;
   const fmtDay = (d: string) => new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "short" }).format(new Date(`${d}T12:00:00Z`));
 
@@ -107,6 +139,37 @@ export default async function AdminVisitors() {
           </div>
         ))}
       </div>
+
+      <section className={`${card} mt-4`}>
+        <h2 className="font-semibold">Verkooptrechter (30 dagen)</h2>
+        <p className="mt-1 text-xs text-muted">
+          Hoeveel bezoekers elke stap haalden. Het percentage is het deel van de stap ervoor dat doorging. Klikken op &quot;In winkelwagen&quot; en
+          de betaalknop worden geteld vanaf 3 december 2026; je eigen testbezoeken tellen mee.
+        </p>
+        <ol className="mt-4 space-y-2.5">
+          {funnel.map((step, i) => {
+            const conv = stepConversion(funnel, i);
+            return (
+              <li key={step.key} className="grid grid-cols-[minmax(0,11rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[14rem_1fr_7rem]">
+                <span>
+                  <span className="font-medium">{step.label}</span>
+                  <span className="block text-xs text-muted">{step.hint}</span>
+                </span>
+                <span className="h-7 overflow-hidden rounded-md bg-paper">
+                  <span
+                    className={`block h-full rounded-md ${step.key === "betaald" ? "bg-lamp" : "bg-pine/80"}`}
+                    style={{ width: `${Math.max((step.visitors / funnelMax) * 100, step.visitors ? 1.5 : 0)}%` }}
+                  />
+                </span>
+                <span className="text-right tabular-nums">
+                  <span className="font-semibold">{step.visitors}</span>
+                  {conv !== null ? <span className="ml-1.5 text-xs text-muted">{conv}%</span> : null}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
       <section className={`${card} mt-4`}>
         <h2 className="mb-4 font-semibold">Unieke bezoekers per dag (30 dagen)</h2>

@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { ArrowRight, Check } from "lucide-react";
 import { buttonClass } from "@/components/ui/styles";
 import { useCart } from "@/hooks/useCart";
+import { trackStep } from "@/lib/analytics/track";
 
 /** Zet het pakket in de winkelwagen. Er is hooguit één pakket per bestelling. */
 export function AddPackageButton({
@@ -50,6 +51,7 @@ export function AddPackageButton({
           onClick={() => {
             setDone(true);
             add({ type: "package" });
+            trackStep("in-winkelwagen");
           }}
         >
           {done && <Check className="size-4" aria-hidden="true" />}
