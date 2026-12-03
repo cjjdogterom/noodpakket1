@@ -101,6 +101,29 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section aria-labelledby="wij-titel" className={clsx(container, "mt-28 grid gap-6 sm:mt-40 lg:grid-cols-12 lg:gap-10")}>
+        <div className="lg:col-span-4">
+          <h2 id="wij-titel" className="max-w-[14ch] text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+            Twee jongens uit de buurt
+          </h2>
+        </div>
+        <div className="max-w-[60ch] space-y-5 text-lg leading-relaxed text-ink/75 lg:col-span-8">
+          <p>
+            Wij zijn <strong className="font-semibold text-ink">Jan en Chris</strong>. We wonen in de Lumeijstraat, hier in
+            De Baarsjes.
+          </p>
+          <p>
+            Na de stroomuitval merkten we hoe afhankelijk we zijn van stroom en gas. Daarom hebben we dit noodpakket
+            samengesteld: alles om thuis door te kunnen, in één doos.
+          </p>
+          <p>
+            We doen dit om de buurt te steunen, zodat iedereen de volgende keer beter voorbereid is. Heb je een vraag? Stuur
+            ons gewoon een bericht via de chat.
+          </p>
+          <p className="text-base font-medium text-ink">Jan en Chris, Lumeijstraat</p>
+        </div>
+      </section>
+
       <section aria-labelledby="faq-titel" className={clsx(container, "mt-28 grid gap-10 sm:mt-40 lg:grid-cols-12")}>
         <div className="lg:col-span-4">
           <h2 id="faq-titel" className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
