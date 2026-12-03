@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amsterdamDay, cleanCity, cleanCountry, cleanPath, cleanSource, deviceType, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
+import { amsterdamDay, isExcludedIp, cleanCity, cleanCountry, cleanPath, cleanSource, deviceType, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
 
 describe("bezoekers tellen", () => {
   it("dezelfde bezoeker op dezelfde dag krijgt dezelfde code, de volgende dag een andere", () => {
@@ -53,5 +53,16 @@ describe("bezoekers tellen", () => {
     expect(cleanCity(null)).toBeNull();
     expect(cleanCountry("NL")).toBe("NL");
     expect(cleanCountry("Nederland")).toBeNull();
+  });
+
+  it("slaat uitgesloten IP-adressen en IPv6-netwerken over", () => {
+    const ex = ["203.0.113.22", "2001:db8:e984:d00::/64"];
+    expect(isExcludedIp("203.0.113.22", ex)).toBe(true);
+    expect(isExcludedIp("203.0.113.23", ex)).toBe(false);
+    expect(isExcludedIp("2001:db8:e984:d00:ccb9:3ee4:ca82:7a5c", ex)).toBe(true);
+    expect(isExcludedIp("2001:db8:e984:d00:1:2:3:4", ex)).toBe(true);
+    expect(isExcludedIp("2001:db8:e984:d01:1:2:3:4", ex)).toBe(false);
+    expect(isExcludedIp("", ex)).toBe(false);
+    expect(isExcludedIp("203.0.113.22", [])).toBe(false);
   });
 });

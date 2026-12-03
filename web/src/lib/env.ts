@@ -57,6 +57,8 @@ export const env = {
   resendApiKey: () => read("RESEND_API_KEY"),
   emailFrom: () => read("EMAIL_FROM") ?? "Noodpakket <onboarding@resend.dev>",
   ownerEmail: () => read("OWNER_EMAIL"),
+  /** IP-adressen (en IPv6-netwerken als "…::/64") waarvan bezoeken niet geteld worden, komma-gescheiden. */
+  excludedIps: () => (read("EXCLUDED_IPS") ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   /** Waar de melding "nieuwe bestelling" heen gaat; valt terug op OWNER_EMAIL. */
   orderNotifyEmail: () => read("ORDER_NOTIFY_EMAIL") ?? read("OWNER_EMAIL"),
   cronSecret: () => read("CRON_SECRET"),

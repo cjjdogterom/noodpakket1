@@ -66,3 +66,45 @@ export function cleanCity(raw: string | null): string | null {
 export function cleanCountry(raw: string | null): string | null {
   return raw && /^[A-Z]{2}$/.test(raw) ? raw : null;
 }
+
+/** Cookie die een apparaat van de eigenaar markeert: bezoeken van dit apparaat tellen niet mee. */
+export const OWNER_COOKIE = "np_owner";
+
+/** IPv6 uitschrijven tot 8 groepen van 4 tekens, zodat we een netwerk (/64) kunnen vergelijken. */
+function expandIpv6(ip: string): string[] | null {
+  const clean = ip.toLowerCase().split("%")[0];
+  if (!clean.includes(":")) return null;
+  const [head, tail = ""] = clean.split("::");
+  const h = head ? head.split(":") : [];
+  const t = clean.includes("::") ? (tail ? tail.split(":") : []) : [];
+  const missing = 8 - h.length - t.length;
+  if (missing < 0) return null;
+  const groups = [...h, ...Array(clean.includes("::") ? missing : 0).fill("0"), ...t];
+  if (groups.length !== 8) return null;
+  return groups.map((g) => g.padStart(4, "0"));
+}
+
+/**
+ * Hoort dit IP-adres bij een uitgesloten adres? Ondersteunt exacte IPv4/IPv6-adressen en IPv6-netwerken
+ * als "2001:db8:1:2::/64" (het laatste deel van een IPv6-adres verandert vaak).
+ */
+export function isExcludedIp(ip: string, excluded: string[]): boolean {
+  const target = ip.trim().toLowerCase();
+  if (!target) return false;
+  for (const raw of excluded) {
+    const entry = raw.trim().toLowerCase();
+    if (!entry) continue;
+    if (entry.endsWith("/64")) {
+      const net = expandIpv6(entry.slice(0, -3));
+      const t = expandIpv6(target);
+      if (net && t && net.slice(0, 4).join(":") === t.slice(0, 4).join(":")) return true;
+    } else if (entry === target) {
+      return true;
+    } else {
+      const a = expandIpv6(entry);
+      const b = expandIpv6(target);
+      if (a && b && a.join(":") === b.join(":")) return true;
+    }
+  }
+  return false;
+}

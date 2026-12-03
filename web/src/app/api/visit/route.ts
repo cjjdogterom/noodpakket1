@@ -1,6 +1,7 @@
-import { headers } from "next/headers";
-import { isConfigured } from "@/lib/env";
-import { amsterdamDay, cleanCity, cleanCountry, cleanPath, cleanSource, deviceType, isBot, referrerHost, visitorHash } from "@/lib/analytics/visitor";
+import { cookies, headers } from "next/headers";
+import { ADMIN_COOKIE, isValidAdminSession } from "@/lib/admin-auth";
+import { env, isConfigured } from "@/lib/env";
+import { amsterdamDay, cleanCity, cleanCountry, cleanPath, cleanSource, deviceType, isBot, isExcludedIp, OWNER_COOKIE, referrerHost, visitorHash } from "@/lib/analytics/visitor";
 import { getServiceSupabase } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -23,6 +24,12 @@ export async function POST(request: Request) {
     if (!path) return done();
 
     const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0";
+
+    // Eigen bezoeken niet tellen: uitgesloten IP-adres, apparaat met de eigenaar-markering, of ingelogd in de admin.
+    if (isExcludedIp(ip, env.excludedIps())) return done();
+    const jar = await cookies();
+    if (jar.get(OWNER_COOKIE)?.value === "1") return done();
+    if (await isValidAdminSession(jar.get(ADMIN_COOKIE)?.value)) return done();
     const secret = process.env.VISIT_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY || "zonderstroomengas";
     const day = amsterdamDay();
     const ownHost = h.get("host") ?? "";

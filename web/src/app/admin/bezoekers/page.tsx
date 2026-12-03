@@ -1,6 +1,8 @@
 import { isConfigured } from "@/lib/env";
 import { computeFunnel, FUNNEL_PATHS, stepConversion, type FunnelRow } from "@/lib/analytics/funnel";
-import { amsterdamDay } from "@/lib/analytics/visitor";
+import { amsterdamDay, OWNER_COOKIE } from "@/lib/analytics/visitor";
+import { env } from "@/lib/env";
+import { cookies } from "next/headers";
 import { getServiceSupabase } from "@/lib/supabase/server";
 import { card, NotConfigured, PageTitle, td, th } from "../_components/ui";
 
@@ -56,7 +58,10 @@ async function loadFunnelRows(db: ReturnType<typeof getServiceSupabase>, sinceDa
   return out;
 }
 
-export default async function AdminVisitors() {
+export default async function AdminVisitors({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const ownerDevice = (await cookies()).get(OWNER_COOKIE)?.value === "1";
+  const excluded = env.excludedIps();
   if (!isConfigured("supabase")) return <NotConfigured />;
   const db = getServiceSupabase();
   const [daily, pages, refs, cities, devices, sources] = await Promise.all([
@@ -129,6 +134,22 @@ export default async function AdminVisitors() {
       <PageTitle sub="Zonder cookies geteld: unieke bezoekers per dag. Iemand die op twee dagen komt, telt twee keer mee. Bots en je eigen admin-bezoeken tellen niet mee.">
         Bezoekers
       </PageTitle>
+
+      <p className="mb-4 rounded-lg bg-sage px-4 py-3 text-sm">
+        <strong>Je eigen bezoeken tellen niet mee</strong>
+        {excluded.length ? ` (uitgesloten: ${excluded.join(", ")})` : ""}.{" "}
+        {ownerDevice ? (
+          <>Dit apparaat is gemarkeerd als van jou{sp["niet-tellen"] ? " (net ingesteld)" : ""}.</>
+        ) : (
+          <>
+            Dit apparaat is nog niet gemarkeerd.{" "}
+            <a href="/admin/niet-tellen" className="font-semibold underline">
+              Dit apparaat nooit tellen
+            </a>
+          </>
+        )}{" "}
+        Elk apparaat waarop je inlogt in de admin telt automatisch niet mee. Oudere bezoeken (van vóór 3 december) blijven wel in de cijfers.
+      </p>
 
       <div className="grid gap-4 sm:grid-cols-3">
         {tiles.map((t) => (

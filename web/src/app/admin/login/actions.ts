@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, checkAdminPassword, createAdminSession } from "@/lib/admin-auth";
+import { OWNER_COOKIE } from "@/lib/analytics/visitor";
 import { rateLimit } from "@/lib/rate-limit";
 
 export interface LoginState {
@@ -38,6 +39,14 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     sameSite: "strict",
     path: "/",
     maxAge: ADMIN_SESSION_SECONDS,
+  });
+  // Dit apparaat is van de eigenaar: bezoeken ervan tellen niet mee in de bezoekersteller (1 jaar geldig).
+  (await cookies()).set(OWNER_COOKIE, "1", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 365 * 24 * 60 * 60,
   });
   redirect(safeReturnPath(formData.get("terug")));
 }
